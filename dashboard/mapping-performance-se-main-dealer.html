@@ -468,7 +468,7 @@ function vProfil(){
  $('es-kat-sub').innerHTML=`Batang = <b>${esc(k.se)} (${esc(k.mdn)})</b>, garis tegak = rata-rata ${esc(k.mdn)}. Angka: SE / MD.`;
  $('es-judul').textContent=`Profil SE: ${k.se}`;
  $('es-teks').innerHTML=`${esc(k.mdn)}. Skor ${QN} <b>${f1(k.s3)}</b> ${QP?`(${QP} ${f1(k.s2)}, ${sg(k.y)} poin)`:'(tanpa pembanding)'}. Peringkat nasional <b>${k.rn}</b> dari <b>${k.dn}</b>, di MD-nya <b>${k.rm}</b> dari <b>${k.dm}</b>. Kuadran <b>${k.q||'—'}</b>. Binaan <b>${k.n}</b> AHASS aktif (${nf(k.h123)} H123, ${nf(k.h23)} H23).`;
- const sp=[{n:'Nasional',c:'grey',v:NAS.ach},{n:k.mdn,c:'s2',v:mdk.ach},{n:k.se,c:'s1',v:k.ach}];
+ const sp=[{n:'Nasional',c:'grey',v:NAS.ach},{n:`Region ${k.reg}`,c:'brand',v:rataBln(K.filter(r=>r.reg===k.reg))},{n:k.mdn,c:'s2',v:mdk.ach},{n:k.se,c:'s1',v:k.ach}];
  $('leg-es').innerHTML=[...sp].reverse().map(x=>`<span><i class="sw" style="background:var(--${x.c})"></i>${esc(x.n)}</span>`).join('');
  garis($('c-es'),sp,{H:270});
  const batang=v=>cl(v,0,103)/103*100;
