@@ -67,6 +67,7 @@ ul{margin:6px 0 0;padding-left:18px}li{margin:3px 0}
 .chart{position:relative}
 svg{display:block;width:100%;overflow:visible}
 svg text{fill:var(--muted);font:12px var(--body)}
+svg text.ax{fill:var(--ink);font:700 13.5px var(--body)}
 .tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:5px 9px;font-size:12.5px;white-space:nowrap;z-index:5;display:none}
 .meter{height:8px;background:var(--dummy);border-radius:4px;min-width:90px;overflow:hidden}
 .meter i{display:block;height:100%;border-radius:4px}
@@ -311,8 +312,8 @@ function peta(rows,terpilih){
  el('line',{x1:x(S.th),x2:x(S.th),y1:m.t,y2:H-m.b,style:`stroke:${css('muted')};stroke-dasharray:4 3`},svg);
  el('line',{x1:m.l,x2:W-m.r,y1:y(0),y2:y(0),style:`stroke:${css('muted')};stroke-dasharray:4 3`},svg);
  const lingkup=rows.filter(r=>S.md===''||r.md===+S.md);
- el('text',{x:(m.l+W-m.r)/2,y:H-4,'text-anchor':'middle'},svg,`Skor ${QN} (sementara) →`);
- el('text',{transform:`translate(11,${(H-m.b)/2}) rotate(-90)`,'text-anchor':'middle'},svg,`Perubahan skor dari ${qp()} (poin) →`);
+ el('text',{x:(m.l+W-m.r)/2,y:H-4,'text-anchor':'middle',class:'ax'},svg,`Skor ${QN} (sementara) →`);
+ el('text',{transform:`translate(11,${(H-m.b)/2}) rotate(-90)`,'text-anchor':'middle',class:'ax'},svg,`Growth Score (${QN} vs ${qp()}) →`);
  const sorot=S.md!=='',placed=[];
  [...rows].sort((a,b)=>(a.md===+S.md&&sorot)-(b.md===+S.md&&sorot)||(a.a===terpilih)-(b.a===terpilih)).forEach(r=>{const redup=sorot&&r.md!==+S.md,cx=x(r.s3),cy=y(r.y),sel=r.a===terpilih;
   const c=el('circle',{cx,cy,r:sel?8:5.5,style:`fill:${css(WQ[r.q])};opacity:${redup?0.15:0.9};stroke:${css(sel?'ink':'panel')};stroke-width:${sel?2.5:1.5}`},svg);
