@@ -327,8 +327,6 @@ function peta(rows,terpilih){
    el('text',{x:cx+(kiri?-9:9),y:ly,'text-anchor':kiri?'end':'start',style:'pointer-events:none'},svg,r.se.split(' ')[0])}});
  [['Membaik',m.l+6,m.t+12,'start'],['Unggul',W-m.r-6,m.t+12,'end'],['Prioritas',m.l+6,H-m.b-8,'start'],['Waspada',W-m.r-6,H-m.b-8,'end']]
   .forEach(([k,px,py,a])=>el('text',{x:px,y:py,'text-anchor':a,style:`font-weight:700;font-size:13px;fill:${css(WQ[k])};pointer-events:none;paint-order:stroke;stroke:${css('panel')};stroke-width:4px`},svg,`${k}: ${lingkup.filter(r=>r.q===k).length} SE`));
- const luar=lingkup.filter(r=>Math.abs(r.y)>my).length;
- if(luar)box.insertAdjacentHTML('beforeend',`<p class="sub" style="margin:4px 0 0">${luar} SE dengan perubahan di luar ±${my} poin digambar di tepi grafik.</p>`);
 }
 function bukaProfil(a){S.esSe=a;S.tab='profil';render();naikKeAtas()}
 
