@@ -395,7 +395,7 @@ function vRingkasan(){
    const c=el('circle',{cx:x(i),cy:y(o.v),r:5,style:`fill:${css('s1')};stroke:${css('panel')};stroke-width:2`},svg);
    const t=()=>show(x(i),y(o.v),`<b>${o.q}</b><br>Nasional: ${f1(o.v)}<br>MD terendah: ${f1(o.lo)}<br>MD tertinggi: ${f1(o.hi)}`);
    c.addEventListener('pointerenter',t);c.addEventListener('pointerleave',hide)});}
- $('leg-status').innerHTML=[['good',`Overall Score ≥ ${S.th}`],['warn',`${S.th-5} – &lt;${S.th}`],['bad',`&lt; ${S.th-5}`]].map(([c,n])=>`<span><i class="sw" style="background:var(--${c})"></i>${n}</span>`).join('');
+ $('leg-status').innerHTML=[['good',`Overall Score ≥ ${S.th}`],['warn',`Overall Score ${S.th-5} – &lt;${S.th}`],['bad',`Overall Score &lt; ${S.th-5}`]].map(([c,n])=>`<span><i class="sw" style="background:var(--${c})"></i>${n}</span>`).join('');
  {const qs=QP?[[QP,'s2'],[QN,'s3']]:[[QN,'s3']],dk=dalam(K);
   const cnt=f=>{const v=dk.map(r=>r[f]).filter(v=>v!=null);return [v.filter(x=>r1(x)>=S.th).length,v.filter(x=>r1(x)<S.th&&r1(x)>=S.th-5).length,v.filter(x=>r1(x)<S.th-5).length]};
   batangStatus($('c-status'),qs.map(([,f])=>cnt(f)),qs.map(([q])=>q),(i,d)=>`<b>${qs[i][0]}</b><br>≥ ${S.th}: ${d[0]} SE<br>${S.th-5} – &lt;${S.th}: ${d[1]} SE<br>&lt; ${S.th-5}: ${d[2]} SE`);}
