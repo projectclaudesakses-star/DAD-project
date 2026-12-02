@@ -40,7 +40,7 @@ button{cursor:pointer}button:hover{border-color:var(--accent)}
 .chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;background:var(--dummy)}
 nav{display:flex;width:fit-content;max-width:100%;gap:6px;margin-top:10px;overflow-x:auto}
 nav a{padding:7px 16px;text-decoration:none;color:var(--brand);font-weight:700;font-size:14px;white-space:nowrap;background:transparent;border:1px solid color-mix(in srgb,var(--brand) 40%,var(--bg));border-radius:7px}
-nav a:hover{border-color:var(--brand)}nav a[aria-current="page"]{color:#fff;background:var(--brand);border-color:var(--brand)}
+nav a:hover{border-color:var(--brand)}nav a.sec{color:var(--muted);font-weight:600;font-size:13px;border-color:var(--line);border-style:dashed}nav a[data-tab="aturan"]{margin-left:14px}nav a.sec:hover{border-color:var(--grey)}nav a.sec[aria-current="page"]{color:var(--ink);background:var(--dummy);border-color:var(--grey);border-style:solid}nav a[aria-current="page"]{color:#fff;background:var(--brand);border-color:var(--brand)}
 section.tab{display:none}section.tab.on{display:grid;gap:14px;margin-top:14px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:14px}
@@ -132,7 +132,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
  <header>
   <h1>Mapping Performance SE Main Dealer</h1>
   <nav id="nav">
-   <a data-tab="ringkasan">Executive Summary</a><a data-tab="mapping">Mapping SE</a><a data-tab="ranking">Ranking SE</a><a data-tab="profil">Profil SE</a><a data-tab="aturan">Data &amp; Aturan</a><a data-tab="peringatan">Peringatan</a>
+   <a data-tab="ringkasan">Executive Summary</a><a data-tab="mapping">Mapping SE</a><a data-tab="ranking">Ranking SE</a><a data-tab="profil">Profil SE</a><a data-tab="aturan" class="sec">Data &amp; Aturan</a><a data-tab="peringatan" class="sec">Peringatan</a>
   </nav>
   <div class="bar">
    <label for="f-md">Main Dealer<select id="f-md"></select></label>
