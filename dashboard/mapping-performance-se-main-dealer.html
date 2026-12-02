@@ -43,7 +43,7 @@ section.tab{display:none}section.tab.on{display:grid;gap:14px;margin-top:14px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
 .tile small{display:block;color:var(--muted);font-weight:600}
-.tile b{display:block;font:400 30px/1.2 var(--disp)}
+.tile b{display:block;font:700 32px/1.15 var(--body);letter-spacing:-.01em;margin:4px 0 2px;color:var(--s1)}
 .tile b.txt{font-size:20px;line-height:1.25;padding:4px 0}
 .tile span{font-size:13px;color:var(--muted)}
 .scroll{overflow-x:auto}
@@ -341,7 +341,7 @@ function hitungM(){
 function vRingkasan(){
  const sehat=K.filter(r=>kelas(r.s3)==='good').length,bawah=K.filter(r=>r.s3!=null&&kelas(r.s3)!=='good').length,prio=K.filter(r=>r.q==='Prioritas');
  const skor3=mean(K.map(r=>r.s3)),skor2=mean(K.map(r=>r.s2));
- $('tiles').innerHTML=tile(`Skor rata-rata SE, ${QN} (sementara)`,f1(skor3),`${qp()} ${f1(skor2)} · ${K.length} SE dinilai`)+tile(`Jml SE Overall Score ≥ ${S.th}`,sehat,pct(sehat/K.length,0)+' dari SE dinilai')+tile(`Jml SE Overall Score < ${S.th}`,bawah,pct(bawah/K.length,0)+' dari SE dinilai')+tile('SE kuadran Prioritas',QP?prio.length:'—',QP?'skor rendah dan menurun':'butuh kuartal pembanding')+tile('AHASS aktif dibina',nf(sum(K.map(r=>r.n))),`${D.md.length} Main Dealer`);
+ $('tiles').innerHTML=tile(`Skor rata-rata SE ${QN}`,f1(skor3),`${qp()} ${f1(skor2)} · ${K.length} SE dinilai`)+tile(`Jml SE Overall Score ≥ ${S.th}`,sehat,pct(sehat/K.length,0)+' dari SE dinilai')+tile(`Jml SE Overall Score < ${S.th}`,bawah,pct(bawah/K.length,0)+' dari SE dinilai')+tile('SE kuadran Prioritas',QP?prio.length:'—',QP?'skor rendah dan menurun':'butuh kuartal pembanding')+tile('AHASS aktif dibina',nf(sum(K.map(r=>r.n))),`${D.md.length} Main Dealer`);
 
  const katRows=KAT.map((k,i)=>({k,i,v3:NAS.c3[i],v2:NAS.c2[i],h:AV[i]&&NAS.c3[i]!=null?Math.max(0,100-NAS.c3[i])*k.w/100:null}));
  const rugiK=katRows.filter(o=>o.h!=null).sort((u,v)=>v.h-u.h);
