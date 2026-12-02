@@ -162,7 +162,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
  </section>
 
  <section class="tab" id="t-mapping">
-  <div class="es-sec"><h2 id="peta-h">Mapping SE (Growth vs Skor Q3'26)</h2><p class="sub" id="peta-sub"></p>
+  <div class="es-sec"><h2 id="peta-h">Mapping SE (Growth vs Skor Q3'26)</h2>
    <div class="legend"><span><i class="sw" style="background:var(--good)"></i>Unggul: pertahankan</span><span><i class="sw" style="background:var(--s1)"></i>Membaik: dorong terus</span><span><i class="sw" style="background:var(--warn)"></i>Waspada: cegah turun</span><span><i class="sw" style="background:var(--bad)"></i>Prioritas: dampingi</span></div>
    <div class="panel"><div class="chart" id="c-peta"></div></div></div>
   <div class="tiles" id="tiles-kuadran"></div>
@@ -416,7 +416,7 @@ function vRingkasan(){
 
 /* ---------- Mapping SE ---------- */
 function vMapping(){
- $('peta-sub').textContent=`Ke kanan = skor ${QN} lebih tinggi (garis putus = batas bawah overall score ${S.th}). Ke atas = skor naik dibanding ${qp()}. Satu titik = satu SE; klik untuk membuka profilnya.`;
+ 
  const lingkup=dalam(K);
  const pr=lingkup.filter(r=>r.q==='Prioritas').sort((u,v)=>u.s3-v.s3),ap=lingkup.filter(r=>r.y>0).sort((u,v)=>v.y-u.y).slice(0,5);
  if(!lingkup.some(r=>r.a===S.esSe))S.esSe=null;
