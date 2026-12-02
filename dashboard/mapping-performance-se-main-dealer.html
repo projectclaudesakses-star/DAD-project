@@ -56,7 +56,7 @@ th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;verti
 th{font-size:12px;color:var(--muted);vertical-align:bottom}
 #tb-prio th,#tb-apr th,#tb-rank th{color:var(--ink);font-weight:700;font-size:12.5px}
 :is(#tb-prio,#tb-apr) :is(th,td):nth-child(n+3):nth-child(-n+7){text-align:center}
-#tb-md :is(th,td):nth-child(n+3):nth-child(-n+6){text-align:center}
+#tb-md :is(th,td):nth-child(n+3):nth-child(-n+9){text-align:center}
 th.l,td.l{text-align:left}
 tbody tr.klik{cursor:pointer}tbody tr.klik:hover td{background:var(--dummy)}
 td.h{text-align:center;min-width:46px;border:2px solid var(--panel);font-weight:600}
@@ -403,7 +403,7 @@ function vRingkasan(){
 
  const d0=Math.min(...K.map(r=>r.s3),S.th)-1,d1=Math.max(...K.map(r=>r.s3),S.th)+1,px=v=>6+(v-d0)/(d1-d0)*168;
  const sebar=l=>`<svg viewBox="0 0 180 24" style="width:180px;height:24px" role="img" aria-label="Sebaran skor ${l.length} SE"><line x1="6" x2="174" y1="12" y2="12" style="stroke:var(--line)"/><line x1="${px(skor3)}" x2="${px(skor3)}" y1="1" y2="23" style="stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 2"><title>Avr. Nasional: ${f1(skor3)}</title></line>${l.map(r=>`<circle cx="${px(r.s3)}" cy="12" r="5" data-es="${r.a}" style="fill:var(--${WQ[r.q]||'grey'});stroke:var(--bg);stroke-width:1.5;cursor:pointer"><title>${esc(r.se)}: ${f1(r.s3)}</title></circle>`).join('')}</svg>`;
- $('tb-md').innerHTML=`<table><thead><tr><th>Rank</th><th class="l">MD</th><th>Skor ${QN}</th>${QP?`<th>Skor ${QP}</th>`:''}<th>Growth</th><th class="l" style="white-space:nowrap">Sebaran SE <span style="font-weight:600;color:var(--muted)">(┆ = Avr. Nasional ${f1(skor3)})</span></th><th>Total SE</th><th>Overall Score &lt; ${S.th}</th><th>Prioritas</th><th class="l">Kategori terlemah</th></tr></thead><tbody>`+
+ $('tb-md').innerHTML=`<table><thead><tr><th>Rank</th><th class="l">MD</th><th>Skor ${QN}</th>${QP?`<th>Skor ${QP}</th>`:''}<th>Growth</th><th class="l" style="white-space:nowrap">Sebaran SE <span style="font-weight:600;color:var(--muted)">(┆ = Avr. Nasional ${f1(skor3)})</span></th><th>Total SE</th><th>SE dgn Overall Score &lt; ${S.th}</th><th style="white-space:nowrap">SE Prioritas <span style="font-weight:600;color:var(--muted)">(skor &lt; ${S.th} &amp; turun)</span></th><th class="l">Kategori terlemah</th></tr></thead><tbody>`+
   M.map(o=>`<tr class="klik ${String(o.md)===S.md?'on':''}" data-md="${o.md}"><td>${o.rank}</td><td class="l"><button type="button" class="pick" data-md="${o.md}">${esc(o.n)}</button></td><td class="${kelas(o.skor)}">${f1(o.skor)}</td>${QP?`<td>${f1(o.skor2)}</td>`:''}<td>${delta(o.mom)}</td><td class="l">${sebar(o.l)}</td><td>${o.l.length}</td><td>${o.bawah}</td><td>${o.prio}</td><td class="l">${o.lemah?`${KAT[o.lemah.i].n} (${nf(o.lemah.v)})`:'—'}</td></tr>`).join('')+'</tbody></table>';
 
  const hdr=`<th class="l">Item</th><th>Kategori</th><th>Bobot</th><th>Skor ${qp()}</th><th>Skor ${QN}</th><th>Perubahan</th><th>Poin hilang</th>`;
