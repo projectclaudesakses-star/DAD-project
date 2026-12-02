@@ -101,6 +101,7 @@ textarea{width:100%;height:140px;font:12px ui-monospace,monospace;display:none}
 footer{color:var(--muted);font-size:12.5px;margin:18px 0}
 .banner{border:1px solid var(--warn);background:var(--warn-bg);border-radius:8px;padding:8px 14px;margin:0}
 .banner p{margin:2px 0}.banner[hidden]{display:none}
+.exsum{margin:6px 0 0;padding-left:20px;font-size:14.5px;line-height:1.55}.exsum li{margin:4px 0}.exsum li::marker{color:var(--brand)}
 .ins{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
 .ins li{display:flex;flex-direction:column;gap:4px;margin:0;padding:14px 16px;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--bg);line-height:1.4}
 .ins .hd{display:flex;align-items:center;gap:8px;min-height:26px;margin:-14px -16px 4px;padding:8px 12px;background:var(--brand)}.ins .hd .k{color:#fff;font-weight:700}
@@ -149,7 +150,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
 
  <section class="tab" id="t-ringkasan">
   <div class="tiles" id="tiles"></div>
-  <div class="panel"><h2>Insight utama</h2><ul class="ins" id="insight"></ul></div>
+  <div class="panel"><h2>Executive Summary</h2><ul class="exsum" id="exsum"></ul><h2 style="margin-top:14px">Insight utama</h2><ul class="ins" id="insight"></ul></div>
   <div class="es-sec"><h2>Skor per kategori penilaian</h2><p class="sub">Tabel ini menunjukkan <b>growth skor tiap kategori</b> dari kuartal sebelumnya ke kuartal terpilih, beserta <b>item yang mendorong growth</b> tersebut.</p><div class="box"><div id="tb-kat"></div></div></div>
   <div class="es-sec"><h2>Trend Pencapaian Per Quartal</h2>
    <p class="sub">Perkembangan Overall Score SE dari kuartal ke kuartal.</p>
@@ -377,6 +378,15 @@ function vRingkasan(){
   kartu('▼','b','MD growth skor turun',QP?`${mDn.length}<small>dari ${mg.length} MD</small>`:'—',
    QP&&mDn.length?daftarMd(mDn,'down','Penurunan terdalam'):'',QP?(mDn.length?'Perlu dicek penyebabnya':'Tidak ada MD yang turun'):'Butuh kuartal pembanding')
  ].join('');
+ {const kg=katRows.filter(o=>AV[o.i]&&o.v3!=null&&o.v2!=null).map(o=>({n:o.k.n,g:o.v3-o.v2})).sort((u,v)=>v.g-u.g),kU=kg.filter(x=>x.g>=.05),kD=kg.filter(x=>x.g<=-.05).reverse();
+  const nm=a=>a.map(x=>`<b>${x.n}</b> (${sg(x.g)})`).join(', ');
+  $('exsum').innerHTML=[
+   `Overall Score nasional ${QN} <b>${f1(skor3)}</b>`+(skor2==null?'.':`, ${naikNas?'naik':turunNas?'turun':'stabil'} <b>${sg(d)}</b> poin dari ${QP} (${f1(skor2)}); ${naik} dari ${ada.length} SE skornya naik.`),
+   `<b>${sehat}</b> dari ${K.length} SE (${pct(sehat/K.length,0)}) sudah mencapai Overall Score ≥ ${S.th}; <b>${bawah}</b> SE masih di bawah batas.`,
+   QP?`Kategori naik: ${kU.length?nm(kU):'tidak ada'}. Kategori turun: ${kD.length?nm(kD):'tidak ada'}.`:'',
+   QP?`<b>${mUp.length}</b> MD growth naik, <b>${mDn.length}</b> MD turun. Tertinggi <b>${esc(mTop.n)}</b> (${f1(mTop.skor)}), terendah <b>${esc(mBot.n)}</b> (${f1(mBot.skor)}).`:`MD tertinggi <b>${esc(mTop.n)}</b> (${f1(mTop.skor)}), terendah <b>${esc(mBot.n)}</b> (${f1(mBot.skor)}).`,
+   QP?`<b>${prio.length}</b> SE masuk kuadran Prioritas (skor < ${S.th} & growth minus)${pmax?`, terbanyak di <b>${esc(pm)}</b> (${pmax} SE)`:''}: fokus pendampingan.`:''
+  ].filter(Boolean).map(t=>`<li>${t}</li>`).join('');}
 
  $('leg-tren').innerHTML=`<span><i class="sw" style="background:var(--s1)"></i>Nasional</span><span><i class="sw" style="background:var(--grey);opacity:.35"></i>MD terendah–tertinggi (MD dengan ≥2 SE)</span>`;
  {const bs=M.filter(o=>o.l.length>=2),pts=[];
@@ -546,7 +556,7 @@ function mulai(data){
   clearTimeout(window.__rz);window.__rz=setTimeout(()=>{try{render()}catch(x){galat(x)}},300)});
  render();
 }
-$('foot').textContent='Sumber: Template_Penilaian_SE_2026_v3.xlsx (data AHASS Jan–Okt 2026). Skor sementara tanpa kategori Quality. Kuartal tersedia: Q2\'26 dan Q3\'26.';
+$('foot').textContent='DAD Project';
 function jalankan(d){try{mulai(d)}catch(x){galat(x);try{console.error(x)}catch(y){}}}
 
 jalankan(DATA);
