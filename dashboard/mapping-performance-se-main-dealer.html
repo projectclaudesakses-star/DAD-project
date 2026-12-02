@@ -277,7 +277,6 @@ function garis(box,series,opt={}){
  const step=langkah(Math.max(...all)-Math.min(...all)),lo=Math.floor(Math.min(...all)/step)*step,hi=Math.ceil(Math.max(...all)/step)*step||lo+step;
  const px=22,x=i=>m.l+px+(W-m.l-m.r-2*px)*i/N,y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo||1));
  for(let v=lo;v<=hi;v+=step){el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),style:`stroke:${css('line')}`},svg);el('text',{x:m.l-6,y:y(v)+4,'text-anchor':'end'},svg,v)}
- if(opt.target!==false)el('line',{x1:m.l,x2:W-m.r,y1:y(100),y2:y(100),style:`stroke:${css('muted')};stroke-dasharray:4 3`},svg);
  BLN.forEach(i=>el('text',{x:x(i),y:H-6,'text-anchor':'middle'},svg,NBY(i)));
  [3,6,9].filter(i=>i<NBLN).forEach(i=>el('line',{x1:(x(i-1)+x(i))/2,x2:(x(i-1)+x(i))/2,y1:m.t,y2:H-m.b,style:`stroke:${css('line')};stroke-dasharray:2 3`},svg));
  if(opt.pita){const P=opt.pita;el('path',{d:'M'+P.hi.map((v,i)=>x(i)+' '+y(v)).join('L')+'L'+P.lo.map((v,i)=>x(i)+' '+y(v)).reverse().join('L')+'Z',style:`fill:${css('grey')};opacity:.25`},svg)}
@@ -384,7 +383,7 @@ function vRingkasan(){
  const bs=M.filter(o=>o.l.length>=2);
  const pita={lo:BLN.map(m=>Math.min(...bs.map(o=>o.ach[m]))),hi:BLN.map(m=>Math.max(...bs.map(o=>o.ach[m])))};
  $('leg-tren').innerHTML=`<span><i class="sw" style="background:var(--s1)"></i>Nasional</span><span><i class="sw" style="background:var(--grey);opacity:.35"></i>MD terendah–tertinggi (MD dengan ≥2 SE)</span>`;
- garis($('c-tren'),ser,{pita,H:250,target:false});
+ garis($('c-tren'),ser,{pita,H:250});
  $('leg-status').innerHTML=[['good','Capai target (≥ 100%)'],['warn','Hampir (95 – &lt;100%)'],['bad','Di bawah target (&lt; 95%)']].map(([c,n])=>`<span><i class="sw" style="background:var(--${c})"></i>${n}</span>`).join('');
  batangStatus($('c-status'),BLN.map(m=>{const v=dalam(K).map(r=>kAch(r.ach[m]));return ['good','warn','bad'].map(k=>v.filter(x=>x===k).length)}));
 
