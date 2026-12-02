@@ -54,7 +54,7 @@ section.tab{display:none}section.tab.on{display:grid;gap:14px;margin-top:14px}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
 th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
 th{font-size:12px;color:var(--muted);vertical-align:bottom}
-#tb-prio th,#tb-apr th{color:var(--ink);font-weight:700;font-size:12.5px}
+#tb-prio th,#tb-apr th,#tb-rank th{color:var(--ink);font-weight:700;font-size:12.5px}
 :is(#tb-prio,#tb-apr) :is(th,td):nth-child(n+3):nth-child(-n+7){text-align:center}
 th.l,td.l{text-align:left}
 tbody tr.klik{cursor:pointer}tbody tr.klik:hover td{background:var(--dummy)}
@@ -436,7 +436,7 @@ function vRanking(){
  const q=S.cari.trim().toLowerCase();
  const rows=dalam(K).filter(r=>!q||r.se.toLowerCase().includes(q)).sort((u,v)=>u.rn-v.rn||v.s3-u.s3);
  $('rank-sub').textContent=`${rows.length} SE ditampilkan. Skor sementara dari 5 kategori (tanpa Quality), skala 0 sampai 103.${K.length<L.length?` ${L.length-K.length} SE belum bisa dinilai karena ada kategori yang belum lengkap datanya.`:''}`;
- $('tb-rank').innerHTML=`<table><thead><tr><th>Rank</th><th class="l">SE</th><th class="l">MD</th><th>Rank di MD</th><th>AHASS</th><th>Skor ${QN}</th><th>Skor ${qp()}</th><th>Perubahan</th>${kd.map(o=>`<th>${o.k.n}</th>`).join('')}<th>Kuadran</th></tr></thead><tbody>`+
+ $('tb-rank').innerHTML=`<table><thead><tr><th>Rank</th><th class="l">SE</th><th class="l">MD</th><th>Rank di MD</th><th>AHASS</th><th>Skor ${QN}</th><th>Skor ${qp()}</th><th>Growth</th>${kd.map(o=>`<th>${o.k.n}</th>`).join('')}<th>Kuadran</th></tr></thead><tbody>`+
   rows.map(r=>`<tr class="klik" data-es="${r.a}"><td>${r.rn}</td><td class="l"><button type="button" class="pick" data-es="${r.a}">${esc(r.se)}</button></td><td class="l">${esc(r.mdn)}</td><td>${r.rm}/${r.dm}</td><td>${r.n}</td><td class="${kelas(r.s3)}"><b>${f1(r.s3)}</b></td><td>${f1(r.s2)}</td><td>${delta(r.y)}</td>${kd.map(x=>`<td class="${kItem(r.c3[x.i])}">${f1(r.c3[x.i])}</td>`).join('')}<td><span class="chipq ${WQ[r.q]==='s1'?'s1bg':WQ[r.q]+'bg'}">${r.q||'—'}</span></td></tr>`).join('')+'</tbody></table>';
 }
 
