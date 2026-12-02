@@ -162,7 +162,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
  </section>
 
  <section class="tab" id="t-mapping">
-  <div class="es-sec"><h2>Peta kondisi tiap SE</h2><p class="sub" id="peta-sub"></p>
+  <div class="es-sec"><h2 id="peta-h">Mapping SE (Growth vs Skor Q3'26)</h2><p class="sub" id="peta-sub"></p>
    <div class="legend"><span><i class="sw" style="background:var(--good)"></i>Unggul: pertahankan</span><span><i class="sw" style="background:var(--s1)"></i>Membaik: dorong terus</span><span><i class="sw" style="background:var(--warn)"></i>Waspada: cegah turun</span><span><i class="sw" style="background:var(--bad)"></i>Prioritas: dampingi</span></div>
    <div class="panel"><div class="chart" id="c-peta"></div></div></div>
   <div class="tiles" id="tiles-kuadran"></div>
@@ -304,6 +304,7 @@ function batangStatus(box,data,label,tip){
   hit.addEventListener('pointerenter',()=>show(x+w/2,y(acc)+60,tip(i,d)));hit.addEventListener('pointerleave',hide)});
 }
 function peta(rows,terpilih){
+ $('peta-h').textContent=`Mapping SE (Growth vs Skor ${QN})`;
  const box=$('c-peta');if(!rows.length){box.innerHTML='<p class="na">Belum ada SE yang bisa dipetakan.</p>';return}
  const H=Math.round(cl(box.clientWidth*.5,340,520)),m={l:46,r:14,t:14,b:38};const {W,svg,show,hide}=kanvas(box,H,`Peta kondisi ${rows.length} SE menurut skor ${QN} dan perubahan dari ${qp()}`);
  const lo=Math.floor(Math.min(...rows.map(r=>r.s3),S.th)-2),hi=Math.ceil(Math.max(...rows.map(r=>r.s3),S.th)+2);
