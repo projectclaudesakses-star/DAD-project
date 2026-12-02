@@ -373,9 +373,9 @@ function vRingkasan(){
    skor2==null?'':`${f1(skor3)} <span class="na">(${esc(QN)})</span> → ${f1(skor2)} <span class="na">(${esc(QP)})</span>`,skor2==null?'Belum ada kuartal pembanding.':`<b>${naik}</b> dari ${ada.length} SE skornya naik`),
   kartu('★','g','Overall Score MD Tertinggi (Min. 2 SE)',f1(mTop.skor),`${mdBtn(mTop)} · ${mTop.l.length} SE`,'Acuan praktik baik untuk MD lain'),
   kartu('!','b','MD Overall Score Terendah (Min. 2 SE)',f1(mBot.skor),`${mdBtn(mBot)} · ${mBot.l.length} SE`,`Gap <b>${f1(mTop.skor-mBot.skor)}</b> poin dari tertinggi · prioritas pendampingan`),
-  kartu('▲','g','MD growth skor naik',QP?`${mUp.length}<small>dari ${mg.length} MD</small>`:'—',
+  kartu('▲','g','MD Growth +',QP?`${mUp.length}<small>dari ${mg.length} MD</small>`:'—',
    QP&&mUp.length?daftarMd(mUp,'up','Kenaikan terbesar'):'',QP?(mUp.length?'Pertahankan momentumnya':'Tidak ada MD yang naik'):'Butuh kuartal pembanding'),
-  kartu('▼','b','MD growth skor turun',QP?`${mDn.length}<small>dari ${mg.length} MD</small>`:'—',
+  kartu('▼','b','MD Growth −',QP?`${mDn.length}<small>dari ${mg.length} MD</small>`:'—',
    QP&&mDn.length?daftarMd(mDn,'down','Penurunan terdalam'):'',QP?(mDn.length?'Perlu dicek penyebabnya':'Tidak ada MD yang turun'):'Butuh kuartal pembanding')
  ].join('');
  {const kg=katRows.filter(o=>AV[o.i]&&o.v3!=null&&o.v2!=null).map(o=>({n:o.k.n,g:o.v3-o.v2})).sort((u,v)=>v.g-u.g),kU=kg.filter(x=>x.g>=.05),kD=kg.filter(x=>x.g<=-.05).reverse();
