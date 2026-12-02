@@ -93,6 +93,13 @@ textarea{width:100%;height:140px;font:12px ui-monospace,monospace;display:none}
 footer{color:var(--muted);font-size:12.5px;margin:18px 0}
 .banner{border:1px solid var(--warn);background:var(--warn-bg);border-radius:8px;padding:8px 14px;margin:0}
 .banner p{margin:2px 0}.banner[hidden]{display:none}
+.ins{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px}
+.ins li{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:start;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px}
+.ic.g{background:var(--good-bg);color:var(--good)}.ic.b{background:var(--bad-bg);color:var(--bad)}.ic.n{background:var(--dummy);color:var(--muted)}
+.ins .k{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.ins .v{display:block;font:400 22px/1.25 var(--disp);margin:1px 0 3px}
+.ins p{margin:3px 0 0;font-size:13.5px}
 tfoot td{font-weight:700;border-top:2px solid var(--ink);background:var(--dummy)}
 td.y{color:var(--good);font-weight:700;text-align:center}td.n{color:var(--bad);text-align:center}
 .checks{display:flex;flex-wrap:wrap;gap:8px 14px;margin:8px 0}.checks label{flex-direction:row;gap:6px;align-items:center;color:var(--ink);font-size:13.5px}
@@ -127,7 +134,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
 
  <section class="tab" id="t-ringkasan">
   <div class="tiles" id="tiles"></div>
-  <div class="panel"><h2>Insight utama</h2><ul id="insight"></ul></div>
+  <div class="panel"><h2>Insight utama</h2><ul class="ins" id="insight"></ul></div>
   <div class="es-sec"><h2>Skor per kategori penilaian</h2><p class="sub">Skor kategori dihitung dari skor item di dalamnya dengan bobot item (skala 0 sampai 103). Poin hilang = (100 − skor) × bobot kategori ÷ 100, yaitu poin dari total 100 yang belum didapat.</p><div class="box"><div id="tb-kat"></div></div></div>
   <div class="es-sec"><h2>Pergerakan tren</h2>
    <p class="sub">Pencapaian bulanan = rata-rata berbobot UE (20), KPB (5), Revenue Part (5), dan Revenue Oli (5) dari AHASS aktif tiap SE.</p>
@@ -318,7 +325,7 @@ function hitungM(){
  K.forEach(r=>{const l=K.filter(o=>o.md===r.md);r.rn=rank(r,K);r.dn=K.length;r.rm=rank(r,l);r.dm=l.length});
  M=[...new Set(K.map(r=>r.md))].map(md=>{const l=K.filter(r=>r.md===md),c3=rataKat(l),it=rataIt(l);
   const lemah=c3.map((v,i)=>({v,i,h:v==null||!AV[i]?null:Math.max(0,100-v)*KAT[i].w/100})).filter(o=>o.h!=null).sort((u,v)=>v.h-u.h)[0];
-  return {md,n:D.md[md],l,c3,it,lemah,ach:rataBln(l),skor:mean(l.map(r=>r.s3)),mom:mean(l.map(r=>r.y)),bawah:l.filter(r=>kelas(r.s3)==='bad').length,prio:l.filter(r=>r.q==='Prioritas').length}}).sort((u,v)=>v.skor-u.skor);
+  return {md,n:D.md[md],l,c3,it,lemah,ach:rataBln(l),skor:mean(l.map(r=>r.s3)),skor2:mean(l.map(r=>r.s2)),mom:mean(l.map(r=>r.y)),bawah:l.filter(r=>kelas(r.s3)==='bad').length,prio:l.filter(r=>r.q==='Prioritas').length}}).sort((u,v)=>v.skor-u.skor);
  M.forEach(o=>o.rank=1+M.filter(u=>r1(u.skor)>r1(o.skor)).length);
  NAS={ach:rataBln(K),c3:rataKat(K),c2:rataKat(K,'c2'),i3:rataIt(K),i2:rataIt(K,'i2')};
 }
@@ -340,15 +347,24 @@ function vRingkasan(){
  const ada=K.filter(r=>r.y!=null).sort((u,v)=>v.y-u.y),naik=K.filter(r=>r.y>0).length;
  const sebut=o=>`<b>${esc(o.n)}</b> (<b>${f1(o.skor)}</b>, ${o.l.length} SE)`;
  const d=skor3-skor2;
+ const mdBtn=o=>`<button class="pick" data-md="${o.md}"><b>${esc(o.n)}</b></button>`;
+ const pool2=M.filter(o=>o.l.length>=2),pl=pool2.length?pool2:M,mTop=pl[0],mBot=pl[pl.length-1];
+ const mg=M.filter(o=>o.skor2!=null).map(o=>({o,g:o.skor-o.skor2})),mUp=mg.filter(x=>x.g>=.05).sort((u,v)=>v.g-u.g),mDn=mg.filter(x=>x.g<=-.05).sort((u,v)=>u.g-v.g);
+ const daftarMd=a=>a.slice(0,3).map(x=>`${mdBtn(x.o)} (${sg(x.g)})`).join(', ');
+ const kartu=(ic,cls,k,v,p)=>`<li><span class="ic ${cls}" aria-hidden="true">${ic}</span><div><span class="k">${k}</span><span class="v">${v}</span><p>${p}</p></div></li>`;
+ const naikNas=skor2!=null&&d>=.05,turunNas=skor2!=null&&d<=-.05;
  $('insight').innerHTML=[
-  `Skor rata-rata ${QN} <b>${f1(skor3)}</b> (sementara, tanpa kategori Quality)`+(skor2==null?'. ':`, ${Math.abs(d)<.05?'sama dengan':d>0?'naik':'turun'} <b>${Math.abs(d)<.05?'':f1(Math.abs(d))+' poin'}</b> dari ${QP} (<b>${f1(skor2)}</b>). `)+`Skor tertinggi <b>${f1(Math.max(...K.map(r=>r.s3)))}</b>, terendah <b>${f1(Math.min(...K.map(r=>r.s3)))}</b>.`+(ada.length?` ${naik} dari ${ada.length} SE skornya naik.`:''),
-  `Di antara MD dengan minimal 3 SE: tertinggi ${sebut(top)}, terendah ${sebut(bot)}.`,
-  `Kategori dengan poin hilang terbanyak: <b>${rugiK[0].k.n}</b> (<b>−${f1(rugiK[0].h)}</b> poin, skor ${f1(rugiK[0].v3)}), lalu <b>${rugiK[1].k.n}</b> (<b>−${f1(rugiK[1].h)}</b>) dan <b>${rugiK[2].k.n}</b> (<b>−${f1(rugiK[2].h)}</b>).`,
-  `Item yang paling menahan skor: <b>${ITEMS[rugiI[0].i][0]}</b> (rata-rata skor ${f1(rugiI[0].v)}, <b>−${f1(rugiI[0].h)}</b> poin), <b>${ITEMS[rugiI[1].i][0]}</b> (${f1(rugiI[1].v)}, <b>−${f1(rugiI[1].h)}</b>) dan <b>${ITEMS[rugiI[2].i][0]}</b> (${f1(rugiI[2].v)}, <b>−${f1(rugiI[2].h)}</b>).`,
-  `Kategori Quality (Mech Trained, GMB, Bedah AHASS; bobot ${KAT[2].w}) belum terisi di file, sehingga skor di sini dihitung dari 5 kategori lain (bobot ${KAT.filter((_,i)=>AV[i]).reduce((a,k)=>a+k.w,0)}) lalu diskalakan ke 100.`,
-  QP&&`<b>${prio.length}</b> SE masuk Prioritas${pmax?`, terbanyak di <b>${esc(pm)}</b> (<b>${pmax}</b> SE)`:''}.`,
-  ada.length?`Kenaikan skor terbesar <b>${esc(ada[0].se)}</b> (<b>${sg(ada[0].y)}</b>), penurunan terbesar <b>${esc(ada[ada.length-1].se)}</b> (<b>${sg(ada[ada.length-1].y)}</b>) poin.`:''
- ].filter(Boolean).map(t=>`<li>${t}</li>`).join('');
+  kartu(naikNas?'▲':turunNas?'▼':'■',naikNas?'g':turunNas?'b':'n',`Growth skor ${QN} vs ${QP||'—'}`,skor2==null?f1(skor3):`${sg(d)} poin`,
+   skor2==null?'Belum ada kuartal pembanding.':`Rata-rata nasional <b>${f1(skor2)}</b> → <b>${f1(skor3)}</b>. ${naik} dari ${ada.length} SE skornya naik.`),
+  kartu('★','g','MD skor tertinggi (min. 2 SE)',`${mdBtn(mTop)} ${f1(mTop.skor)}`,
+   `${mTop.l.length} SE. Jadikan acuan praktik baik untuk MD lain.`),
+  kartu('!','b','MD skor terendah (min. 2 SE)',`${mdBtn(mBot)} ${f1(mBot.skor)}`,
+   `${mBot.l.length} SE, selisih <b>${f1(mTop.skor-mBot.skor)}</b> poin dari tertinggi. Prioritas pendampingan.`),
+  kartu('▲','g','MD dengan growth skor meningkat',QP?`${mUp.length} dari ${mg.length} MD`:'—',
+   QP?(mUp.length?`Kenaikan terbesar: ${daftarMd(mUp)}.`:'Tidak ada MD yang naik.'):'Butuh kuartal pembanding.'),
+  kartu('▼','b','MD dengan growth skor menurun',QP?`${mDn.length} dari ${mg.length} MD`:'—',
+   QP?(mDn.length?`Penurunan terdalam: ${daftarMd(mDn)}. Perlu dicek penyebabnya.`:'Tidak ada MD yang turun.'):'Butuh kuartal pembanding.')
+ ].join('');
 
  const sel0=S.md===''?null:M.find(o=>o.md===+S.md);
  const ser=[{n:'Nasional',c:'s1',v:NAS.ach}];if(sel0)ser.push({n:sel0.n,c:'s2',v:sel0.ach});
