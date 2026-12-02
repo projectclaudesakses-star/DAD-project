@@ -139,7 +139,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
  <section class="tab" id="t-ringkasan">
   <div class="tiles" id="tiles"></div>
   <div class="panel"><h2>Insight utama</h2><ul class="ins" id="insight"></ul></div>
-  <div class="es-sec"><h2>Skor per kategori penilaian</h2><p class="sub">Skor kategori dihitung dari skor item di dalamnya dengan bobot item (skala 0 sampai 103). Item penunjang growth = item yang rata-rata skornya naik dibanding kuartal sebelumnya, diurutkan dari kenaikan terbesar; angka dalam kurung = jumlah SE yang skor item tersebut naik.</p><div class="box"><div id="tb-kat"></div></div></div>
+  <div class="es-sec"><h2>Skor per kategori penilaian</h2><p class="sub">Skor kategori dihitung dari skor item di dalamnya dengan bobot item (skala 0 sampai 103). Item penunjang growth = item di kategori itu yang skornya naik pada sedikitnya satu SE dibanding kuartal sebelumnya; angka dalam kurung = jumlah SE yang naik, diurutkan dari yang terbanyak.</p><div class="box"><div id="tb-kat"></div></div></div>
   <div class="es-sec"><h2>Pergerakan tren</h2>
    <p class="sub">Pencapaian bulanan = rata-rata berbobot UE (20), KPB (5), Revenue Part (5), dan Revenue Oli (5) dari AHASS aktif tiap SE.</p>
    <div class="two" style="margin-top:8px">
@@ -342,11 +342,11 @@ function vRingkasan(){
 
  const katRows=KAT.map((k,i)=>({k,i,v3:NAS.c3[i],v2:NAS.c2[i],h:AV[i]&&NAS.c3[i]!=null?Math.max(0,100-NAS.c3[i])*k.w/100:null}));
  const rugiK=katRows.filter(o=>o.h!=null).sort((u,v)=>v.h-u.h);
- const penunjang=ci=>ITEMS.map((t,i)=>({t,i})).filter(x=>x.t[3]===ci&&itemAda(x.i)&&NAS.i3[x.i]!=null&&NAS.i2[x.i]!=null&&NAS.i3[x.i]-NAS.i2[x.i]>=.05)
-  .map(x=>({...x,d:NAS.i3[x.i]-NAS.i2[x.i],n:K.filter(r=>r.i2&&r.i3[x.i]!=null&&r.i2[x.i]!=null&&r.i3[x.i]-r.i2[x.i]>=.05).length})).sort((u,v)=>v.d-u.d);
+ const penunjang=ci=>ITEMS.map((t,i)=>({t,i})).filter(x=>x.t[3]===ci&&itemAda(x.i))
+  .map(x=>({...x,d:NAS.i3[x.i]-NAS.i2[x.i],n:K.filter(r=>r.i2&&r.i3[x.i]!=null&&r.i2[x.i]!=null&&r.i3[x.i]-r.i2[x.i]>=.05).length})).filter(x=>x.n>0).sort((u,v)=>v.n-u.n);
  $('tb-kat').innerHTML=`<table class="kat"><thead><tr><th class="l">Kategori</th><th>Bobot</th><th>Skor ${QN}</th><th>Skor ${qp()}</th><th>Growth</th><th class="l">Item penunjang growth</th></tr></thead><tbody>`+
   katRows.map(o=>{const its=QP&&AV[o.i]?penunjang(o.i):[];
-   return `<tr><td class="l"><b>${o.k.n}</b></td><td>${o.k.w}</td>${AV[o.i]?`<td class="${kItem(o.v3)}"><b>${f1(o.v3)}</b></td><td>${f1(o.v2)}</td><td>${delta(o.v3==null||o.v2==null?null:o.v3-o.v2)}</td><td class="l w">${its.length?its.map(x=>`${x.t[0]} <span class="na">(${x.n} SE)</span>`).join(', '):'<span class="na">—</span>'}</td>`:`<td colspan="4" class="na-q">Belum ada data di file (bobot ${o.k.w} belum ikut dihitung)</td>`}</tr>`}).join('')+'</tbody></table>';
+   return `<tr><td class="l"><b>${o.k.n}</b></td><td>${o.k.w}</td>${AV[o.i]?`<td class="${kItem(o.v3)}"><b>${f1(o.v3)}</b></td><td>${f1(o.v2)}</td><td>${delta(o.v3==null||o.v2==null?null:o.v3-o.v2)}</td><td class="l w">${its.length?its.map(x=>`<div>${x.t[0]} <span class="na">(${x.n} SE)</span></div>`).join(''):'<span class="na">—</span>'}</td>`:`<td colspan="4" class="na-q">Belum ada data di file (bobot ${o.k.w} belum ikut dihitung)</td>`}</tr>`}).join('')+'</tbody></table>';
 
  const rugiI=NAS.i3.map((v,i)=>({v,i,h:itemAda(i)&&v!=null?Math.max(0,100-v)*ITEMS[i][2]/100:null})).filter(o=>o.h!=null).sort((u,v)=>v.h-u.h);
  const besar3=M.filter(o=>o.l.length>=3),top=(besar3.length?besar3:M)[0],bot=(besar3.length?besar3:M).slice(-1)[0],pmax=Math.max(0,...M.map(o=>o.prio)),pm=M.filter(o=>o.prio===pmax).map(o=>o.n).join(', ');
