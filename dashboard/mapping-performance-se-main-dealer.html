@@ -93,13 +93,17 @@ textarea{width:100%;height:140px;font:12px ui-monospace,monospace;display:none}
 footer{color:var(--muted);font-size:12.5px;margin:18px 0}
 .banner{border:1px solid var(--warn);background:var(--warn-bg);border-radius:8px;padding:8px 14px;margin:0}
 .banner p{margin:2px 0}.banner[hidden]{display:none}
-.ins{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px}
-.ins li{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:start;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-.ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px}
+.ins{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.ins li{display:flex;flex-direction:column;gap:4px;margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);line-height:1.4}
+.ins .hd{display:flex;align-items:center;gap:8px;min-height:26px}
+.ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px}
 .ic.g{background:var(--good-bg);color:var(--good)}.ic.b{background:var(--bad-bg);color:var(--bad)}.ic.n{background:var(--dummy);color:var(--muted)}
-.ins .k{display:block;font-size:12px;font-weight:600;color:var(--muted)}
-.ins .v{display:block;font:400 22px/1.25 var(--disp);margin:1px 0 3px}
-.ins p{margin:3px 0 0;font-size:13.5px}
+.ins .k{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.01em}
+.ins .v{font:700 30px/1.1 var(--body);letter-spacing:-.01em;margin-top:6px}.ins .v small{font-size:14px;font-weight:600;color:var(--muted);margin-left:4px;letter-spacing:0}
+.ins .v.g{color:var(--good)}.ins .v.b{color:var(--bad)}
+.ins .s{font-size:14px;font-weight:600}.ins .s .pick{font-weight:700}
+.ins .f{margin-top:auto;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}.ins .f b{color:var(--ink)}
+.ins .rows{display:grid;gap:3px;font-size:13px;margin-top:4px}.ins .rows .k{font-size:11.5px}.ins .rows div{display:flex;justify-content:space-between;gap:8px}
 tfoot td{font-weight:700;border-top:2px solid var(--ink);background:var(--dummy)}
 td.y{color:var(--good);font-weight:700;text-align:center}td.n{color:var(--bad);text-align:center}
 .checks{display:flex;flex-wrap:wrap;gap:8px 14px;margin:8px 0}.checks label{flex-direction:row;gap:6px;align-items:center;color:var(--ink);font-size:13.5px}
@@ -350,20 +354,18 @@ function vRingkasan(){
  const mdBtn=o=>`<button class="pick" data-md="${o.md}"><b>${esc(o.n)}</b></button>`;
  const pool2=M.filter(o=>o.l.length>=2),pl=pool2.length?pool2:M,mTop=pl[0],mBot=pl[pl.length-1];
  const mg=M.filter(o=>o.skor2!=null).map(o=>({o,g:o.skor-o.skor2})),mUp=mg.filter(x=>x.g>=.05).sort((u,v)=>v.g-u.g),mDn=mg.filter(x=>x.g<=-.05).sort((u,v)=>u.g-v.g);
- const daftarMd=a=>a.slice(0,3).map(x=>`${mdBtn(x.o)} (${sg(x.g)})`).join(', ');
- const kartu=(ic,cls,k,v,p)=>`<li><span class="ic ${cls}" aria-hidden="true">${ic}</span><div><span class="k">${k}</span><span class="v">${v}</span><p>${p}</p></div></li>`;
- const naikNas=skor2!=null&&d>=.05,turunNas=skor2!=null&&d<=-.05;
+ const daftarMd=(a,c,t)=>`<div class="rows"><span class="k">${t}</span>${a.slice(0,3).map(x=>`<div>${mdBtn(x.o)}<span class="${c}">${sg(x.g)}</span></div>`).join('')}</div>`;
+ const kartu=(ic,cls,k,v,s,f)=>`<li><div class="hd"><span class="ic ${cls}" aria-hidden="true">${ic}</span><span class="k">${k}</span></div><div class="v ${cls}">${v}</div>${s?`<div class="s">${s}</div>`:''}${f?`<div class="f">${f}</div>`:''}</li>`;
+ const naikNas=skor2!=null&&d>=.05,turunNas=skor2!=null&&d<=-.05,tn=naikNas?'g':turunNas?'b':'n';
  $('insight').innerHTML=[
-  kartu(naikNas?'▲':turunNas?'▼':'■',naikNas?'g':turunNas?'b':'n',`Growth skor ${QN} vs ${QP||'—'}`,skor2==null?f1(skor3):`${sg(d)} poin`,
-   skor2==null?'Belum ada kuartal pembanding.':`Rata-rata nasional <b>${f1(skor2)}</b> → <b>${f1(skor3)}</b>. ${naik} dari ${ada.length} SE skornya naik.`),
-  kartu('★','g','MD skor tertinggi (min. 2 SE)',`${mdBtn(mTop)} ${f1(mTop.skor)}`,
-   `${mTop.l.length} SE. Jadikan acuan praktik baik untuk MD lain.`),
-  kartu('!','b','MD skor terendah (min. 2 SE)',`${mdBtn(mBot)} ${f1(mBot.skor)}`,
-   `${mBot.l.length} SE, selisih <b>${f1(mTop.skor-mBot.skor)}</b> poin dari tertinggi. Prioritas pendampingan.`),
-  kartu('▲','g','MD dengan growth skor meningkat',QP?`${mUp.length} dari ${mg.length} MD`:'—',
-   QP?(mUp.length?`Kenaikan terbesar: ${daftarMd(mUp)}.`:'Tidak ada MD yang naik.'):'Butuh kuartal pembanding.'),
-  kartu('▼','b','MD dengan growth skor menurun',QP?`${mDn.length} dari ${mg.length} MD`:'—',
-   QP?(mDn.length?`Penurunan terdalam: ${daftarMd(mDn)}. Perlu dicek penyebabnya.`:'Tidak ada MD yang turun.'):'Butuh kuartal pembanding.')
+  kartu(naikNas?'▲':turunNas?'▼':'■',tn,`Growth ${QN} vs ${QP||'—'}`,skor2==null?f1(skor3):`${sg(d)}<small>poin</small>`,
+   skor2==null?'':`${f1(skor2)} → ${f1(skor3)}`,skor2==null?'Belum ada kuartal pembanding.':`<b>${naik}</b> dari ${ada.length} SE skornya naik`),
+  kartu('★','g','MD tertinggi (min. 2 SE)',f1(mTop.skor),`${mdBtn(mTop)} · ${mTop.l.length} SE`,'Acuan praktik baik untuk MD lain'),
+  kartu('!','b','MD terendah (min. 2 SE)',f1(mBot.skor),`${mdBtn(mBot)} · ${mBot.l.length} SE`,`Gap <b>${f1(mTop.skor-mBot.skor)}</b> poin dari tertinggi · prioritas pendampingan`),
+  kartu('▲','g','MD growth skor naik',QP?`${mUp.length}<small>dari ${mg.length} MD</small>`:'—',
+   QP&&mUp.length?daftarMd(mUp,'up','Kenaikan terbesar'):'',QP?(mUp.length?'Pertahankan momentumnya':'Tidak ada MD yang naik'):'Butuh kuartal pembanding'),
+  kartu('▼','b','MD growth skor turun',QP?`${mDn.length}<small>dari ${mg.length} MD</small>`:'—',
+   QP&&mDn.length?daftarMd(mDn,'down','Penurunan terdalam'):'',QP?(mDn.length?'Perlu dicek penyebabnya':'Tidak ada MD yang turun'):'Butuh kuartal pembanding')
  ].join('');
 
  const sel0=S.md===''?null:M.find(o=>o.md===+S.md);
