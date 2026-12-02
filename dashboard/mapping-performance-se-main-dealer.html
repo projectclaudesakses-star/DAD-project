@@ -140,11 +140,11 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
   <div class="tiles" id="tiles"></div>
   <div class="panel"><h2>Insight utama</h2><ul class="ins" id="insight"></ul></div>
   <div class="es-sec"><h2>Skor per kategori penilaian</h2><p class="sub">Tabel ini menunjukkan <b>growth skor tiap kategori</b> dari kuartal sebelumnya ke kuartal terpilih, beserta <b>item yang mendorong growth</b> tersebut.</p><div class="box"><div id="tb-kat"></div></div></div>
-  <div class="es-sec"><h2>Pergerakan tren</h2>
-   <p class="sub">Pencapaian bulanan = rata-rata berbobot UE (20), KPB (5), Revenue Part (5), dan Revenue Oli (5) dari AHASS aktif tiap SE.</p>
+  <div class="es-sec"><h2>Tren pencapaian target bulanan</h2>
+   <p class="sub">Skor di atas dinilai per kuartal. Bagian ini melihat <b>bulan per bulan</b>: apakah SE makin dekat atau makin jauh dari target. Pencapaian tiap SE = rata-rata % pencapaian target UE, KPB, Revenue Part, dan Revenue Oli di AHASS binaannya (bobot 20 : 5 : 5 : 5). <b>100% = tepat target.</b></p>
    <div class="two" style="margin-top:8px">
-    <div class="panel"><h3>Pencapaian bulanan nasional dan rentang antar MD (%)</h3><div class="legend" id="leg-tren"></div><div class="chart" id="c-tren"></div></div>
-    <div class="panel"><h3>Jumlah SE per status pencapaian tiap bulan</h3><div class="legend" id="leg-status"></div><div class="chart" id="c-status"></div></div>
+    <div class="panel"><h3>Rata-rata pencapaian nasional per bulan (%)</h3><p class="sub" style="font-size:13px">Garis biru = rata-rata nasional, garis putus-putus = target 100%. Pita abu-abu = jarak antara MD terendah dan tertinggi. Garis naik berarti pencapaian membaik; pita menyempit berarti kinerja antar MD makin merata.</p><div class="legend" id="leg-tren"></div><div class="chart" id="c-tren"></div></div>
+    <div class="panel"><h3>Berapa SE yang mencapai target tiap bulan</h3><p class="sub" style="font-size:13px">Tiap batang = seluruh SE dalam bulan itu, dibagi menurut pencapaiannya. Makin banyak hijau dan makin sedikit merah, makin baik.</p><div class="legend" id="leg-status"></div><div class="chart" id="c-status"></div></div>
    </div></div>
   <div class="es-sec"><h2>Papan Main Dealer</h2><p class="sub">Tiap titik satu SE pada skala skor yang sama, warna mengikuti kuadran, garis putus = batas sehat. Klik baris untuk menyorot MD, klik lagi untuk melepas.</p><div class="box" id="tb-md"></div></div>
   <div class="es-sec"><h2>Skor tiap item</h2><p class="sub">Rata-rata seluruh SE dinilai. Poin hilang = (100 − skor) × bobot item ÷ 100.</p><div class="box" id="tb-itemnas"></div></div>
@@ -376,7 +376,7 @@ function vRingkasan(){
  const pita={lo:BLN.map(m=>Math.min(...bs.map(o=>o.ach[m]))),hi:BLN.map(m=>Math.max(...bs.map(o=>o.ach[m])))};
  $('leg-tren').innerHTML=`<span><i class="sw" style="background:var(--s1)"></i>Nasional</span><span><i class="sw" style="background:var(--grey);opacity:.35"></i>MD terendah–tertinggi (MD dengan ≥3 SE)</span>`+(sel0?`<span><i class="sw" style="background:var(--s2)"></i>${esc(sel0.n)}</span>`:'');
  garis($('c-tren'),ser,{pita,H:250});
- $('leg-status').innerHTML=[['good','≥ 100%'],['warn','95 – &lt;100%'],['bad','&lt; 95%']].map(([c,n])=>`<span><i class="sw" style="background:var(--${c})"></i>${n}</span>`).join('');
+ $('leg-status').innerHTML=[['good','Capai target (≥ 100%)'],['warn','Hampir (95 – &lt;100%)'],['bad','Di bawah target (&lt; 95%)']].map(([c,n])=>`<span><i class="sw" style="background:var(--${c})"></i>${n}</span>`).join('');
  batangStatus($('c-status'),BLN.map(m=>{const v=dalam(K).map(r=>kAch(r.ach[m]));return ['good','warn','bad'].map(k=>v.filter(x=>x===k).length)}));
 
  const all=M.flatMap(o=>o.ach),t0=Math.min(...all),t1=Math.max(...all);
