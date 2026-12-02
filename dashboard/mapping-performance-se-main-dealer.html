@@ -307,6 +307,8 @@ function peta(rows,terpilih){
  const abs=rows.map(r=>Math.abs(r.y)).sort((a,b)=>a-b),my=Math.max(4,Math.ceil(abs[Math.floor((abs.length-1)*.95)]*1.25));
  const x=v=>m.l+(W-m.l-m.r)*(v-lo)/(hi-lo),y=v=>m.t+(H-m.t-m.b)*(1-(cl(v,-my,my)+my)/(2*my));
  const sy=langkah(my*2);
+ const xt=x(S.th),y0=y(0),X0=m.l,X1=W-m.r,Y0=m.t,Y1=H-m.b;
+ [['Membaik',X0,Y0,xt,y0],['Unggul',xt,Y0,X1,y0],['Prioritas',X0,y0,xt,Y1],['Waspada',xt,y0,X1,Y1]].forEach(([k,a1,b1,a2,b2])=>el('rect',{x:a1,y:b1,width:Math.max(0,a2-a1),height:Math.max(0,b2-b1),style:`fill:${css(WQ[k])};opacity:.13;pointer-events:none`},svg));
  for(let v=-Math.floor(my/sy)*sy;v<=my;v+=sy){el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),style:`stroke:${css('line')}`},svg);el('text',{x:m.l-6,y:y(v)+4,'text-anchor':'end'},svg,v)}
  for(let v=Math.ceil(lo/5)*5;v<=hi;v+=5)el('text',{x:x(v),y:H-m.b+16,'text-anchor':'middle'},svg,v);
  el('line',{x1:x(S.th),x2:x(S.th),y1:m.t,y2:H-m.b,style:`stroke:${css('muted')};stroke-dasharray:4 3`},svg);
@@ -324,7 +326,7 @@ function peta(rows,terpilih){
   if(sorot&&lingkup.length<=16){const kiri=cx>W-110;let ly=cy+4;while(placed.some(q=>Math.abs(q[0]-cx)<60&&Math.abs(q[1]-ly)<12))ly+=12;placed.push([cx,ly]);
    el('text',{x:cx+(kiri?-9:9),y:ly,'text-anchor':kiri?'end':'start',style:'pointer-events:none'},svg,r.se.split(' ')[0])}});
  [['Membaik',m.l+6,m.t+12,'start'],['Unggul',W-m.r-6,m.t+12,'end'],['Prioritas',m.l+6,H-m.b-8,'start'],['Waspada',W-m.r-6,H-m.b-8,'end']]
-  .forEach(([k,px,py,a])=>el('text',{x:px,y:py,'text-anchor':a,style:`font-weight:700;pointer-events:none;paint-order:stroke;stroke:${css('panel')};stroke-width:4px`},svg,`${k}: ${lingkup.filter(r=>r.q===k).length} SE`));
+  .forEach(([k,px,py,a])=>el('text',{x:px,y:py,'text-anchor':a,style:`font-weight:700;font-size:13px;fill:${css(WQ[k])};pointer-events:none;paint-order:stroke;stroke:${css('panel')};stroke-width:4px`},svg,`${k}: ${lingkup.filter(r=>r.q===k).length} SE`));
  const luar=lingkup.filter(r=>Math.abs(r.y)>my).length;
  if(luar)box.insertAdjacentHTML('beforeend',`<p class="sub" style="margin:4px 0 0">${luar} SE dengan perubahan di luar ±${my} poin digambar di tepi grafik.</p>`);
 }
