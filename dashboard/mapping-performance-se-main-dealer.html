@@ -92,7 +92,7 @@ td.src.f{background:var(--accent);color:var(--panel)}td.src.d{background:var(--d
 textarea{width:100%;height:140px;font:12px ui-monospace,monospace;display:none}
 footer{color:var(--muted);font-size:12.5px;margin:18px 0}
 .banner{border:1px solid var(--warn);background:var(--warn-bg);border-radius:8px;padding:8px 14px;margin:0}
-.banner p{margin:2px 0}
+.banner p{margin:2px 0}.banner[hidden]{display:none}
 tfoot td{font-weight:700;border-top:2px solid var(--ink);background:var(--dummy)}
 td.y{color:var(--good);font-weight:700;text-align:center}td.n{color:var(--bad);text-align:center}
 .checks{display:flex;flex-wrap:wrap;gap:8px 14px;margin:8px 0}.checks label{flex-direction:row;gap:6px;align-items:center;color:var(--ink);font-size:13.5px}
@@ -114,7 +114,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
  <header>
   <h1>Mapping Performance SE Main Dealer</h1>
   <nav id="nav">
-   <a data-tab="ringkasan">Executive Summary</a><a data-tab="mapping">Mapping SE</a><a data-tab="ranking">Ranking SE</a><a data-tab="profil">Profil SE</a><a data-tab="aturan">Data &amp; Aturan</a>
+   <a data-tab="ringkasan">Executive Summary</a><a data-tab="mapping">Mapping SE</a><a data-tab="ranking">Ranking SE</a><a data-tab="profil">Profil SE</a><a data-tab="aturan">Data &amp; Aturan</a><a data-tab="peringatan">Peringatan</a>
   </nav>
   <div class="bar">
    <label for="f-md">Main Dealer<select id="f-md"></select></label>
@@ -123,7 +123,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
    <p class="filters-note" id="f-note"></p>
   </div>
  </header>
- <div class="banner" id="banner"></div>
+ <div class="banner" id="galat" hidden></div>
 
  <section class="tab" id="t-ringkasan">
   <div class="tiles" id="tiles"></div>
@@ -169,6 +169,9 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
   <div class="panel"><h2>Bobot dan kategori</h2><p class="sub">Sesuai poster SE MD Competition 2026 dan sheet Bobot_KPI. Project Sarasehan SE dihapus.</p><div class="box" id="tb-bobot"></div></div>
   <div class="panel"><h2>Aturan skor</h2><div class="box" id="tb-skor"></div></div>
   <div class="panel"><h2>Catatan data</h2><ul id="catatan"></ul></div>
+ </section>
+ <section class="tab" id="t-peringatan">
+  <div class="panel"><h2>Peringatan data</h2><div class="banner" id="banner"></div></div>
  </section>
  <footer id="foot"></footer>
 </div><script>
@@ -469,11 +472,11 @@ function vAturan(){
 /* ---------- kontrol ---------- */
 function naikKeAtas(){try{window.scrollTo(0,0)}catch(x){}}
 function galat(e){
- const b=$('banner');if(!b)return;
- b.innerHTML='<p><b>Ada bagian yang gagal ditampilkan.</b> Coba pilih tab lain atau muat ulang halaman. Pesan teknis: '+esc(e&&e.message?e.message:e)+'</p>';
+ const b=$('galat');if(!b)return;
+ b.hidden=false;b.innerHTML='<p><b>Ada bagian yang gagal ditampilkan.</b> Coba pilih tab lain atau muat ulang halaman. Pesan teknis: '+esc(e&&e.message?e.message:e)+'</p>';
 }
 window.addEventListener('error',e=>{try{galat(e.error||e.message)}catch(x){}});
-const VIEW={ringkasan:vRingkasan,mapping:vMapping,ranking:vRanking,profil:vProfil,aturan:vAturan};
+const VIEW={ringkasan:vRingkasan,mapping:vMapping,ranking:vRanking,profil:vProfil,aturan:vAturan,peringatan:()=>{}};
 function banner(){
  const t=[`<p><b>Skor sementara.</b> Kategori Quality (bobot 15) belum terisi di Template v3, jadi skor dihitung dari 5 kategori lain lalu diskalakan ke 100. Kuartal ditampilkan: <b>${esc(QN)}</b>${QP?`, dibandingkan dengan ${esc(QP)}`:''}.</p>`];
  if(!QP)t.push(`<p><b>Tanpa pembanding.</b> ${esc(qSebelum(QN))} tidak bisa dihitung karena butuh data Q4 2025, jadi perubahan skor, kuadran, dan peta untuk ${esc(QN)} tidak tersedia.</p>`);
