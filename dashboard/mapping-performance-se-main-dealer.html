@@ -85,6 +85,7 @@ tr.grup td{font-weight:700;border-top:2px solid var(--line);background:var(--dum
 .box th,.box td{white-space:nowrap}.box td.w{white-space:normal;min-width:220px;text-align:left}
 tr.on td{box-shadow:inset 0 2px 0 var(--ink),inset 0 -2px 0 var(--ink)}
 .heat th:first-child,.heat td:first-child{position:sticky;left:0;background:var(--bg);z-index:1;text-align:left}
+.ah{margin-top:2px;font-size:12px}.ah summary{cursor:pointer;color:var(--brand);font-weight:600;list-style:none}.ah summary::before{content:'▸ '}.ah[open] summary::before{content:'▾ '}.ah-box{margin:4px 0 2px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);white-space:normal;max-width:260px}
 .heat thead th{position:sticky;top:0;background:var(--bg);z-index:2}.heat thead th:first-child{z-index:3}
 .heat tr.grup td{font-weight:700;border-top:2px solid var(--line)}.heat tr.grup td:first-child{background:var(--bg)}
 .pick{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.pick:focus-visible{outline:2px solid var(--ink)}
@@ -436,7 +437,7 @@ function vMapping(){
  const cel=v=>`<td class="${kItem(v)}">${f1(v)}</td>`,sk=v=>`<td class="pilih ${kelas(v)}"><b>${f1(v)}</b></td>`;
  $('tb-heat').innerHTML=`<table class="heat"><thead><tr><th>MD / SE</th>${kd.map(o=>`<th>${o.k.n}<br><span class="na">${o.k.w}</span></th>`).join('')}<th>Skor ${QN}</th><th>Perubahan</th><th>Kuadran</th></tr></thead><tbody>`+
   M.filter(o=>S.md===''||o.md===+S.md).map(o=>`<tr class="grup"><td>${esc(o.n)}</td>${kd.map(x=>cel(o.c3[x.i])).join('')}${sk(o.skor)}<td>${delta(o.mom)}</td><td></td></tr>`+
-   [...o.l].sort((u,v)=>v.s3-u.s3).map(r=>`<tr class="klik" data-es="${r.a}"><td style="padding-left:20px"><button type="button" class="pick" data-es="${r.a}">${esc(r.se)}</button></td>${kd.map(x=>cel(r.c3[x.i])).join('')}${sk(r.s3)}<td>${delta(r.y)}</td><td><span class="chipq ${WQ[r.q]==='s1'?'s1bg':WQ[r.q]+'bg'}">${r.q||'—'}</span></td></tr>`).join('')).join('')+'</tbody></table>';
+   [...o.l].sort((u,v)=>v.s3-u.s3).map(r=>`<tr class="klik" data-es="${r.a}"><td style="padding-left:20px"><button type="button" class="pick" data-es="${r.a}">${esc(r.se)}</button><details class="ah"><summary>Klik: daftar ${r.n} AHASS</summary><div class="ah-box">No. AHASS – Nama AHASS<br><span class="na">Belum tersedia di data (H1–H3: ${r.h123}, H2–H3: ${r.h23}). Kirim mapping SE → AHASS untuk mengisi daftar ini.</span></div></details></td>${kd.map(x=>cel(r.c3[x.i])).join('')}${sk(r.s3)}<td>${delta(r.y)}</td><td><span class="chipq ${WQ[r.q]==='s1'?'s1bg':WQ[r.q]+'bg'}">${r.q||'—'}</span></td></tr>`).join('')).join('')+'</tbody></table>';
  const brs=(n,it,attr)=>`<tr ${attr}><td>${esc(n)}</td>${ITEMS.map((_,i)=>itemAda(i)?`<td class="${kItem(it[i])}">${nf(it[i])}</td>`:`<td class="na-q">—</td>`).join('')}</tr>`;
  const ord=ITEMS.map((t,i)=>i).sort((u,v)=>ITEMS[u][3]-ITEMS[v][3]||u-v);
  $('tb-mditem').innerHTML=`<table class="heat"><thead><tr><th>MD</th>${ord.map(i=>`<th title="${ITEMS[i][0]} (${KAT[ITEMS[i][3]].n}, bobot ${ITEMS[i][2]})">${ITEMS[i][1]}<br><span class="na">${ITEMS[i][2]}</span></th>`).join('')}</tr></thead><tbody>`+
@@ -544,7 +545,7 @@ function mulai(data){
  $('es-se').addEventListener('change',e=>{S.esSe=+e.target.value;render()});
  $('f-cari').addEventListener('input',e=>{S.cari=e.target.value;vRanking()});
  document.addEventListener('click',e=>{
-  const es=e.target.closest('[data-es]');if(es){bukaProfil(+es.dataset.es);return}
+  if(e.target.closest('.ah'))return;const es=e.target.closest('[data-es]');if(es){bukaProfil(+es.dataset.es);return}
   const md=e.target.closest('[data-md]');if(md){S.md=S.md===md.dataset.md?'':md.dataset.md;$('f-md').value=S.md;render()}});
  document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();S.tab=a.dataset.tab;render();naikKeAtas()}));
  let lebar=window.innerWidth,ulang=0,jam=0;
