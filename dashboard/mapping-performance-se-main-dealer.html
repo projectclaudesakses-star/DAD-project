@@ -361,7 +361,7 @@ function vRingkasan(){
  const naikNas=skor2!=null&&d>=.05,turunNas=skor2!=null&&d<=-.05,tn=naikNas?'g':turunNas?'b':'n';
  $('insight').innerHTML=[
   kartu(naikNas?'▲':turunNas?'▼':'■',tn,`Growth ${QN} vs ${QP||'—'}`,skor2==null?f1(skor3):`${sg(d)}<small>poin</small>`,
-   skor2==null?'':`${f1(skor2)} → ${f1(skor3)}`,skor2==null?'Belum ada kuartal pembanding.':`<b>${naik}</b> dari ${ada.length} SE skornya naik`),
+   skor2==null?'':`${f1(skor3)} <span class="na">(${esc(QN)})</span> → ${f1(skor2)} <span class="na">(${esc(QP)})</span>`,skor2==null?'Belum ada kuartal pembanding.':`<b>${naik}</b> dari ${ada.length} SE skornya naik`),
   kartu('★','g','MD tertinggi (min. 2 SE)',f1(mTop.skor),`${mdBtn(mTop)} · ${mTop.l.length} SE`,'Acuan praktik baik untuk MD lain'),
   kartu('!','b','MD terendah (min. 2 SE)',f1(mBot.skor),`${mdBtn(mBot)} · ${mBot.l.length} SE`,`Gap <b>${f1(mTop.skor-mBot.skor)}</b> poin dari tertinggi · prioritas pendampingan`),
   kartu('▲','g','MD growth skor naik',QP?`${mUp.length}<small>dari ${mg.length} MD</small>`:'—',
