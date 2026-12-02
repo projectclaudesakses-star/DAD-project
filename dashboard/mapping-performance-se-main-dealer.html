@@ -379,11 +379,11 @@ function vRingkasan(){
    QP&&mDn.length?daftarMd(mDn,'down','Penurunan terdalam'):'',QP?(mDn.length?'Perlu dicek penyebabnya':'Tidak ada MD yang turun'):'Butuh kuartal pembanding')
  ].join('');
  {const kg=katRows.filter(o=>AV[o.i]&&o.v3!=null&&o.v2!=null).map(o=>({n:o.k.n,g:o.v3-o.v2})).sort((u,v)=>v.g-u.g),kU=kg.filter(x=>x.g>=.05),kD=kg.filter(x=>x.g<=-.05).reverse();
-  const nm=a=>a.map(x=>`<b>${x.n}</b> (${sg(x.g)})`).join(', ');
+  const nm=(a,w)=>{const t=a.map(x=>`<b>${x.n}</b> ${w} ${f1(Math.abs(x.g))} poin`);return t.length>1?t.slice(0,-1).join(', ')+' dan '+t[t.length-1]:t[0]};
   $('exsum').innerHTML=[
    `Overall Score nasional ${QN} <b>${f1(skor3)}</b>`+(skor2==null?'.':`, ${naikNas?'naik':turunNas?'turun':'stabil'} <b>${sg(d)}</b> poin dari ${QP} (${f1(skor2)}); ${naik} dari ${ada.length} SE skornya naik.`),
    `<b>${sehat}</b> dari ${K.length} SE (${pct(sehat/K.length,0)}) sudah mencapai Overall Score ≥ ${S.th}; <b>${bawah}</b> SE masih di bawah batas.`,
-   QP?`Kategori naik: ${kU.length?nm(kU):'tidak ada'}. Kategori turun: ${kD.length?nm(kD):'tidak ada'}.`:'',
+   QP?`Dibanding ${QP}, skor rata-rata nasional per kategori: ${kU.length?nm(kU,'naik'):'tidak ada kategori yang naik'}; ${kD.length?nm(kD,'turun'):'tidak ada kategori yang turun'}.`:'',
    QP?`<b>${mUp.length}</b> MD growth naik, <b>${mDn.length}</b> MD turun. Tertinggi <b>${esc(mTop.n)}</b> (${f1(mTop.skor)}), terendah <b>${esc(mBot.n)}</b> (${f1(mBot.skor)}).`:`MD tertinggi <b>${esc(mTop.n)}</b> (${f1(mTop.skor)}), terendah <b>${esc(mBot.n)}</b> (${f1(mBot.skor)}).`,
    QP?`<b>${prio.length}</b> SE masuk kuadran Prioritas (skor < ${S.th} & growth minus)${pmax?`, terbanyak di <b>${esc(pm)}</b> (${pmax} SE)`:''}: fokus pendampingan.`:''
   ].filter(Boolean).map(t=>`<li>${t}</li>`).join('');}
