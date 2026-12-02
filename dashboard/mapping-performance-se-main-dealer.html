@@ -274,14 +274,14 @@ function kanvas(box,H,label){box.innerHTML='';const W=Math.max(280,box.clientWid
  const show=(x,y,html)=>{tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth;tip.style.left=cl(x-w/2,0,W-w)+'px';tip.style.top=Math.max(0,y-tip.offsetHeight-10)+'px'};
  return {W,svg,show,hide:()=>tip.style.display='none'}}
 const css=n=>`var(--${n})`;
-function radar(box,series){
- const H=320,{W,svg,show,hide}=kanvas(box,H,'Radar pencapaian bulanan'),cx=W/2,cy=H/2+4,R=Math.min(W,H)/2-38,N=NBLN;
- const all=series.flatMap(s=>BLN.map(m=>s.v[m])).filter(v=>v!=null),st=langkah(Math.max(...all)-Math.min(...all)),lo=Math.max(0,Math.floor((Math.min(...all)-st)/st)*st),hi=Math.ceil(Math.max(...all)/st)*st||lo+st;
+function radar(box,labels,series){
+ const H=320,{W,svg,show,hide}=kanvas(box,H,'Radar skor kategori'),cx=W/2,cy=H/2+4,R=Math.min(W,H)/2-44,N=labels.length,AX=labels.map((_,i)=>i);
+ const lo=0,hi=100,st=20;
  const ang=i=>-Math.PI/2+2*Math.PI*i/N,pt=(i,v)=>{const r=R*(cl(v,lo,hi)-lo)/(hi-lo||1);return [cx+r*Math.cos(ang(i)),cy+r*Math.sin(ang(i))]};
- for(let v=lo;v<=hi;v+=st){el('polygon',{points:BLN.map(i=>pt(i,v).join(',')).join(' '),style:`fill:none;stroke:${css('line')}`},svg);el('text',{x:cx+3,y:pt(0,v)[1]-2,style:'font-size:10.5px'},svg,v)}
- BLN.forEach(i=>{const [x,y]=pt(i,hi);el('line',{x1:cx,y1:cy,x2:x,y2:y,style:`stroke:${css('line')}`},svg);const [lx,ly]=[cx+(R+18)*Math.cos(ang(i)),cy+(R+18)*Math.sin(ang(i))];el('text',{x:lx,y:ly+4,'text-anchor':Math.abs(lx-cx)<8?'middle':lx>cx?'start':'end',class:'ax',style:'font-size:12px'},svg,NBY(i))});
- series.forEach(s=>{const ps=BLN.map(i=>s.v[i]==null?null:pt(i,s.v[i]));el('polygon',{points:ps.filter(Boolean).map(p=>p.join(',')).join(' '),style:`fill:${css(s.c)};fill-opacity:.15;stroke:${css(s.c)};stroke-width:2.5`},svg);
-  ps.forEach((p,i)=>{if(!p)return;const c=el('circle',{cx:p[0],cy:p[1],r:4,style:`fill:${css(s.c)};stroke:${css('panel')};stroke-width:1.5`},svg);c.addEventListener('pointerenter',()=>show(p[0],p[1],`<b>${NBY(i)}</b><br>`+series.map(x=>`${esc(x.n)}: ${f1(x.v[i])}%`).join('<br>')));c.addEventListener('pointerleave',hide)})});
+ for(let v=lo;v<=hi;v+=st){el('polygon',{points:AX.map(i=>pt(i,v).join(',')).join(' '),style:`fill:none;stroke:${css('line')}`},svg);el('text',{x:cx+3,y:pt(0,v)[1]-2,style:'font-size:10.5px'},svg,v)}
+ AX.forEach(i=>{const [x,y]=pt(i,hi);el('line',{x1:cx,y1:cy,x2:x,y2:y,style:`stroke:${css('line')}`},svg);const [lx,ly]=[cx+(R+18)*Math.cos(ang(i)),cy+(R+18)*Math.sin(ang(i))];el('text',{x:lx,y:ly+4,'text-anchor':Math.abs(lx-cx)<8?'middle':lx>cx?'start':'end',class:'ax',style:'font-size:12px'},svg,labels[i])});
+ series.forEach(s=>{const ps=AX.map(i=>s.v[i]==null?null:pt(i,s.v[i]));el('polygon',{points:ps.filter(Boolean).map(p=>p.join(',')).join(' '),style:`fill:${css(s.c)};fill-opacity:.15;stroke:${css(s.c)};stroke-width:2.5`},svg);
+  ps.forEach((p,i)=>{if(!p)return;const c=el('circle',{cx:p[0],cy:p[1],r:4,style:`fill:${css(s.c)};stroke:${css('panel')};stroke-width:1.5`},svg);c.addEventListener('pointerenter',()=>show(p[0],p[1],`<b>${labels[i]}</b><br>`+series.map(x=>`${esc(x.n)}: ${f1(x.v[i])}`).join('<br>')));c.addEventListener('pointerleave',hide)})});
 }
 function batangStatus(box,data,label,tip){
  const H=250,m={l:34,r:6,t:8,b:24};const {W,svg,show,hide}=kanvas(box,H,'Jumlah SE per status');
@@ -474,10 +474,11 @@ function vProfil(){
  $('es-kat-sub').innerHTML=`Batang = <b>${esc(k.se)} (${esc(k.mdn)})</b>, garis tegak = rata-rata ${esc(k.mdn)}. Angka: SE / MD.`;
  $('es-judul').textContent=`Profil SE: ${k.se}`;
  $('es-teks').innerHTML=`${esc(k.mdn)}. Skor ${QN} <b>${f1(k.s3)}</b> ${QP?`(${QP} ${f1(k.s2)}, ${sg(k.y)} poin)`:'(tanpa pembanding)'}. Peringkat nasional <b>${k.rn}</b> dari <b>${k.dn}</b>, di MD-nya <b>${k.rm}</b> dari <b>${k.dm}</b>. Kuadran <b>${k.q||'—'}</b>. Binaan <b>${k.n}</b> AHASS aktif (${nf(k.h123)} H123, ${nf(k.h23)} H23).`;
- const sp=[{n:`Average MD ${k.mdn}`,c:'s2',v:mdk.ach},{n:k.se,c:'s1',v:k.ach}];
- $('es-rad-h').textContent=`Radar pencapaian bulanan: SE vs Average MD (%)`;
+ const kx=KAT.map((x,i)=>i).filter(i=>AV[i]);
+ const sp=[{n:`Average MD ${k.mdn}`,c:'s2',v:kx.map(i=>mdk.c3[i])},{n:k.se,c:'s1',v:kx.map(i=>k.c3[i])}];
+ $('es-rad-h').textContent=`Radar skor kategori ${QN}: SE vs Average MD`;
  $('leg-es').innerHTML=[...sp].reverse().map(x=>`<span><i class="sw" style="background:var(--${x.c})"></i>${esc(x.n)}</span>`).join('');
- radar($('c-es'),sp);
+ radar($('c-es'),kx.map(i=>KAT[i].n),sp);
  const batang=v=>cl(v,0,103)/103*100;
  $('es-kat').innerHTML=KAT.map((t,i)=>{if(!AV[i])return `<div class="item"><span>${t.n} <span class="na">(${t.w})</span></span><span class="na">Belum ada data</span><span></span></div>`;const v=k.c3[i],w=mdk.c3[i];return `<div class="item"><span>${t.n} <span class="na">(${t.w})</span></span><span class="track">${v==null?'':`<i class="isi" style="width:${batang(v)}%;background:var(--${kItem(v)})"></i>`}${w==null?'':`<i class="mk" style="left:calc(${batang(w)}% - 1px)"></i>`}</span><span style="text-align:right">${nf(v)} / ${nf(w)}</span></div>`}).join('');
  const ord=ITEMS.map((t,i)=>i).sort((u,v)=>ITEMS[u][3]-ITEMS[v][3]||u-v);
