@@ -475,8 +475,8 @@ function vProfil(){
  $('es-judul').textContent=`Profil SE: ${k.se}`;
  $('es-teks').innerHTML=`${esc(k.mdn)}. Skor ${QN} <b>${f1(k.s3)}</b> ${QP?`(${QP} ${f1(k.s2)}, ${sg(k.y)} poin)`:'(tanpa pembanding)'}. Peringkat nasional <b>${k.rn}</b> dari <b>${k.dn}</b>, di MD-nya <b>${k.rm}</b> dari <b>${k.dm}</b>. Kuadran <b>${k.q||'—'}</b>. Binaan <b>${k.n}</b> AHASS aktif (${nf(k.h123)} H123, ${nf(k.h23)} H23).`;
  const kx=KAT.map((x,i)=>i).filter(i=>AV[i]);
- const sp=[{n:`Average MD ${k.mdn}`,c:'s2',v:kx.map(i=>mdk.c3[i])},{n:k.se,c:'s1',v:kx.map(i=>k.c3[i])}];
- $('es-rad-h').textContent=`Radar skor kategori ${QN}: SE vs Average MD`;
+ const sp=[{n:'Average Nasional',c:'s2',v:kx.map(i=>NAS.c3[i])},{n:k.se,c:'s1',v:kx.map(i=>k.c3[i])}];
+ $('es-rad-h').textContent=`Radar skor kategori ${QN}: SE vs Average Nasional`;
  $('leg-es').innerHTML=[...sp].reverse().map(x=>`<span><i class="sw" style="background:var(--${x.c})"></i>${esc(x.n)}</span>`).join('');
  radar($('c-es'),kx.map(i=>KAT[i].n),sp);
  const batang=v=>cl(v,0,103)/103*100;
