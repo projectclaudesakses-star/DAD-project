@@ -181,7 +181,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
   <div class="es-sec" id="es-profil"><h2 id="es-judul"></h2><p id="es-teks"></p>
    <div class="bar"><label for="es-se">Pilih SE<select id="es-se"></select></label></div>
    <div class="two"><div class="panel"><h3>Pencapaian bulanan: SE, MD-nya, nasional (%)</h3><div class="legend" id="leg-es"></div><div class="chart" id="c-es"></div></div>
-    <div class="panel"><h3 id="es-kat-h"></h3><p class="sub">Batang = SE, garis tegak = rata-rata MD-nya. Angka: SE / MD.</p><div id="es-kat"></div></div></div>
+    <div class="panel"><h3 id="es-kat-h"></h3><p class="sub" id="es-kat-sub"></p><div id="es-kat"></div></div></div>
    <div class="panel" style="margin-top:14px"><h3>Rincian item</h3><div class="box" id="es-item"></div></div>
   </div>
  </section>
@@ -465,6 +465,7 @@ function vProfil(){
  const k=K.find(r=>r.a===S.esSe),mdk=M.find(o=>o.md===k.md);
  $('es-se').innerHTML=urut.map(r=>`<option value="${r.a}">${esc(r.mdn)} · ${esc(r.se)}</option>`).join('');$('es-se').value=k.a;
  $('es-kat-h').textContent=`Skor tiap kategori ${QN}`;
+ $('es-kat-sub').innerHTML=`Batang = <b>${esc(k.se)} (${esc(k.mdn)})</b>, garis tegak = rata-rata ${esc(k.mdn)}. Angka: SE / MD.`;
  $('es-judul').textContent=`Profil SE: ${k.se}`;
  $('es-teks').innerHTML=`${esc(k.mdn)}. Skor ${QN} <b>${f1(k.s3)}</b> ${QP?`(${QP} ${f1(k.s2)}, ${sg(k.y)} poin)`:'(tanpa pembanding)'}. Peringkat nasional <b>${k.rn}</b> dari <b>${k.dn}</b>, di MD-nya <b>${k.rm}</b> dari <b>${k.dm}</b>. Kuadran <b>${k.q||'—'}</b>. Binaan <b>${k.n}</b> AHASS aktif (${nf(k.h123)} H123, ${nf(k.h23)} H23).`;
  const sp=[{n:'Nasional',c:'grey',v:NAS.ach},{n:k.mdn,c:'s2',v:mdk.ach},{n:k.se,c:'s1',v:k.ach}];
