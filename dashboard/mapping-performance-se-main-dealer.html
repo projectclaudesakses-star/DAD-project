@@ -38,9 +38,9 @@ button{cursor:pointer}button:hover{border-color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .chip[hidden]{display:none}
 .chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;background:var(--dummy)}
-nav{display:flex;gap:2px;border-bottom:2px solid var(--line);overflow-x:auto}
-nav a{padding:8px 14px;text-decoration:none;color:var(--muted);font-weight:600;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px}
-nav a[aria-current="page"]{color:var(--ink);border-color:var(--accent)}
+nav{display:flex;width:fit-content;max-width:100%;gap:6px;padding:6px;margin-top:10px;background:color-mix(in srgb,var(--brand) 12%,var(--bg));border:1px solid color-mix(in srgb,var(--brand) 30%,var(--bg));border-radius:10px;overflow-x:auto}
+nav a{padding:8px 16px;text-decoration:none;color:var(--brand);font-weight:700;font-size:14px;white-space:nowrap;background:var(--bg);border:1px solid color-mix(in srgb,var(--brand) 30%,var(--bg));border-radius:7px}
+nav a:hover{background:color-mix(in srgb,var(--brand) 18%,var(--bg))}nav a[aria-current="page"]{color:#fff;background:var(--brand);border-color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 section.tab{display:none}section.tab.on{display:grid;gap:14px;margin-top:14px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:14px}
