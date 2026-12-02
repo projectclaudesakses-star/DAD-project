@@ -150,11 +150,11 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
   <div class="tiles" id="tiles"></div>
   <div class="panel"><h2>Insight utama</h2><ul class="ins" id="insight"></ul></div>
   <div class="es-sec"><h2>Skor per kategori penilaian</h2><p class="sub">Tabel ini menunjukkan <b>growth skor tiap kategori</b> dari kuartal sebelumnya ke kuartal terpilih, beserta <b>item yang mendorong growth</b> tersebut.</p><div class="box"><div id="tb-kat"></div></div></div>
-  <div class="es-sec"><h2>Tren pencapaian target bulanan</h2>
-   <p class="sub">Skor di atas dinilai per kuartal. Bagian ini melihat <b>bulan per bulan</b>: apakah SE makin dekat atau makin jauh dari target. Pencapaian tiap SE = rata-rata % pencapaian target UE, KPB, Revenue Part, dan Revenue Oli di AHASS binaannya (bobot 20 : 5 : 5 : 5). <b>100% = tepat target.</b></p>
+  <div class="es-sec"><h2>Trend Pencapaian Per Quartal</h2>
+   <p class="sub">Perkembangan Overall Score SE dari kuartal ke kuartal.</p>
    <div class="two" style="margin-top:8px">
     <div class="panel"><h3>Overall Score nasional per kuartal</h3><p class="sub" style="font-size:13px">Garis biru = Avr. Nasional overall score.<br>Pita abu-abu = jarak antara MD terendah dan <span style="white-space:nowrap">tertinggi (MD dengan minimal 2 SE).</span></p><div class="legend" id="leg-tren"></div><div class="chart" id="c-tren"></div></div>
-    <div class="panel"><h3>Berapa SE yang mencapai target tiap bulan</h3><p class="sub" style="font-size:13px">Tiap batang = seluruh SE dalam bulan itu, dibagi menurut pencapaiannya. Makin banyak hijau dan makin sedikit merah, makin baik.</p><div class="legend" id="leg-status"></div><div class="chart" id="c-status"></div></div>
+    <div class="panel"><h3>Jumlah SE per status Overall Score per kuartal</h3><p class="sub" style="font-size:13px">Tiap batang = seluruh SE dinilai di kuartal itu, dibagi menurut Overall Score terhadap batas bawah (slicer).</p><div class="legend" id="leg-status"></div><div class="chart" id="c-status"></div></div>
    </div></div>
   <div class="es-sec"><h2>Papan Main Dealer</h2><p class="sub">Tiap titik satu SE pada skala skor yang sama, warna mengikuti kuadran, garis putus = batas sehat. Klik baris untuk menyorot MD, klik lagi untuk melepas.</p><div class="box" id="tb-md"></div></div>
   <div class="es-sec"><h2>Skor tiap item</h2><p class="sub">Rata-rata seluruh SE dinilai. Poin hilang = (100 − skor) × bobot item ÷ 100.</p><div class="box" id="tb-itemnas"></div></div>
@@ -290,16 +290,17 @@ function garis(box,series,opt={}){
   show(x(i),vs.length?y(Math.max(...vs)):m.t+30,`<b>${NB[i]} ${TAHUN(QN)}</b><br>`+series.map(s=>`${esc(s.n)}: ${f1(s.v[i])}%`).join('<br>')+(opt.pita?`<br>Rentang MD: ${f1(opt.pita.lo[i])} – ${f1(opt.pita.hi[i])}%`:''))});
  svg.addEventListener('pointerleave',()=>{cur.style.display='none';hide()});
 }
-function batangStatus(box,data){
- const H=250,m={l:34,r:6,t:8,b:24};const {W,svg,show,hide}=kanvas(box,H,'Jumlah SE per status pencapaian tiap bulan');
+function batangStatus(box,data,label,tip){
+ const H=250,m={l:34,r:6,t:8,b:24};const {W,svg,show,hide}=kanvas(box,H,'Jumlah SE per status');
  const max=Math.max(...data.map(d=>d[0]+d[1]+d[2]),1),y=v=>m.t+(H-m.t-m.b)*(1-v/max),bw=(W-m.l-m.r)/data.length,step=max>60?20:max>20?10:max>8?5:2;
  for(let v=0;v<=max;v+=step){el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),style:`stroke:${css('line')}`},svg);el('text',{x:m.l-5,y:y(v)+4,'text-anchor':'end'},svg,v)}
- data.forEach((d,i)=>{const x=m.l+i*bw+bw*.15,w=bw*.7;let acc=0;
+ data.forEach((d,i)=>{const w=Math.min(bw*.7,120),x=m.l+i*bw+(bw-w)/2;let acc=0;
   [['bad',d[2]],['warn',d[1]],['good',d[0]]].forEach(([c,n])=>{if(!n)return;const top=y(acc+n),h=y(acc)-top;
    el('rect',{x,y:top+1,width:w,height:Math.max(1,h-2),rx:2,style:`fill:${css(c)}`},svg);acc+=n});
-  el('text',{x:x+w/2,y:H-6,'text-anchor':'middle'},svg,NBY(i));
+  el('text',{x:x+w/2,y:H-6,'text-anchor':'middle',class:'ax'},svg,label[i]);
+  [['bad',d[2],0],['warn',d[1],d[2]],['good',d[0],d[2]+d[1]]].forEach(([c,n,b])=>{if(n)el('text',{x:x+w/2,y:(y(b)+y(b+n))/2+4,'text-anchor':'middle',style:`font-weight:700;fill:${c==='warn'?'#141413':'#fff'}`},svg,n)});
   const hit=el('rect',{x:m.l+i*bw,y:m.t,width:bw,height:H-m.t-m.b,fill:'transparent'},svg);
-  hit.addEventListener('pointerenter',()=>show(x+w/2,y(acc)+60,`<b>${NB[i]} ${TAHUN(QN)}</b><br>≥100%: ${d[0]} SE<br>95 – &lt;100%: ${d[1]} SE<br>&lt;95%: ${d[2]} SE`));hit.addEventListener('pointerleave',hide)});
+  hit.addEventListener('pointerenter',()=>show(x+w/2,y(acc)+60,tip(i,d)));hit.addEventListener('pointerleave',hide)});
 }
 function peta(rows,terpilih){
  const box=$('c-peta');if(!rows.length){box.innerHTML='<p class="na">Belum ada SE yang bisa dipetakan.</p>';return}
@@ -338,7 +339,7 @@ function hitungM(){
  K.forEach(r=>{const l=K.filter(o=>o.md===r.md);r.rn=rank(r,K);r.dn=K.length;r.rm=rank(r,l);r.dm=l.length});
  M=[...new Set(K.map(r=>r.md))].map(md=>{const l=K.filter(r=>r.md===md),c3=rataKat(l),it=rataIt(l);
   const lemah=c3.map((v,i)=>({v,i,h:v==null||!AV[i]?null:Math.max(0,100-v)*KAT[i].w/100})).filter(o=>o.h!=null).sort((u,v)=>v.h-u.h)[0];
-  return {md,n:D.md[md],l,c3,it,lemah,ach:rataBln(l),skor:mean(l.map(r=>r.s3)),skor2:mean(l.map(r=>r.s2)),mom:mean(l.map(r=>r.y)),bawah:l.filter(r=>kelas(r.s3)==='bad').length,prio:l.filter(r=>r.q==='Prioritas').length}}).sort((u,v)=>v.skor-u.skor);
+  return {md,n:D.md[md],l,c3,it,lemah,ach:rataBln(l),skor:mean(l.map(r=>r.s3)),skor2:mean(l.map(r=>r.s2)),mom:mean(l.map(r=>r.y)),bawah:l.filter(r=>r.s3!=null&&r1(r.s3)<S.th).length,prio:l.filter(r=>r.q==='Prioritas').length}}).sort((u,v)=>v.skor-u.skor);
  M.forEach(o=>o.rank=1+M.filter(u=>r1(u.skor)>r1(o.skor)).length);
  NAS={ach:rataBln(K),c3:rataKat(K),c2:rataKat(K,'c2'),i3:rataIt(K),i2:rataIt(K,'i2')};
 }
@@ -394,14 +395,16 @@ function vRingkasan(){
    const c=el('circle',{cx:x(i),cy:y(o.v),r:5,style:`fill:${css('s1')};stroke:${css('panel')};stroke-width:2`},svg);
    const t=()=>show(x(i),y(o.v),`<b>${o.q}</b><br>Nasional: ${f1(o.v)}<br>MD terendah: ${f1(o.lo)}<br>MD tertinggi: ${f1(o.hi)}`);
    c.addEventListener('pointerenter',t);c.addEventListener('pointerleave',hide)});}
- $('leg-status').innerHTML=[['good','Capai target (≥ 100%)'],['warn','Hampir (95 – &lt;100%)'],['bad','Di bawah target (&lt; 95%)']].map(([c,n])=>`<span><i class="sw" style="background:var(--${c})"></i>${n}</span>`).join('');
- batangStatus($('c-status'),BLN.map(m=>{const v=dalam(K).map(r=>kAch(r.ach[m]));return ['good','warn','bad'].map(k=>v.filter(x=>x===k).length)}));
+ $('leg-status').innerHTML=[['good',`Overall Score ≥ ${S.th}`],['warn',`${S.th-5} – &lt;${S.th}`],['bad',`&lt; ${S.th-5}`]].map(([c,n])=>`<span><i class="sw" style="background:var(--${c})"></i>${n}</span>`).join('');
+ {const qs=QP?[[QP,'s2'],[QN,'s3']]:[[QN,'s3']],dk=dalam(K);
+  const cnt=f=>{const v=dk.map(r=>r[f]).filter(v=>v!=null);return [v.filter(x=>r1(x)>=S.th).length,v.filter(x=>r1(x)<S.th&&r1(x)>=S.th-5).length,v.filter(x=>r1(x)<S.th-5).length]};
+  batangStatus($('c-status'),qs.map(([,f])=>cnt(f)),qs.map(([q])=>q),(i,d)=>`<b>${qs[i][0]}</b><br>≥ ${S.th}: ${d[0]} SE<br>${S.th-5} – &lt;${S.th}: ${d[1]} SE<br>&lt; ${S.th-5}: ${d[2]} SE`);}
 
  const all=M.flatMap(o=>o.ach),t0=Math.min(...all),t1=Math.max(...all);
  const spark=v=>{const x=i=>3+i*90/(NBLN-1),y=a=>27-(a-t0)/(t1-t0||1)*24;return `<svg viewBox="0 0 96 30" style="width:96px;height:30px" role="img" aria-label="Pencapaian ${f1(v[0])}% ke ${f1(v[NBLN-1])}%"><path d="${v.map((a,i)=>(i?'L':'M')+x(i)+' '+y(a)).join('')}" fill="none" style="stroke:var(--s1);stroke-width:2"/><circle cx="93" cy="${y(v[NBLN-1])}" r="3" style="fill:var(--s1)"/></svg>`};
  const d0=Math.min(...K.map(r=>r.s3),S.th)-1,d1=Math.max(...K.map(r=>r.s3),S.th)+1,px=v=>6+(v-d0)/(d1-d0)*168;
  const sebar=l=>`<svg viewBox="0 0 180 24" style="width:180px;height:24px" role="img" aria-label="Sebaran skor ${l.length} SE"><line x1="6" x2="174" y1="12" y2="12" style="stroke:var(--line)"/><line x1="${px(S.th)}" x2="${px(S.th)}" y1="2" y2="22" style="stroke:var(--muted);stroke-dasharray:3 2"/>${l.map(r=>`<circle cx="${px(r.s3)}" cy="12" r="5" data-es="${r.a}" style="fill:var(--${WQ[r.q]||'grey'});stroke:var(--bg);stroke-width:1.5;cursor:pointer"><title>${esc(r.se)}: ${f1(r.s3)}</title></circle>`).join('')}</svg>`;
- $('tb-md').innerHTML=`<table><thead><tr><th>Rank</th><th class="l">MD</th><th>Skor ${QN}</th><th>Perubahan</th><th class="l">Pencapaian ${NBY(0)} – ${NBY(NBLN-1)}</th><th class="l">Sebaran SE</th><th>SE</th><th>&lt; ${S.th-10}</th><th>Prioritas</th><th class="l">Kategori terlemah</th></tr></thead><tbody>`+
+ $('tb-md').innerHTML=`<table><thead><tr><th>Rank</th><th class="l">MD</th><th>Skor ${QN}</th><th>Perubahan</th><th class="l">Pencapaian ${NBY(0)} – ${NBY(NBLN-1)}</th><th class="l">Sebaran SE</th><th>SE</th><th>&lt; ${S.th}</th><th>Prioritas</th><th class="l">Kategori terlemah</th></tr></thead><tbody>`+
   M.map(o=>`<tr class="klik ${String(o.md)===S.md?'on':''}" data-md="${o.md}"><td>${o.rank}</td><td class="l"><button type="button" class="pick" data-md="${o.md}">${esc(o.n)}</button></td><td class="${kelas(o.skor)}">${f1(o.skor)}</td><td>${delta(o.mom)}</td><td class="l">${spark(o.ach)}</td><td class="l">${sebar(o.l)}</td><td>${o.l.length}</td><td>${o.bawah}</td><td>${o.prio}</td><td class="l">${o.lemah?`${KAT[o.lemah.i].n} (${nf(o.lemah.v)})`:'—'}</td></tr>`).join('')+'</tbody></table>';
 
  const hdr=`<th class="l">Item</th><th>Kategori</th><th>Bobot</th><th>Skor ${qp()}</th><th>Skor ${QN}</th><th>Perubahan</th><th>Poin hilang</th>`;
