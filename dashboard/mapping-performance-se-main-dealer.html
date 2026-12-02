@@ -118,6 +118,8 @@ td.y{color:var(--good);font-weight:700;text-align:center}td.n{color:var(--bad);t
 
 .kat td.bar{min-width:140px;text-align:left}
 .kat .meter{min-width:120px}
+.kq{display:grid;gap:10px;margin-top:6px}.kq-row{display:grid;grid-template-columns:130px 1fr 70px;gap:10px;align-items:center;font-size:13.5px}.kq-n{font-weight:700}.kq-d{text-align:right}
+.kq-bar{display:flex;align-items:center;gap:8px;height:16px;margin:2px 0}.kq-bar i{display:block;height:12px;border-radius:3px;min-width:2px}.kq-bar span{font-size:12.5px;font-weight:600}
 .kat thead th{background:var(--brand);color:#fff;font-weight:700;font-size:12.5px;padding:9px 8px;border-bottom:0}
 .kat tbody td:first-child{background:color-mix(in srgb,var(--brand) 10%,var(--bg))}
 .kat tbody tr:nth-child(even) td:not(:first-child):not(.good):not(.warn):not(.bad){background:var(--panel)}
@@ -153,7 +155,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
   <div class="es-sec"><h2>Tren pencapaian target bulanan</h2>
    <p class="sub">Skor di atas dinilai per kuartal. Bagian ini melihat <b>bulan per bulan</b>: apakah SE makin dekat atau makin jauh dari target. Pencapaian tiap SE = rata-rata % pencapaian target UE, KPB, Revenue Part, dan Revenue Oli di AHASS binaannya (bobot 20 : 5 : 5 : 5). <b>100% = tepat target.</b></p>
    <div class="two" style="margin-top:8px">
-    <div class="panel"><h3>Rata-rata pencapaian nasional per bulan (%)</h3><p class="sub" style="font-size:13px">Garis biru = Avr. Nasional.<br>Pita abu-abu = jarak antara MD terendah dan <span style="white-space:nowrap">tertinggi (MD dengan minimal 2 SE).</span></p><div class="legend" id="leg-tren"></div><div class="chart" id="c-tren"></div></div>
+    <div class="panel"><h3 id="kq-h"></h3><p class="sub" style="font-size:13px">Rata-rata nasional skor tiap kategori penilaian per kuartal.</p><div class="legend" id="leg-tren"></div><div id="c-tren"></div></div>
     <div class="panel"><h3>Berapa SE yang mencapai target tiap bulan</h3><p class="sub" style="font-size:13px">Tiap batang = seluruh SE dalam bulan itu, dibagi menurut pencapaiannya. Makin banyak hijau dan makin sedikit merah, makin baik.</p><div class="legend" id="leg-status"></div><div class="chart" id="c-status"></div></div>
    </div></div>
   <div class="es-sec"><h2>Papan Main Dealer</h2><p class="sub">Tiap titik satu SE pada skala skor yang sama, warna mengikuti kuadran, garis putus = batas sehat. Klik baris untuk menyorot MD, klik lagi untuk melepas.</p><div class="box" id="tb-md"></div></div>
@@ -379,11 +381,11 @@ function vRingkasan(){
    QP&&mDn.length?daftarMd(mDn,'down','Penurunan terdalam'):'',QP?(mDn.length?'Perlu dicek penyebabnya':'Tidak ada MD yang turun'):'Butuh kuartal pembanding')
  ].join('');
 
- const ser=[{n:'Nasional',c:'s1',v:NAS.ach}];
- const bs=M.filter(o=>o.l.length>=2);
- const pita={lo:BLN.map(m=>Math.min(...bs.map(o=>o.ach[m]))),hi:BLN.map(m=>Math.max(...bs.map(o=>o.ach[m])))};
- $('leg-tren').innerHTML=`<span><i class="sw" style="background:var(--s1)"></i>Nasional</span><span><i class="sw" style="background:var(--grey);opacity:.35"></i>MD terendah–tertinggi (MD dengan ≥2 SE)</span>`;
- garis($('c-tren'),ser,{pita,H:250});
+ $('kq-h').textContent=`Skor nasional per kategori: ${QN}${QP?' vs '+QP:''}`;
+ $('leg-tren').innerHTML=`<span><i class="sw" style="background:var(--brand)"></i>${QN}</span>`+(QP?`<span><i class="sw" style="background:var(--grey)"></i>${QP}</span>`:'');
+ const kq=[{n:'Overall Score',v3:skor3,v2:skor2},...KAT.map((k,i)=>({n:`${k.n} <span class="na">(${k.w})</span>`,v3:AV[i]?NAS.c3[i]:null,v2:AV[i]?NAS.c2[i]:null}))];
+ const bar=(v,c)=>`<div class="kq-bar"><i style="width:${v==null?0:cl(v,0,103)/103*100}%;background:var(--${c})"></i><span>${v==null?'—':f1(v)}</span></div>`;
+ $('c-tren').innerHTML=`<div class="kq">`+kq.map(o=>`<div class="kq-row"><div class="kq-n">${o.n}</div><div>${o.v3==null&&o.v2==null?'<span class="na">Belum ada data</span>':bar(o.v3,'brand')+(QP?bar(o.v2,'grey'):'')}</div><div class="kq-d">${o.v3==null||o.v2==null?'':delta(o.v3-o.v2)}</div></div>`).join('')+`</div>`;
  $('leg-status').innerHTML=[['good','Capai target (≥ 100%)'],['warn','Hampir (95 – &lt;100%)'],['bad','Di bawah target (&lt; 95%)']].map(([c,n])=>`<span><i class="sw" style="background:var(--${c})"></i>${n}</span>`).join('');
  batangStatus($('c-status'),BLN.map(m=>{const v=dalam(K).map(r=>kAch(r.ach[m]));return ['good','warn','bad'].map(k=>v.filter(x=>x===k).length)}));
 
