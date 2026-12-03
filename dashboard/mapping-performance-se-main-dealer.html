@@ -123,7 +123,7 @@ td.y{color:var(--good);font-weight:700;text-align:center}td.n{color:var(--bad);t
 
 .kat td.bar{min-width:140px;text-align:left}
 .kat .meter{min-width:120px}
-.kat-wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:14px;align-items:stretch}.kat-wrap>.panel{padding:12px 14px 4px}.kat-wrap>.panel h3{margin-bottom:2px}@media(max-width:900px){.kat-wrap{grid-template-columns:1fr}}
+.kat-wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:14px;align-items:stretch}.kat-wrap>.panel{padding:10px 8px 0}.kat-wrap>.panel h3{margin-bottom:2px}@media(max-width:900px){.kat-wrap{grid-template-columns:1fr}}
 .kat thead th{background:var(--brand);color:#fff;font-weight:700;font-size:12.5px;padding:9px 8px;border-bottom:0}
 .kat tbody td:first-child{background:color-mix(in srgb,var(--brand) 10%,var(--bg))}
 .kat tbody tr:nth-child(even) td:not(:first-child):not(.good):not(.warn):not(.bad){background:var(--panel)}
@@ -155,7 +155,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
  <section class="tab" id="t-ringkasan">
   <div class="tiles" id="tiles"></div>
   <div class="panel"><h2>Insight utama</h2><ul class="ins" id="insight"></ul><h2 style="margin-top:16px">Executive Summary</h2><ul class="exsum" id="exsum"></ul></div>
-  <div class="es-sec"><h2>Skor per kategori penilaian</h2><p class="sub">Tabel ini menunjukkan <b>growth skor tiap kategori</b> dari kuartal sebelumnya ke kuartal terpilih, beserta <b>item yang mendorong growth</b> tersebut.</p><div class="kat-wrap"><div class="box"><div id="tb-kat"></div></div><div class="panel"><h3 id="katrad-h"></h3><div class="legend" id="leg-katrad"></div><div class="chart" id="c-katrad"></div></div></div></div>
+  <div class="es-sec"><h2>Skor per kategori penilaian</h2><p class="sub">Tabel ini menunjukkan <b>growth skor tiap kategori</b> dari kuartal sebelumnya ke kuartal terpilih, beserta <b>item yang mendorong growth</b> tersebut.</p><div class="kat-wrap"><div class="box"><div id="tb-kat"></div></div><div class="panel"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px"><h3 id="katrad-h" style="margin:0"></h3><div class="legend" id="leg-katrad" style="margin:0"></div></div><div class="chart" id="c-katrad"></div></div></div></div>
   <div class="es-sec"><h2>Trend Pencapaian Per Quartal</h2>
    <p class="sub">Perkembangan Overall Score SE dari kuartal ke kuartal.</p>
    <div class="two" style="margin-top:8px">
@@ -276,11 +276,11 @@ function kanvas(box,H,label){box.innerHTML='';const W=Math.max(280,box.clientWid
  return {W,svg,show,hide:()=>tip.style.display='none'}}
 const css=n=>`var(--${n})`;
 function radar(box,labels,series,H=320){
- const {W,svg,show,hide}=kanvas(box,H,'Radar skor kategori'),cx=W/2,cy=H/2+2,R=Math.min(W,H)/2-34,N=labels.length,AX=labels.map((_,i)=>i);
+ const {W,svg,show,hide}=kanvas(box,H,'Radar skor kategori'),N=labels.length,AX=labels.map((_,i)=>i),sn=AX.map(i=>Math.sin(-Math.PI/2+2*Math.PI*i/N)),cs=AX.map(i=>Math.cos(-Math.PI/2+2*Math.PI*i/N)),t0=Math.min(...sn),t1=Math.max(...sn),R=Math.min((W-150)/(Math.max(...cs)-Math.min(...cs)),(H-40)/(t1-t0)),cx=W/2,cy=20-R*t0+(H-40-R*(t1-t0))/2;
  const lo=0,hi=100,st=20;
  const ang=i=>-Math.PI/2+2*Math.PI*i/N,pt=(i,v)=>{const r=R*(cl(v,lo,hi)-lo)/(hi-lo||1);return [cx+r*Math.cos(ang(i)),cy+r*Math.sin(ang(i))]};
- for(let v=lo;v<=hi;v+=st){el('polygon',{points:AX.map(i=>pt(i,v).join(',')).join(' '),style:`fill:none;stroke:${css('line')}`},svg);el('text',{x:cx+3,y:pt(0,v)[1]-2,style:'font-size:10.5px'},svg,v)}
- AX.forEach(i=>{const [x,y]=pt(i,hi);el('line',{x1:cx,y1:cy,x2:x,y2:y,style:`stroke:${css('line')}`},svg);const [lx,ly]=[cx+(R+18)*Math.cos(ang(i)),cy+(R+18)*Math.sin(ang(i))];el('text',{x:lx,y:ly+4,'text-anchor':Math.abs(lx-cx)<8?'middle':lx>cx?'start':'end',class:'ax',style:'font-size:12px'},svg,labels[i])});
+ for(let v=lo;v<=hi;v+=st){el('polygon',{points:AX.map(i=>pt(i,v).join(',')).join(' '),style:`fill:none;stroke:${css('line')}`},svg);if(v<hi)el('text',{x:cx+3,y:pt(0,v)[1]-2,style:'font-size:10.5px'},svg,v)}
+ AX.forEach(i=>{const [x,y]=pt(i,hi);el('line',{x1:cx,y1:cy,x2:x,y2:y,style:`stroke:${css('line')}`},svg);const [lx,ly]=[cx+(R+12)*Math.cos(ang(i)),cy+(R+12)*Math.sin(ang(i))];el('text',{x:lx,y:ly+4,'text-anchor':Math.abs(lx-cx)<8?'middle':lx>cx?'start':'end',class:'ax',style:'font-size:12px'},svg,labels[i])});
  series.forEach(s=>{const ps=AX.map(i=>s.v[i]==null?null:pt(i,s.v[i]));el('polygon',{points:ps.filter(Boolean).map(p=>p.join(',')).join(' '),style:`fill:${css(s.c)};fill-opacity:${s.o??.15};stroke:${css(s.c)};stroke-width:${s.w??2.5}${s.d?';stroke-dasharray:5 4':''}`},svg);
   ps.forEach((p,i)=>{if(!p)return;const c=el('circle',{cx:p[0],cy:p[1],r:4,style:`fill:${css(s.c)};stroke:${css('panel')};stroke-width:1.5`},svg);c.addEventListener('pointerenter',()=>show(p[0],p[1],`<b>${labels[i]}</b><br>`+series.map(x=>`${esc(x.n)}: ${f1(x.v[i])}`).join('<br>')));c.addEventListener('pointerleave',hide)})});
 }
@@ -357,7 +357,7 @@ function vRingkasan(){
  const sebut=o=>`<b>${esc(o.n)}</b> (<b>${f1(o.skor)}</b>, ${o.l.length} SE)`;
  const d=skor3-skor2;
  {const kx=KAT.map((x,i)=>i).filter(i=>AV[i]),rs=[];if(QP)rs.push({n:QP,c:'grey',v:kx.map(i=>NAS.c2[i]),o:.06,w:1.5,d:1});rs.push({n:QN,c:'brand',v:kx.map(i=>NAS.c3[i]),o:.35,w:3});
-  $('katrad-h').textContent=`Radar skor kategori nasional: ${QN}${QP?' vs '+QP:''}`;
+  $('katrad-h').textContent=`Radar skor kategori nasional`;
   $('leg-katrad').innerHTML=[...rs].reverse().map(x=>`<span><i class="sw" style="background:var(--${x.c})${x.d?';opacity:.5':''}"></i>${x.n}</span>`).join('');
   const kp=$('c-katrad').closest('.panel'),th=$('tb-kat').closest('.box').offsetHeight;radar($('c-katrad'),kx.map(i=>KAT[i].n),rs,Math.max(220,th-(kp.offsetHeight-$('c-katrad').offsetHeight)));}
  const mdBtn=o=>`<button class="pick" data-md="${o.md}"><b>${esc(o.n)}</b></button>`;
