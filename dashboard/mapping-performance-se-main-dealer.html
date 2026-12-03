@@ -144,6 +144,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
    <a data-tab="ringkasan">Executive Summary</a><a data-tab="mapping">Mapping SE</a><a data-tab="ranking">Ranking SE Nasional</a><a data-tab="profil">Profil SE</a><a data-tab="aturan" class="sec">Data &amp; Aturan</a><a data-tab="peringatan" class="sec">Peringatan</a>
   </nav>
   <div class="bar">
+   <label for="f-reg">Region<select id="f-reg"></select></label>
    <label for="f-md">Main Dealer<select id="f-md"></select></label>
    <label for="f-th">Batas bawah overall score<select id="f-th"><option value="60">60</option><option value="65">65</option><option value="70" selected>70</option><option value="75">75</option></select></label>
    <label for="f-q">Kuartal<select id="f-q"></select></label>
@@ -226,7 +227,7 @@ const ITEMS=[
  ['Mech Trained','Training',3,2,'%Untrained dan TTL 2&3 ≥ 50% dari total mekanik','Per AHASS: 50% skor mekanik belum training + 50% skor porsi TTL 2+3'],
  ['GMB','GMB',6,2,'%AHASS dengan rating Google My Business ≥ 4,4','Skor = % AHASS yang memenuhi × 100'],
  ['Bedah AHASS','Bedah',6,2,'%AHASS yang melakukan aktivitas pengecatan atau pembersihan tampak depan; sumber Motion','Skor = % AHASS yang aktif × 100 (aktif bila rata-rata bulan ke-2 dan ke-3 ≥ 0,5)']];
-const S={md:'',th:70,q:'',tab:'ringkasan',esSe:null,cari:''};
+const S={reg:'',md:'',th:70,q:'',tab:'ringkasan',esSe:null,cari:''};
 const nf=(v,d=0)=>v==null?'—':v.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
 const f1=v=>nf(v,1);
 const sg=v=>{if(v==null)return '—';const t=f1(Math.round(v*10)/10||0);return (Math.round(v*10)>0?'+':'')+t.replace('-','−')};
@@ -247,7 +248,7 @@ function siapkan(){
  NBLN=D.bln;BLN=[];for(let i=0;i<NBLN;i++)BLN.push(i);
  L=[];D.se.forEach((s,i)=>{const c=s.d[QN];if(!c)return;const b=QP?s.d[QP]:null,s3=prov(c.cat),s2=b?prov(b.cat):null;
   L.push({a:i,se:s.n,md:c.md,mdn:D.md[c.md],reg:s.reg,n:c.a,h123:c.h123,h23:c.h23,s3,s2,y:s3!=null&&s2!=null?s3-s2:null,c3:c.cat,c2:b?b.cat:null,i3:c.it,i2:b?b.it:null,ach:c.ach,r3:c.raw,r2:b?b.raw:null})});
- K=L.filter(r=>r.s3!=null);
+ K=L.filter(r=>r.s3!=null&&(S.reg===''||r.reg===+S.reg));
 }
 const kuadran=r=>r.s3==null||r.y==null?null:r1(r.s3)>=S.th?(r1(r.y)>=0?'Unggul':'Waspada'):(r1(r.y)>=0?'Membaik':'Prioritas');
 const kelas=s=>s==null?'na':r1(s)>=S.th?'good':r1(s)>=S.th-10?'warn':'bad';
@@ -537,7 +538,11 @@ function render(){
 function mulai(data){
  D=data;S.q=D.q[D.q.length-1];siapkan();
  $('f-q').innerHTML=KUARTAL.map(q=>{const ada=D.q.indexOf(q)>=0;return `<option value="${q}"${ada?'':' disabled'}>${q}${ada?'':' (belum ada data)'}</option>`}).join('');$('f-q').value=S.q;
- $('f-md').innerHTML='<option value="">Semua MD</option>'+D.md.map((m,i)=>({m,i})).sort((u,v)=>u.m.localeCompare(v.m)).map(o=>`<option value="${o.i}">${esc(o.m)}</option>`).join('');
+ const regs=[...new Set(D.se.map(x=>x.reg))].sort((a,b)=>a-b);
+ $('f-reg').innerHTML='<option value="">Semua Region</option>'+regs.map(r=>`<option value="${r}">Region ${r}</option>`).join('');
+ const isiMd=()=>{const ada=new Set(K.map(r=>r.md));if(S.md!==''&&!ada.has(+S.md))S.md='';$('f-md').innerHTML='<option value="">Semua MD</option>'+D.md.map((m,i)=>({m,i})).filter(o=>ada.has(o.i)).sort((u,v)=>u.m.localeCompare(v.m)).map(o=>`<option value="${o.i}">${esc(o.m)}</option>`).join('');$('f-md').value=S.md};
+ isiMd();
+ $('f-reg').addEventListener('change',e=>{S.reg=e.target.value;S.esSe=null;siapkan();isiMd();render()});
  $('f-q').addEventListener('change',e=>{S.q=e.target.value;S.esSe=null;siapkan();render()});
  $('f-md').addEventListener('change',e=>{S.md=e.target.value;render()});
  $('f-th').addEventListener('change',e=>{S.th=+e.target.value;render()});
