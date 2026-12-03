@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 /**
  * Dashboard Mapping Performance SE Main Dealer — Web App Google Apps Script.
  * Tempel file ini di Ekstensi → Apps Script dari spreadsheet "Data Penilaian TSSC SR".
