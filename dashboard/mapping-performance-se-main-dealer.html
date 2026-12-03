@@ -54,7 +54,7 @@ section.tab{display:none}section.tab.on{display:grid;gap:14px;margin-top:14px}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
 th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
 th{font-size:12px;color:var(--muted);vertical-align:bottom}
-#tb-prio th,#tb-apr th,#tb-rank th,#tb-md th{color:var(--ink);font-weight:700;font-size:12.5px}
+#tb-prio th,#tb-apr th,#tb-rank th,#tb-md th,.rreg th{color:var(--ink);font-weight:700;font-size:12.5px}
 :is(#tb-prio,#tb-apr) :is(th,td):nth-child(n+3):nth-child(-n+7){text-align:center}
 #tb-md :is(th,td):nth-child(n+3):nth-child(-n+9){text-align:center}
 th.l,td.l{text-align:left}
@@ -87,6 +87,7 @@ tr.on td{box-shadow:inset 0 2px 0 var(--ink),inset 0 -2px 0 var(--ink)}
 .heat th:first-child,.heat td:first-child{position:sticky;left:0;background:var(--bg);z-index:1;text-align:left}
 .ah-btn{all:unset;display:block;margin-top:2px;cursor:pointer;color:var(--brand);font-weight:600;font-size:12px}
 #tb-heat :is(th,td):not(:first-child){text-align:center}
+.rreg :is(th,td):not(.l){text-align:center}
 .heat tr.ah-row td{background:var(--bg);vertical-align:top;text-align:center;font-size:11.5px;white-space:normal;padding:6px 6px}.ah-cell div{margin:0 0 5px;line-height:1.3}.ah-cell b{display:inline-block;padding:0 4px;border-radius:3px}
 .heat thead th{position:sticky;top:0;background:var(--bg);z-index:2}.heat thead th:first-child{z-index:3}
 .heat tr.grup td{font-weight:700;border-top:2px solid var(--line)}.heat tr.grup td:first-child{background:var(--bg)}
@@ -141,7 +142,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
  <header>
   <h1>Mapping Performance SE Main Dealer</h1>
   <nav id="nav">
-   <a data-tab="ringkasan">Executive Summary</a><a data-tab="mapping">Mapping SE</a><a data-tab="ranking">Ranking SE Nasional</a><a data-tab="profil">Profil SE</a><a data-tab="aturan" class="sec">Data &amp; Aturan</a><a data-tab="peringatan" class="sec">Peringatan</a>
+   <a data-tab="ringkasan">Executive Summary</a><a data-tab="mapping">Mapping SE</a><a data-tab="ranking">Ranking SE Nasional</a><a data-tab="rankreg">Ranking per Region</a><a data-tab="profil">Profil SE</a><a data-tab="aturan" class="sec">Data &amp; Aturan</a><a data-tab="peringatan" class="sec">Peringatan</a>
   </nav>
   <div class="bar">
    <label for="f-reg">Region<select id="f-reg"></select></label>
@@ -177,6 +178,9 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
   <div class="es-sec"><h2>Kekuatan dan kelemahan MD per item</h2><p class="sub">Rata-rata skor item tiap MD. Hijau ≥ 90, kuning 60 sampai &lt;90, merah &lt; 60.</p><div class="box" id="tb-mditem"></div></div>
  </section>
 
+ <section class="tab" id="t-rankreg">
+  <div class="es-sec"><h2>Ranking SE per Region</h2><p class="sub" id="rankreg-sub"></p><div id="tb-rankreg"></div></div>
+ </section>
  <section class="tab" id="t-ranking">
   <div class="es-sec"><h2>Ranking SE Nasional</h2><p class="sub" id="rank-sub"></p>
    <div class="bar"><label for="f-cari">Cari SE<input id="f-cari" type="search" placeholder="Ketik nama SE"></label></div>
@@ -444,6 +448,14 @@ function vMapping(){
 }
 
 /* ---------- Ranking ---------- */
+function vRankReg(){
+ const all=L.filter(r=>r.s3!=null);all.forEach(r=>{if(r.q==null)r.q=kuadran(r)});
+ const regs=[...new Set(all.map(r=>r.reg))].sort((a,b)=>a-b).filter(g=>S.reg===''||g===+S.reg);
+ $('rankreg-sub').textContent=`Peringkat Overall Score ${QN} di dalam masing-masing region. Klik nama SE untuk membuka profilnya.`;
+ $('tb-rankreg').innerHTML=regs.map(g=>{const l=all.filter(r=>r.reg===g).sort((u,v)=>v.s3-u.s3),bl=v=>Math.round(v*10);
+  return `<div class="panel" style="margin-bottom:14px"><h3>Region ${g} <span class="na" style="font-weight:600">· ${l.length} SE · rata-rata ${f1(mean(l.map(r=>r.s3)))}</span></h3><div class="box tall"><table class="rreg"><thead><tr><th>Rank</th><th class="l">SE</th><th class="l">MD</th><th>Skor ${QN}</th>${QP?`<th>Skor ${QP}</th><th>Growth</th>`:''}<th>Kuadran</th></tr></thead><tbody>`+
+   l.map(r=>`<tr class="klik${S.md!==''&&r.md===+S.md?' on':''}" data-es="${r.a}"><td>${1+l.filter(o=>bl(o.s3)>bl(r.s3)).length}</td><td class="l"><button type="button" class="pick" data-es="${r.a}">${esc(r.se)}</button></td><td class="l">${esc(r.mdn)}</td><td class="${kelas(r.s3)}"><b>${f1(r.s3)}</b></td>${QP?`<td>${f1(r.s2)}</td><td>${delta(r.y)}</td>`:''}<td><span class="chipq ${WQ[r.q]==='s1'?'s1bg':WQ[r.q]+'bg'}">${r.q||'—'}</span></td></tr>`).join('')+'</tbody></table></div></div>'}).join('');
+}
 function vRanking(){
  const kd=KAT.map((k,i)=>({k,i})).filter(o=>AV[o.i]);
  const q=S.cari.trim().toLowerCase();
@@ -520,7 +532,7 @@ function galat(e){
  b.hidden=false;b.innerHTML='<p><b>Ada bagian yang gagal ditampilkan.</b> Coba pilih tab lain atau muat ulang halaman. Pesan teknis: '+esc(e&&e.message?e.message:e)+'</p>';
 }
 window.addEventListener('error',e=>{try{galat(e.error||e.message)}catch(x){}});
-const VIEW={ringkasan:vRingkasan,mapping:vMapping,ranking:vRanking,profil:vProfil,aturan:vAturan,peringatan:()=>{}};
+const VIEW={ringkasan:vRingkasan,mapping:vMapping,ranking:vRanking,rankreg:vRankReg,profil:vProfil,aturan:vAturan,peringatan:()=>{}};
 function banner(){
  const t=[`<p><b>Skor sementara.</b> Kategori Quality (bobot 15) belum terisi di Template v3, jadi skor dihitung dari 5 kategori lain lalu diskalakan ke 100. Kuartal ditampilkan: <b>${esc(QN)}</b>${QP?`, dibandingkan dengan ${esc(QP)}`:''}.</p>`];
  if(!QP)t.push(`<p><b>Tanpa pembanding.</b> ${esc(qSebelum(QN))} tidak bisa dihitung karena butuh data Q4 2025, jadi perubahan skor, kuadran, dan peta untuk ${esc(QN)} tidak tersedia.</p>`);
