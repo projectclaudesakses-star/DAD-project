@@ -88,6 +88,8 @@ tr.on td{box-shadow:inset 0 2px 0 var(--ink),inset 0 -2px 0 var(--ink)}
 .ah-btn{all:unset;display:block;margin-top:2px;cursor:pointer;color:var(--brand);font-weight:600;font-size:12px}
 #tb-heat :is(th,td):not(:first-child){text-align:center}
 .rreg :is(th,td):not(.l){text-align:center}
+.rr-hd{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px;margin-bottom:8px}.rr-hd h3{margin:0 auto 0 0}.rr-q{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:13px}.rr-q input{width:80px;font-weight:700;border:2px solid var(--brand);border-radius:8px;padding:5px 8px}.rr-note{font-size:12.5px;color:var(--brand);font-weight:600}
+.rreg tr.lolos td:not(.good):not(.warn):not(.bad){background:color-mix(in srgb,var(--brand) 16%,var(--bg))}.rreg tr.lolos td:first-child{box-shadow:inset 4px 0 0 var(--brand)}.rr-ok{color:var(--brand);font-weight:800}
 #tb-bobot :is(th,td):not(.l){text-align:center}
 .heat tr.ah-row td{background:var(--bg);vertical-align:top;text-align:center;font-size:11.5px;white-space:normal;padding:6px 6px}.ah-cell div{margin:0 0 5px;line-height:1.3}.ah-cell b{display:inline-block;padding:0 4px;border-radius:3px}
 .heat thead th{position:sticky;top:0;background:var(--bg);z-index:2}.heat thead th:first-child{z-index:3}
@@ -143,7 +145,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
  <header>
   <h1>Mapping Performance SE Main Dealer</h1>
   <nav id="nav">
-   <a data-tab="ringkasan">Executive Summary</a><a data-tab="mapping">Mapping SE</a><a data-tab="ranking">Ranking SE Nasional</a><a data-tab="rankreg">Ranking per Region</a><a data-tab="profil">Profil SE</a><a data-tab="aturan" class="sec">Data &amp; Aturan</a><a data-tab="peringatan" class="sec">Peringatan</a>
+   <a data-tab="ringkasan">Executive Summary</a><a data-tab="mapping">Mapping SE</a><a data-tab="ranking">Ranking SE Nasional</a><a data-tab="rankreg">Ranking per Region</a><a data-tab="profil">Profil SE</a><a data-tab="aturan" class="sec">Data &amp; Aturan</a><a data-tab="peringatan" class="sec">Catatan Kelengkapan Data</a>
   </nav>
   <div class="bar">
    <label for="f-reg">Region<select id="f-reg"></select></label>
@@ -203,7 +205,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
   <div class="panel"><h2>Catatan data</h2><ul id="catatan"></ul></div>
  </section>
  <section class="tab" id="t-peringatan">
-  <div class="panel"><h2>Peringatan data</h2><div class="banner" id="banner"></div></div>
+  <div class="panel"><h2>Catatan Kelengkapan Data</h2><div class="banner" id="banner"></div></div>
  </section>
  <footer id="foot"></footer>
 </div><script>
@@ -232,7 +234,7 @@ const ITEMS=[
  ['Mech Trained','Training',3,2,'%Untrained dan TTL 2&3 ≥ 50% dari total mekanik','Per AHASS: 50% skor mekanik belum training + 50% skor porsi TTL 2+3'],
  ['GMB','GMB',6,2,'%AHASS dengan rating Google My Business ≥ 4,4','Skor = % AHASS yang memenuhi × 100'],
  ['Bedah AHASS','Bedah',6,2,'%AHASS yang melakukan aktivitas pengecatan atau pembersihan tampak depan; sumber Motion','Skor = % AHASS yang aktif × 100 (aktif bila rata-rata bulan ke-2 dan ke-3 ≥ 0,5)']];
-const S={reg:'',md:'',th:70,q:'',tab:'ringkasan',esSe:null,cari:''};
+const S={kuota:(()=>{try{return JSON.parse(localStorage.getItem('dad-kuota')||'{}')}catch(x){return {}}})(),reg:'',md:'',th:70,q:'',tab:'ringkasan',esSe:null,cari:''};
 const nf=(v,d=0)=>v==null?'—':v.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
 const f1=v=>nf(v,1);
 const sg=v=>{if(v==null)return '—';const t=f1(Math.round(v*10)/10||0);return (Math.round(v*10)>0?'+':'')+t.replace('-','−')};
@@ -454,8 +456,9 @@ function vRankReg(){
  const regs=[...new Set(all.map(r=>r.reg))].sort((a,b)=>a-b).filter(g=>S.reg===''||g===+S.reg);
  $('rankreg-sub').textContent=`Peringkat Overall Score ${QN} di dalam masing-masing region. Klik nama SE untuk membuka profilnya.`;
  $('tb-rankreg').innerHTML=regs.map(g=>{const l=all.filter(r=>r.reg===g).sort((u,v)=>v.s3-u.s3),bl=v=>Math.round(v*10);
-  return `<div class="panel" style="margin-bottom:14px"><h3>Region ${g} <span class="na" style="font-weight:600">· ${l.length} SE · rata-rata ${f1(mean(l.map(r=>r.s3)))}</span></h3><div class="box tall"><table class="rreg"><thead><tr><th>Rank</th><th class="l">SE</th><th class="l">MD</th><th>Skor ${QN}</th>${QP?`<th>Skor ${QP}</th><th>Growth</th>`:''}<th>Kuadran</th></tr></thead><tbody>`+
-   l.map(r=>`<tr class="klik${S.md!==''&&r.md===+S.md?' on':''}" data-es="${r.a}"><td>${1+l.filter(o=>bl(o.s3)>bl(r.s3)).length}</td><td class="l"><button type="button" class="pick" data-es="${r.a}">${esc(r.se)}</button></td><td class="l">${esc(r.mdn)}</td><td class="${kelas(r.s3)}"><b>${f1(r.s3)}</b></td>${QP?`<td>${f1(r.s2)}</td><td>${delta(r.y)}</td>`:''}<td><span class="chipq ${WQ[r.q]==='s1'?'s1bg':WQ[r.q]+'bg'}">${r.q||'—'}</span></td></tr>`).join('')+'</tbody></table></div></div>'}).join('');
+  const q=Math.max(0,+S.kuota[g]||0);
+  return `<div class="panel" style="margin-bottom:14px"><div class="rr-hd"><h3>Region ${g} <span class="na" style="font-weight:600">· ${l.length} SE · rata-rata ${f1(mean(l.map(r=>r.s3)))}</span></h3><label class="rr-q">Kuota lolos ke tahap berikutnya<input type="number" min="0" max="${l.length}" step="1" value="${q||''}" placeholder="0" data-kuota="${g}"></label>${q?`<span class="rr-note">${Math.min(q,l.length)} SE teratas disorot</span>`:''}</div><div class="box tall"><table class="rreg"><thead><tr><th>Rank</th><th class="l">SE</th><th class="l">MD</th><th>Skor ${QN}</th>${QP?`<th>Skor ${QP}</th><th>Growth</th>`:''}<th>Kuadran</th></tr></thead><tbody>`+
+   l.map((r,ix)=>`<tr class="klik${S.md!==''&&r.md===+S.md?' on':''}${ix<q?' lolos':''}" data-es="${r.a}"><td>${ix<q?'<span class="rr-ok">✓</span> ':''}${1+l.filter(o=>bl(o.s3)>bl(r.s3)).length}</td><td class="l"><button type="button" class="pick" data-es="${r.a}">${esc(r.se)}</button></td><td class="l">${esc(r.mdn)}</td><td class="${kelas(r.s3)}"><b>${f1(r.s3)}</b></td>${QP?`<td>${f1(r.s2)}</td><td>${delta(r.y)}</td>`:''}<td><span class="chipq ${WQ[r.q]==='s1'?'s1bg':WQ[r.q]+'bg'}">${r.q||'—'}</span></td></tr>`).join('')+'</tbody></table></div></div>'}).join('');
 }
 function vRanking(){
  const kd=KAT.map((k,i)=>({k,i})).filter(o=>AV[o.i]);
@@ -535,9 +538,9 @@ function galat(e){
 window.addEventListener('error',e=>{try{galat(e.error||e.message)}catch(x){}});
 const VIEW={ringkasan:vRingkasan,mapping:vMapping,ranking:vRanking,rankreg:vRankReg,profil:vProfil,aturan:vAturan,peringatan:()=>{}};
 function banner(){
- const t=[`<p><b>Skor sementara.</b> Kategori Quality (bobot 15) belum terisi di Template v3, jadi skor dihitung dari 5 kategori lain lalu diskalakan ke 100. Kuartal ditampilkan: <b>${esc(QN)}</b>${QP?`, dibandingkan dengan ${esc(QP)}`:''}.</p>`];
- if(!QP)t.push(`<p><b>Tanpa pembanding.</b> ${esc(qSebelum(QN))} tidak bisa dihitung karena butuh data Q4 2025, jadi perubahan skor, kuadran, dan peta untuk ${esc(QN)} tidak tersedia.</p>`);
- if(QN==="Q2'26"||QP==="Q2'26")t.push(`<p><b>Cek data Q2'26.</b> UE aktual Juni sama dengan Maret pada sebagian besar AHASS, jadi angka Q2'26 perlu dibaca hati-hati.</p>`);
+ const t=[`<p>• Quality (bobot 15) belum ada data; skor dihitung dari 5 kategori lain.</p>`];
+ if(!QP)t.push(`<p>• ${esc(QN)} tanpa pembanding (${esc(qSebelum(QN))} belum ada data).</p>`);
+ if(QN==="Q2'26"||QP==="Q2'26")t.push(`<p>• Q2'26: UE aktual Juni sama dengan Maret di sebagian besar AHASS.</p>`);
  $('banner').innerHTML=t.join('');
 }
 function render(){
@@ -555,6 +558,7 @@ function mulai(data){
  $('f-reg').innerHTML='<option value="">Semua Region</option>'+regs.map(r=>`<option value="${r}">Region ${r}</option>`).join('');
  const isiMd=()=>{const ada=new Set(K.map(r=>r.md));if(S.md!==''&&!ada.has(+S.md))S.md='';$('f-md').innerHTML='<option value="">Semua MD</option>'+D.md.map((m,i)=>({m,i})).filter(o=>ada.has(o.i)).sort((u,v)=>u.m.localeCompare(v.m)).map(o=>`<option value="${o.i}">${esc(o.m)}</option>`).join('');$('f-md').value=S.md};
  isiMd();
+ document.addEventListener('change',e=>{const k=e.target.closest('[data-kuota]');if(!k)return;const v=Math.max(0,Math.floor(+k.value||0));if(v)S.kuota[k.dataset.kuota]=v;else delete S.kuota[k.dataset.kuota];try{localStorage.setItem('dad-kuota',JSON.stringify(S.kuota))}catch(x){}vRankReg()});
  $('f-reg').addEventListener('change',e=>{S.reg=e.target.value;S.esSe=null;siapkan();isiMd();render()});
  $('f-q').addEventListener('change',e=>{S.q=e.target.value;S.esSe=null;siapkan();render()});
  $('f-md').addEventListener('change',e=>{S.md=e.target.value;render()});
@@ -562,7 +566,7 @@ function mulai(data){
  $('es-se').addEventListener('change',e=>{S.esSe=+e.target.value;render()});
  $('f-cari').addEventListener('input',e=>{S.cari=e.target.value;vRanking()});
  document.addEventListener('click',e=>{
-  const ah=e.target.closest('[data-ah]');if(ah){const row=document.querySelector(`tr[data-ahr="${ah.dataset.ah}"]`);if(row){row.hidden=!row.hidden;ah.textContent=(row.hidden?'▸':'▾')+' Klik: rincian item'}return}const es=e.target.closest('[data-es]');if(es){bukaProfil(+es.dataset.es);return}
+  const ah=e.target.closest('[data-ah]');if(ah){const row=document.querySelector(`tr[data-ahr="${ah.dataset.ah}"]`);if(row){row.hidden=!row.hidden;ah.textContent=(row.hidden?'▸':'▾')+' Klik: rincian item'}return}if(e.target.closest('[data-kuota]'))return;const es=e.target.closest('[data-es]');if(es){bukaProfil(+es.dataset.es);return}
   const md=e.target.closest('[data-md]');if(md){S.md=S.md===md.dataset.md?'':md.dataset.md;$('f-md').value=S.md;render()}});
  document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();S.tab=a.dataset.tab;render();naikKeAtas()}));
  let lebar=window.innerWidth,ulang=0,jam=0;
