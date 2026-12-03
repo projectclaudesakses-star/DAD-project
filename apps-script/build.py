@@ -8,7 +8,10 @@ def rep(a,b):
     global html
     assert html.count(a)==1,a[:80]; html=html.replace(a,b)
 # 1) sheet-data.js ditanam langsung (Apps Script tidak menyajikan file .js terpisah)
-rep('<script src="sheet-data.js"></script>','<script>\n'+js+'\n</script>')
+# sheet-data.js digabung ke blok script utama (satu blok saja) + penangkap galat sejak awal
+js_aman=js.replace('</script','<\\/script')
+rep('<script src="sheet-data.js"></script><script>','<script>\n'+js_aman+'\n')
+rep('</head>','<script>window.__galatAwal=[];window.addEventListener("error",function(e){window.__galatAwal.push((e.message||"")+(e.lineno?" (baris "+e.lineno+")":""))});</script>\n</head>')
 # 2) data cadangan tidak dipakai: sheet dibaca langsung oleh script pemilik
 i=html.index('const DATA_CADANGAN=');j=html.index('\n',i)
 html=html[:i]+'const DATA_CADANGAN=null; /* versi Apps Script: tidak ada data cadangan */'+html[j:]
@@ -18,6 +21,7 @@ html=html[:a]+"""(function(){
  const tanda=(t,merah)=>{const el=$('sumber');if(el){el.textContent=t;el.classList.toggle('cad',!!merah)}};
  const gagal=x=>{const m=String(x&&x.message||x);SUMBER.pesan=m;tanda('Gagal memuat data: '+m,true);
    const g=$('galat');if(g){g.hidden=false;g.innerHTML='<p><b>Data spreadsheet gagal dimuat.</b> Pesan: '+esc(m)+'</p><p>Cek: Deploy → Manage deployments → Edit → Version: New version; Execute as: Me; jalankan fungsi cekData di editor Apps Script lalu lihat Execution log.</p>'}};
+ if(!window.DadSheet){gagal('kode perhitungan tidak termuat'+((window.__galatAwal||[]).length?': '+window.__galatAwal.join(' | '):''));return}
  if(!(window.google&&google.script&&google.script.run)){gagal('halaman ini harus dibuka dari link Web App Apps Script (/exec)');return}
  const panggil=(fn,...a)=>new Promise((ok,ng)=>{google.script.run.withSuccessHandler(t=>{try{const d=JSON.parse(t);if(d&&d.error)ng(new Error(d.error));else ok(d)}catch(x){ng(x)}}).withFailureHandler(e=>ng(e instanceof Error?e:new Error(String(e&&e.message||e||'tanpa pesan')))) [fn](...a)});
  (async()=>{try{

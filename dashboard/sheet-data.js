@@ -28,7 +28,7 @@ async function muat(id){
  const ent=await Promise.all(Object.entries(REQ).map(async([k,[sh,r,q]])=>{
   const res=await fetch(url(sh,r,q),{cache:'no-store'});
   if(!res.ok)throw new Error(`Gagal membaca sheet ${sh} (${res.status}). Pastikan spreadsheet dibagikan "Siapa saja yang memiliki link".`);
-  const t=await res.text();if(/^\s*</.test(t))throw new Error('Spreadsheet belum bisa dibaca publik. Bagikan: Siapa saja yang memiliki link → Pelihat.');
+  const t=await res.text();if(/^\s*\x3c/.test(t))throw new Error('Spreadsheet belum bisa dibaca publik. Bagikan: Siapa saja yang memiliki link → Pelihat.');
   return [k,t]}));
  return bangun(Object.fromEntries(ent));
 }
