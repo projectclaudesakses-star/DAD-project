@@ -123,6 +123,7 @@ td.y{color:var(--good);font-weight:700;text-align:center}td.n{color:var(--bad);t
 
 .kat td.bar{min-width:140px;text-align:left}
 .kat .meter{min-width:120px}
+.kat-wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:14px;align-items:start}@media(max-width:900px){.kat-wrap{grid-template-columns:1fr}}
 .kat thead th{background:var(--brand);color:#fff;font-weight:700;font-size:12.5px;padding:9px 8px;border-bottom:0}
 .kat tbody td:first-child{background:color-mix(in srgb,var(--brand) 10%,var(--bg))}
 .kat tbody tr:nth-child(even) td:not(:first-child):not(.good):not(.warn):not(.bad){background:var(--panel)}
@@ -154,7 +155,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
  <section class="tab" id="t-ringkasan">
   <div class="tiles" id="tiles"></div>
   <div class="panel"><h2>Insight utama</h2><ul class="ins" id="insight"></ul><h2 style="margin-top:16px">Executive Summary</h2><ul class="exsum" id="exsum"></ul></div>
-  <div class="es-sec"><h2>Skor per kategori penilaian</h2><p class="sub">Tabel ini menunjukkan <b>growth skor tiap kategori</b> dari kuartal sebelumnya ke kuartal terpilih, beserta <b>item yang mendorong growth</b> tersebut.</p><div class="box"><div id="tb-kat"></div></div></div>
+  <div class="es-sec"><h2>Skor per kategori penilaian</h2><p class="sub">Tabel ini menunjukkan <b>growth skor tiap kategori</b> dari kuartal sebelumnya ke kuartal terpilih, beserta <b>item yang mendorong growth</b> tersebut.</p><div class="kat-wrap"><div class="box"><div id="tb-kat"></div></div><div class="panel"><h3 id="katrad-h"></h3><div class="legend" id="leg-katrad"></div><div class="chart" id="c-katrad"></div></div></div></div>
   <div class="es-sec"><h2>Trend Pencapaian Per Quartal</h2>
    <p class="sub">Perkembangan Overall Score SE dari kuartal ke kuartal.</p>
    <div class="two" style="margin-top:8px">
@@ -280,7 +281,7 @@ function radar(box,labels,series){
  const ang=i=>-Math.PI/2+2*Math.PI*i/N,pt=(i,v)=>{const r=R*(cl(v,lo,hi)-lo)/(hi-lo||1);return [cx+r*Math.cos(ang(i)),cy+r*Math.sin(ang(i))]};
  for(let v=lo;v<=hi;v+=st){el('polygon',{points:AX.map(i=>pt(i,v).join(',')).join(' '),style:`fill:none;stroke:${css('line')}`},svg);el('text',{x:cx+3,y:pt(0,v)[1]-2,style:'font-size:10.5px'},svg,v)}
  AX.forEach(i=>{const [x,y]=pt(i,hi);el('line',{x1:cx,y1:cy,x2:x,y2:y,style:`stroke:${css('line')}`},svg);const [lx,ly]=[cx+(R+18)*Math.cos(ang(i)),cy+(R+18)*Math.sin(ang(i))];el('text',{x:lx,y:ly+4,'text-anchor':Math.abs(lx-cx)<8?'middle':lx>cx?'start':'end',class:'ax',style:'font-size:12px'},svg,labels[i])});
- series.forEach(s=>{const ps=AX.map(i=>s.v[i]==null?null:pt(i,s.v[i]));el('polygon',{points:ps.filter(Boolean).map(p=>p.join(',')).join(' '),style:`fill:${css(s.c)};fill-opacity:.15;stroke:${css(s.c)};stroke-width:2.5`},svg);
+ series.forEach(s=>{const ps=AX.map(i=>s.v[i]==null?null:pt(i,s.v[i]));el('polygon',{points:ps.filter(Boolean).map(p=>p.join(',')).join(' '),style:`fill:${css(s.c)};fill-opacity:${s.o??.15};stroke:${css(s.c)};stroke-width:${s.w??2.5}${s.d?';stroke-dasharray:5 4':''}`},svg);
   ps.forEach((p,i)=>{if(!p)return;const c=el('circle',{cx:p[0],cy:p[1],r:4,style:`fill:${css(s.c)};stroke:${css('panel')};stroke-width:1.5`},svg);c.addEventListener('pointerenter',()=>show(p[0],p[1],`<b>${labels[i]}</b><br>`+series.map(x=>`${esc(x.n)}: ${f1(x.v[i])}`).join('<br>')));c.addEventListener('pointerleave',hide)})});
 }
 function batangStatus(box,data,label,tip){
@@ -355,6 +356,10 @@ function vRingkasan(){
  const ada=K.filter(r=>r.y!=null).sort((u,v)=>v.y-u.y),naik=K.filter(r=>r.y>0).length;
  const sebut=o=>`<b>${esc(o.n)}</b> (<b>${f1(o.skor)}</b>, ${o.l.length} SE)`;
  const d=skor3-skor2;
+ {const kx=KAT.map((x,i)=>i).filter(i=>AV[i]),rs=[];if(QP)rs.push({n:QP,c:'grey',v:kx.map(i=>NAS.c2[i]),o:.06,w:1.5,d:1});rs.push({n:QN,c:'brand',v:kx.map(i=>NAS.c3[i]),o:.35,w:3});
+  $('katrad-h').textContent=`Radar skor kategori nasional: ${QN}${QP?' vs '+QP:''}`;
+  $('leg-katrad').innerHTML=[...rs].reverse().map(x=>`<span><i class="sw" style="background:var(--${x.c})${x.d?';opacity:.5':''}"></i>${x.n}</span>`).join('');
+  radar($('c-katrad'),kx.map(i=>KAT[i].n),rs);}
  const mdBtn=o=>`<button class="pick" data-md="${o.md}"><b>${esc(o.n)}</b></button>`;
  const pool2=M.filter(o=>o.l.length>=2),pl=pool2.length?pool2:M,mTop=pl[0],mBot=pl[pl.length-1];
  const mg=M.filter(o=>o.skor2!=null).map(o=>({o,g:o.skor-o.skor2})),mUp=mg.filter(x=>x.g>=.05).sort((u,v)=>v.g-u.g),mDn=mg.filter(x=>x.g<=-.05).sort((u,v)=>u.g-v.g);
