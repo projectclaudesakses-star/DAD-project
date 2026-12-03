@@ -40,7 +40,7 @@ button{cursor:pointer}button:hover{border-color:var(--accent)}
 .chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;background:var(--dummy)}
 nav{display:flex;width:fit-content;max-width:100%;gap:6px;margin-top:10px;overflow-x:auto}
 nav a{padding:7px 16px;text-decoration:none;color:var(--brand);font-weight:700;font-size:14px;white-space:nowrap;background:transparent;border:1px solid color-mix(in srgb,var(--brand) 40%,var(--bg));border-radius:7px}
-nav a:hover{border-color:var(--brand)}nav a.sec{color:var(--muted);font-weight:600;font-size:13px;border-color:var(--line);border-style:dashed}nav a[data-tab="aturan"]{margin-left:14px}nav a.sec:hover{border-color:var(--grey)}nav a.sec[aria-current="page"]{color:var(--ink);background:var(--dummy);border-color:var(--grey);border-style:solid}nav a[aria-current="page"]{color:#fff;background:var(--brand);border-color:var(--brand)}
+nav a:hover{border-color:var(--brand)}nav a.sec{color:var(--muted);font-weight:600;font-size:13px;border-color:var(--line);border-style:dashed}.hdr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}.infolink{font-size:13px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 12px;border:1px dashed var(--line);border-radius:7px;cursor:pointer;white-space:nowrap}.infolink:hover{border-color:var(--grey);color:var(--ink)}.infolink[aria-current="page"]{color:var(--ink);background:var(--dummy);border-style:solid;border-color:var(--grey)}nav a.sec:hover{border-color:var(--grey)}nav a.sec[aria-current="page"]{color:var(--ink);background:var(--dummy);border-color:var(--grey);border-style:solid}nav a[aria-current="page"]{color:#fff;background:var(--brand);border-color:var(--brand)}
 section.tab{display:none}section.tab.on{display:grid;gap:14px;margin-top:14px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:14px}
@@ -143,9 +143,9 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
 <body>
 <div class="wrap">
  <header>
-  <h1>Mapping Performance SE Main Dealer</h1>
+  <div class="hdr"><h1>Mapping Performance SE Main Dealer</h1><a data-tab="aturan" class="infolink" href="#">ⓘ Data, Aturan &amp; Catatan Kelengkapan Data</a></div>
   <nav id="nav">
-   <a data-tab="ringkasan">Executive Summary</a><a data-tab="mapping">Mapping SE</a><a data-tab="ranking">Ranking SE Nasional</a><a data-tab="rankreg">Ranking per Region</a><a data-tab="profil">Profil SE</a><a data-tab="aturan" class="sec">Data &amp; Aturan</a><a data-tab="peringatan" class="sec">Catatan Kelengkapan Data</a>
+   <a data-tab="ringkasan">Executive Summary</a><a data-tab="mapping">Mapping SE</a><a data-tab="ranking">Ranking SE Nasional</a><a data-tab="rankreg">Ranking per Region</a><a data-tab="profil">Profil SE</a>
   </nav>
   <div class="bar">
    <label for="f-reg">Region<select id="f-reg"></select></label>
@@ -200,12 +200,10 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
  </section>
 
  <section class="tab" id="t-aturan">
+  <div class="panel"><h2>Catatan Kelengkapan Data</h2><div class="banner" id="banner"></div></div>
   <div class="panel"><h2>Bobot dan kategori</h2><p class="sub">Sesuai poster SE MD Competition 2026 dan sheet Bobot_KPI. Project Sarasehan SE dihapus.</p><div class="box" id="tb-bobot"></div></div>
   <div class="panel"><h2>Aturan skor</h2><div class="box" id="tb-skor"></div></div>
   <div class="panel"><h2>Catatan data</h2><ul id="catatan"></ul></div>
- </section>
- <section class="tab" id="t-peringatan">
-  <div class="panel"><h2>Catatan Kelengkapan Data</h2><div class="banner" id="banner"></div></div>
  </section>
  <footer id="foot"></footer>
 </div><script>
@@ -536,7 +534,7 @@ function galat(e){
  b.hidden=false;b.innerHTML='<p><b>Ada bagian yang gagal ditampilkan.</b> Coba pilih tab lain atau muat ulang halaman. Pesan teknis: '+esc(e&&e.message?e.message:e)+'</p>';
 }
 window.addEventListener('error',e=>{try{galat(e.error||e.message)}catch(x){}});
-const VIEW={ringkasan:vRingkasan,mapping:vMapping,ranking:vRanking,rankreg:vRankReg,profil:vProfil,aturan:vAturan,peringatan:()=>{}};
+const VIEW={ringkasan:vRingkasan,mapping:vMapping,ranking:vRanking,rankreg:vRankReg,profil:vProfil,aturan:vAturan};
 function banner(){
  const t=[`<p>• Quality (bobot 15) belum ada data; skor dihitung dari 5 kategori lain.</p>`];
  if(!QP)t.push(`<p>• ${esc(QN)} tanpa pembanding (${esc(qSebelum(QN))} belum ada data).</p>`);
@@ -546,7 +544,7 @@ function banner(){
 function render(){
  hitungM();
  document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+S.tab));
- document.querySelectorAll('#nav a').forEach(a=>{if(a.dataset.tab===S.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ document.querySelectorAll('a[data-tab]').forEach(a=>{if(a.dataset.tab===S.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  banner();
  $('f-note').textContent=S.md===''?'':`Disorot: ${D.md[+S.md]}`;
  try{VIEW[S.tab]()}catch(x){galat(x)}
@@ -568,7 +566,7 @@ function mulai(data){
  document.addEventListener('click',e=>{
   const ah=e.target.closest('[data-ah]');if(ah){const row=document.querySelector(`tr[data-ahr="${ah.dataset.ah}"]`);if(row){row.hidden=!row.hidden;ah.textContent=(row.hidden?'▸':'▾')+' Klik: rincian item'}return}if(e.target.closest('[data-kuota]'))return;const es=e.target.closest('[data-es]');if(es){bukaProfil(+es.dataset.es);return}
   const md=e.target.closest('[data-md]');if(md){S.md=S.md===md.dataset.md?'':md.dataset.md;$('f-md').value=S.md;render()}});
- document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();S.tab=a.dataset.tab;render();naikKeAtas()}));
+ document.querySelectorAll('a[data-tab]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();S.tab=a.dataset.tab;render();naikKeAtas()}));
  let lebar=window.innerWidth,ulang=0,jam=0;
  window.addEventListener('resize',()=>{
   const w=window.innerWidth;if(Math.abs(w-lebar)<24)return;lebar=w;
