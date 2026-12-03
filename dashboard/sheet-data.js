@@ -41,14 +41,16 @@ function tabelSkor(rows){
 const lookup=(x,t)=>{let r=null;for(const[a,b]of t)if(x>=a)r=b;return r}; /* LOOKUP Sheets: batas terbesar ≤ x */
 
 function bangun(raw){
- const T={};for(const k in raw)T[k]=csv(raw[k]);
- const opsi=T.opsi.map(r=>(r[0]||'').trim());
+ const T={};for(const k in raw)T[k]=Array.isArray(raw[k])?raw[k].map(r=>r.map(v=>v==null?'':v)):csv(raw[k]); /* teks CSV (GitHub) atau array nilai (Apps Script) */
+ const txt=v=>String(v==null?'':v).trim();
+ const opsi=T.opsi.map(r=>txt(r[0]));
+ const gmbTeks=opsi[1]!=='Tidak';
  const planM3=opsi[0]!=='Tidak';
  const b=T.batas.map(r=>num(r[0]));
  const P={sales:b[0],pmin:b[1],pmax:b[2],icpd:b[3],lcrMin:b[4],lcrHari:b[5],sehat:b[6],rentang:b[7]};
  const W=T.bobot.map(r=>N(r[0])); /* 14 item, urutan = Rekap_SE (UE, Cluster, NMS, KPB, Part, Oli, Sales, Pit, Mek, ICPD, LCR, Training, GMB, Bedah) */
  const TB=tabelSkor(T.tabel);
- const pct=((T.metode[0]||[])[0]||'Persentase AHASS').trim()==='Persentase AHASS';
+ const pct=(txt((T.metode[0]||[])[0])||'Persentase AHASS')==='Persentase AHASS';
  const bedMin=num((T.bedah[0]||[])[0]);const gmbMax=Math.max(...TB.GMB.map(x=>x[1]));
  const HK=Array.from({length:12},(_,i)=>N((T.hari[i]||[])[0]));
 
@@ -57,12 +59,12 @@ function bangun(raw){
  const A=[];
  for(const r of T.ahass){
   if(r.every(v=>v===''||v==null))continue;
-  if((r[0]||'')===''&&(r[1]||'')==='')continue;
-  const st=(r[5]||'').trim();
-  A.push({kode:(r[6]||'').trim(),md:(r[3]||'').trim(),reg:num(r[2]),st,aktif:st!=='Resigned'&&st!=='Belum aktif',lcrF:N(r[7]),excl:N(r[192]),
+  if(txt(r[0])===''&&txt(r[1])==='')continue;
+  const st=txt(r[5]);
+  A.push({kode:txt(r[6]),md:txt(r[3]),reg:num(r[2]),st,aktif:st!=='Resigned'&&st!=='Belum aktif',lcrF:N(r[7]),excl:N(r[192]),
    uep:B12(r,8),uea:B12(r,20),nms:B12(r,32),kpbp:B12(r,44),kpba:B12(r,56),partp:B12(r,68),parta:B12(r,80),oilp:B12(r,92),oila:B12(r,104),
    icpd:B12(r,116),lcr:B12(r,128),pit:B12(r,140),mek:B12(r,152),bed:B12(r,164),
-   ut:[176,177,178,179].map(c=>num(r[c])),t2:[180,181,182,183].map(c=>num(r[c])),t3:[184,185,186,187].map(c=>num(r[c])),gmb:[188,189,190,191].map(c=>num(r[c]))});
+   ut:[176,177,178,179].map(c=>num(r[c])),t2:[180,181,182,183].map(c=>num(r[c])),t3:[184,185,186,187].map(c=>num(r[c])),gmb:[188,189,190,191].map(c=>r[c])});
  }
  const sum=(a,i,n)=>{let s=0;for(let k=0;k<n;k++)s+=a[i+k]||0;return s};
 
@@ -90,7 +92,11 @@ function bangun(raw){
   if(mk===0||ut==null||t2==null||t3==null)o.tr=null;
   else{const u=ut/mk,tu=TB.TRU;const s1=u<=tu[0][0]?tu[0][1]:u<=tu[1][0]?tu[1][1]:u<=tu[2][0]?tu[2][1]:tu[3][1];const s2=lookup((t2+t3)/mk,TB.TTL);o.tr=s2==null?null:.5*s1+.5*s2}
   /* GMB */
-  const g=x.gmb[q-1];o.gmb=g==null?null:lookup(g,TB.GMB);o.gmbL=o.gmb==null?0:o.gmb>=gmbMax?1:0;
+  /* GMB: angka dibaca langsung; teks mengikuti Pengaturan B13 (sama seperti Hitung kolom AI) */
+  const gv=x.gmb[q-1],gs=txt(gv);let g=null,g100=false;
+  if(typeof gv==='number')g=gv;else if(/^-?\d+(\.\d+)?$/.test(gs))g=+gs;
+  else if(gs!==''){if(!gmbTeks)g100=true;else if(/^\d[.,]\d{1,4}$/.test(gs))g=+gs.replace(',','.')}
+  o.gmb=g100?100:g==null?null:lookup(g,TB.GMB);o.gmbL=o.gmb==null?0:o.gmb>=gmbMax?1:0;
   /* Bedah */
   const bv=[x.bed[b0+1],x.bed[b0+2]].filter(v=>v!=null);
   if(!bv.length){o.bedL=0;o.bedS=0}else{const av=bv.reduce((s,v)=>s+v,0)/bv.length;o.bedL=av>=bedMin?1:0;o.bedS=lookup(av,TB.BED)}
@@ -100,7 +106,7 @@ function bangun(raw){
   const g=prev===0?1:cur/prev-1;return .3*(g<=0?0:lookup(g,TB.GR))+.7*(porsi<=0?0:lookup(porsi,tbl))};
 
  /* --- SE --- */
- const SE=T.se.filter(r=>(r[0]||'').trim()).map(r=>({kode:r[0].trim(),md:(r[1]||'').trim(),reg:num(r[2])}));
+ const SE=T.se.filter(r=>txt(r[0])).map(r=>({kode:txt(r[0]),md:txt(r[1]),reg:num(r[2])}));
  const mdList=[];for(const s of SE)if(s.md&&mdList.indexOf(s.md)<0)mdList.push(s.md);
  const qLabel=q=>`Q${q}'26`;
  const out={md:mdList,q:kuartal.map(qLabel),bln,se:[],sumber:'sheet'};
@@ -160,5 +166,5 @@ function bangun(raw){
  out.tanpaSE=A.filter(x=>x.aktif&&!x.kode).length;
  return out;
 }
-G.DadSheet={muat,bangun,SHEET_ID};
+G.DadSheet={muat,bangun,SHEET_ID,REQ};
 })(typeof window!=='undefined'?window:globalThis);

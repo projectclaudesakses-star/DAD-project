@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapping Performance SE Main Dealer</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky filter bar + tabs, then summary-first panels */
+:root{color-scheme:light;
+ --bg:#ffffff;--panel:#faf9f5;--ink:#141413;--muted:#66655f;--line:#e1dfd8;--accent:#2a78d6;--grey:#a5a39c;
+ --s1:#2a78d6;--brand:#3c6e8f;--s2:#e8722c;--good:#2e8b57;--warn:#d99a00;--bad:#d03b3b;
+ --good-bg:#d5e8dd;--warn-bg:#f7e9c0;--bad-bg:#f6d6d6;--dummy:#efede7;
+ --disp:'Source Serif 4',Georgia,serif;--body:'Source Sans 3',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+ --bg:#1f1e1d;--panel:#282725;--ink:#eeece6;--muted:#aaa89f;--line:#444340;--accent:#5b9be6;--grey:#85837c;
+ --s1:#4a90e2;--brand:#4f7f9e;--s2:#e8722c;--good:#4aae77;--warn:#e0a81c;--bad:#e56060;
+ --good-bg:#24432f;--warn-bg:#4a3b12;--bad-bg:#4d2626;--dummy:#353431}}
+:root[data-theme="dark"]{color-scheme:dark;
+ --bg:#1f1e1d;--panel:#282725;--ink:#eeece6;--muted:#aaa89f;--line:#444340;--accent:#5b9be6;--grey:#85837c;
+ --s1:#4a90e2;--brand:#4f7f9e;--s2:#e8722c;--good:#4aae77;--warn:#e0a81c;--bad:#e56060;
+ --good-bg:#24432f;--warn-bg:#4a3b12;--bad-bg:#4d2626;--dummy:#353431}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);font-variant-numeric:tabular-nums}
+.wrap{max-width:1280px;margin:0 auto;padding:16px}
+h1,h2,h3{margin:0;text-wrap:balance;font-weight:600}
+h1{font:700 28px/1.25 var(--body);letter-spacing:-.01em}h2{font-size:17px;margin-bottom:2px}h3{font-size:15px;margin-bottom:4px}
+.sub{color:var(--muted);margin:0 0 10px;max-width:75ch}
+.bar[hidden],label[hidden]{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}
+label{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:600;color:var(--muted)}
+select,input,button,textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+header .bar{width:fit-content;max-width:100%;gap:14px;padding:8px 14px;background:color-mix(in srgb,var(--brand) 10%,var(--bg));border:1px solid color-mix(in srgb,var(--brand) 35%,var(--bg));border-left:5px solid var(--brand);border-radius:10px}
+header .bar label{font-size:12.5px;font-weight:700;color:var(--brand);gap:4px}
+header .bar select{min-width:190px;padding:8px 12px;font-weight:700;font-size:14.5px;background:var(--bg);border:2px solid var(--brand);border-radius:8px}
+header .bar select:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}
+button{cursor:pointer}button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.chip[hidden]{display:none}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;background:var(--dummy)}
+nav{display:flex;width:fit-content;max-width:100%;gap:6px;margin-top:10px;overflow-x:auto}
+nav a{padding:7px 16px;text-decoration:none;color:var(--brand);font-weight:700;font-size:14px;white-space:nowrap;background:transparent;border:1px solid color-mix(in srgb,var(--brand) 40%,var(--bg));border-radius:7px}
+nav a:hover{border-color:var(--brand)}nav a.sec{color:var(--muted);font-weight:600;font-size:13px;border-color:var(--line);border-style:dashed}.hdr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}.infolink{font-size:13px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 12px;border:1px dashed var(--line);border-radius:7px;cursor:pointer;white-space:nowrap}.infolink:hover{border-color:var(--grey);color:var(--ink)}.infolink[aria-current="page"]{color:var(--ink);background:var(--dummy);border-style:solid;border-color:var(--grey)}nav a.sec:hover{border-color:var(--grey)}nav a.sec[aria-current="page"]{color:var(--ink);background:var(--dummy);border-color:var(--grey);border-style:solid}nav a[aria-current="page"]{color:#fff;background:var(--brand);border-color:var(--brand)}
+section.tab{display:none}section.tab.on{display:grid;gap:14px;margin-top:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;overflow:hidden}
+.tile small{display:block;margin:-10px -14px 6px;padding:8px 14px;background:var(--brand);color:#fff;font-weight:700;font-size:12.5px}
+.tile b{display:block;font:700 32px/1.15 var(--body);letter-spacing:-.01em;margin:4px 0 2px;color:var(--brand)}
+.tile b.txt{font-size:20px;line-height:1.25;padding:4px 0}
+.tile span{font-size:13px;color:var(--muted)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th{font-size:12px;color:var(--muted);vertical-align:bottom}
+#tb-prio th,#tb-apr th,#tb-rank th,#tb-md th,.rreg th{color:var(--ink);font-weight:700;font-size:12.5px}
+:is(#tb-prio,#tb-apr) :is(th,td):nth-child(n+3):nth-child(-n+7){text-align:center}
+#tb-md :is(th,td):nth-child(n+3):nth-child(-n+9){text-align:center}
+th.l,td.l{text-align:left}
+tbody tr.klik{cursor:pointer}tbody tr.klik:hover td{background:var(--dummy)}
+td.h{text-align:center;min-width:46px;border:2px solid var(--panel);font-weight:600}
+.good{background:var(--good-bg)}.warn{background:var(--warn-bg)}.bad{background:var(--bad-bg)}.na{color:var(--muted)}
+.up{color:var(--good);font-weight:700}.down{color:var(--bad);font-weight:700}
+.stick{position:sticky;left:0;background:var(--panel);z-index:1}
+.q{display:inline-block;border-radius:4px;padding:1px 8px;font-weight:700;font-size:12px;white-space:nowrap}
+ul{margin:6px 0 0;padding-left:18px}li{margin:3px 0}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-bottom:4px}
+.legend i{display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:middle}
+.chart{position:relative}
+svg{display:block;width:100%;overflow:visible}
+svg text{fill:var(--muted);font:12px var(--body)}
+svg text.ax{fill:var(--ink);font:700 13.5px var(--body)}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:5px 9px;font-size:12.5px;white-space:nowrap;z-index:5;display:none}
+.meter{height:8px;background:var(--dummy);border-radius:4px;min-width:90px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:4px}
+details{border-bottom:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;font-weight:600}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+td.pilih,th.pilih{box-shadow:inset 0 -3px 0 var(--accent)}
+tr.grup td{font-weight:700;border-top:2px solid var(--line);background:var(--dummy)}
+.badge{display:inline-block;border:1px solid var(--warn);background:var(--warn-bg);border-radius:6px;padding:2px 8px;font-size:12.5px}
+.es-sec{min-width:0}.es-sec>.sub{margin:2px 0 8px}
+.box{border:1px solid var(--line);border-radius:8px;overflow:auto}.box.tall{max-height:540px}
+.box th,.box td{white-space:nowrap}.box td.w{white-space:normal;min-width:220px;text-align:left}
+tr.on td{box-shadow:inset 0 2px 0 var(--ink),inset 0 -2px 0 var(--ink)}
+.heat th:first-child,.heat td:first-child{position:sticky;left:0;background:var(--bg);z-index:1;text-align:left}
+.ah-btn{all:unset;display:block;margin-top:2px;cursor:pointer;color:var(--brand);font-weight:600;font-size:12px}
+#tb-heat :is(th,td):not(:first-child){text-align:center}
+.rreg :is(th,td):not(.l){text-align:center}
+.rr-hd{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px;margin-bottom:8px}.rr-hd h3{margin:0 auto 0 0}.rr-q{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:13px}.rr-q input{width:80px;font-weight:700;border:2px solid var(--brand);border-radius:8px;padding:5px 8px}.rr-note{font-size:12.5px;color:var(--brand);font-weight:600}
+.rreg tr.lolos td:not(.good):not(.warn):not(.bad){background:color-mix(in srgb,var(--brand) 16%,var(--bg))}.rreg tr.lolos td:first-child{box-shadow:inset 4px 0 0 var(--brand)}.rr-ok{color:var(--brand);font-weight:800}
+#tb-bobot :is(th,td):not(.l){text-align:center}
+.heat tr.ah-row td{background:var(--bg);vertical-align:top;text-align:center;font-size:11.5px;white-space:normal;padding:6px 6px}.ah-cell div{margin:0 0 5px;line-height:1.3}.ah-cell b{display:inline-block;padding:0 4px;border-radius:3px}
+.heat thead th{position:sticky;top:0;background:var(--bg);z-index:2}.heat thead th:first-child{z-index:3}
+.heat tr.grup td{font-weight:700;border-top:2px solid var(--line)}.heat tr.grup td:first-child{background:var(--bg)}
+.pick{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.pick:focus-visible{outline:2px solid var(--ink)}
+.item{display:grid;grid-template-columns:minmax(120px,40%) 1fr 66px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.track{position:relative;height:12px;background:var(--dummy);border-radius:4px}
+.track i{position:absolute;top:0;bottom:0}.track .isi{left:0;border-radius:4px}.track .mk{top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.legend i.sw{width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.weights{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.weights label{flex-direction:row;justify-content:space-between;align-items:center;color:var(--ink);font-size:13.5px}
+.weights input{width:70px}
+td.src{text-align:center;font-size:11.5px;font-weight:700;border:2px solid var(--panel)}
+td.src.f{background:var(--accent);color:var(--panel)}td.src.d{background:var(--dummy);color:var(--muted)}
+textarea{width:100%;height:140px;font:12px ui-monospace,monospace;display:none}
+footer{color:var(--muted);font-size:12.5px;margin:18px 0}
+.banner{border:1px solid var(--warn);background:var(--warn-bg);border-radius:8px;padding:8px 14px;margin:0}
+.banner p{margin:2px 0}.banner[hidden]{display:none}
+.exsum{margin:6px 0 0;padding-left:20px;font-size:14.5px;line-height:1.55}.exsum li{margin:4px 0}.exsum li::marker{color:var(--brand)}
+.ins{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.ins li{display:flex;flex-direction:column;gap:4px;margin:0;padding:14px 16px;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--bg);line-height:1.4}
+.ins .hd{display:flex;align-items:center;gap:8px;min-height:26px;margin:-14px -16px 4px;padding:8px 12px;background:var(--brand)}.ins .hd .k{color:#fff;font-weight:700}
+.ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px}
+.ic.g{background:var(--good-bg);color:var(--good)}.ic.b{background:var(--bad-bg);color:var(--bad)}.ic.n{background:var(--dummy);color:var(--muted)}
+.ins .k{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.01em}
+.ins .v{font:700 30px/1.1 var(--body);letter-spacing:-.01em;margin-top:6px}.ins .v small{font-size:14px;font-weight:600;color:var(--muted);margin-left:4px;letter-spacing:0}
+.ins .v.g{color:var(--good)}.ins .v.b{color:var(--bad)}
+.ins .s{font-size:14px;font-weight:600}.ins .s .pick{font-weight:700}
+.ins .f{margin-top:auto;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}.ins .f b{color:var(--ink)}
+.ins .rows{display:grid;gap:3px;font-size:13px;margin-top:4px}.ins .rows .k{font-size:11.5px}.ins .rows div{display:flex;justify-content:space-between;gap:8px}
+tfoot td{font-weight:700;border-top:2px solid var(--ink);background:var(--dummy)}
+td.y{color:var(--good);font-weight:700;text-align:center}td.n{color:var(--bad);text-align:center}
+.checks{display:flex;flex-wrap:wrap;gap:8px 14px;margin:8px 0}.checks label{flex-direction:row;gap:6px;align-items:center;color:var(--ink);font-size:13.5px}
+#tb-item th:nth-child(2),#tb-aturan th:nth-child(n+3){text-align:left}
+
+.kat td.bar{min-width:140px;text-align:left}
+.kat .meter{min-width:120px}
+.kat-wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:14px;align-items:stretch}.kat-wrap>.panel{padding:10px 8px 0}.kat-wrap>.panel h3{margin-bottom:2px}@media(max-width:900px){.kat-wrap{grid-template-columns:1fr}}
+.kat thead th{background:var(--brand);color:#fff;font-weight:700;font-size:12.5px;padding:9px 8px;border-bottom:0}
+.kat tbody td:first-child{background:color-mix(in srgb,var(--brand) 10%,var(--bg))}
+.kat tbody tr:nth-child(even) td:not(:first-child):not(.good):not(.warn):not(.bad){background:var(--panel)}
+.chipq{display:inline-block;border-radius:4px;padding:1px 8px;font-weight:700;font-size:12px;white-space:nowrap;color:#fff}
+.filters-note{color:var(--muted);font-size:12.5px;margin:0}
+td.na-q{color:var(--muted);text-align:center}
+.s1bg{background:var(--s1)}.goodbg{background:var(--good)}.warnbg{background:var(--warn);color:#141413}.badbg{background:var(--bad)}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;border:1px solid var(--line);color:var(--muted);margin-left:4px}
+html{overflow-y:scroll}
+nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hdr-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.sumber{font-size:12px;color:var(--muted)}.sumber.cad{color:#b45309;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <div class="hdr"><h1>Mapping Performance SE Main Dealer</h1><span class="hdr-r"><span id="sumber" class="sumber">Memuat data…</span><a data-tab="aturan" class="infolink" href="#">ⓘ Data, Bobot &amp; Catatan Kelengkapan Data</a></span></div>
+  <nav id="nav">
+   <a data-tab="ringkasan">Executive Summary</a><a data-tab="mapping">Mapping SE</a><a data-tab="ranking">Ranking SE Nasional</a><a data-tab="rankreg">Ranking per Region</a><a data-tab="profil">Profil SE</a>
+  </nav>
+  <div class="bar">
+   <label for="f-reg">Region<select id="f-reg"></select></label>
+   <label for="f-md">Main Dealer<select id="f-md"></select></label>
+   <label for="f-th">Batas bawah overall score<select id="f-th"><option value="60">60</option><option value="65">65</option><option value="70" selected>70</option><option value="75">75</option></select></label>
+   <label for="f-q">Kuartal<select id="f-q"></select></label>
+   <p class="filters-note" id="f-note"></p>
+  </div>
+ </header>
+ <div class="banner" id="galat" hidden></div>
+
+ <section class="tab" id="t-ringkasan">
+  <div class="tiles" id="tiles"></div>
+  <div class="panel"><h2>Insight utama</h2><ul class="ins" id="insight"></ul><h2 style="margin-top:16px">Executive Summary</h2><ul class="exsum" id="exsum"></ul></div>
+  <div class="es-sec"><h2>Skor per kategori penilaian</h2><p class="sub">Tabel ini menunjukkan <b>growth skor tiap kategori</b> dari kuartal sebelumnya ke kuartal terpilih, beserta <b>item yang mendorong growth</b> tersebut.</p><div class="kat-wrap"><div class="box"><div id="tb-kat"></div></div><div class="panel"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px"><h3 id="katrad-h" style="margin:0"></h3><div class="legend" id="leg-katrad" style="margin:0"></div></div><div class="chart" id="c-katrad"></div></div></div></div>
+  <div class="es-sec"><h2>Trend Pencapaian Per Quartal</h2>
+   <p class="sub">Perkembangan Overall Score SE dari kuartal ke kuartal.</p>
+   <div class="two" style="margin-top:8px">
+    <div class="panel"><h3>Overall Score nasional per kuartal</h3><p class="sub" style="font-size:13px">Garis biru = Avr. Nasional overall score.<br>Pita abu-abu = jarak antara MD terendah dan <span style="white-space:nowrap">tertinggi (MD dengan minimal 2 SE).</span></p><div class="legend" id="leg-tren"></div><div class="chart" id="c-tren"></div></div>
+    <div class="panel"><h3>Jumlah SE per status Overall Score per kuartal</h3><p class="sub" style="font-size:13px">Tiap batang = seluruh SE dinilai di kuartal itu, dibagi menurut Overall Score terhadap batas bawah (slicer).</p><div class="legend" id="leg-status"></div><div class="chart" id="c-status"></div></div>
+   </div></div>
+  <div class="es-sec"><h2>Papan Main Dealer</h2><div class="box" id="tb-md"></div></div>
+ </section>
+
+ <section class="tab" id="t-mapping">
+  <div class="es-sec"><h2 id="peta-h">Mapping SE (Growth vs Skor Q3'26)</h2>
+   <div class="legend"><span><i class="sw" style="background:var(--good)"></i>Unggul: pertahankan</span><span><i class="sw" style="background:var(--s1)"></i>Membaik: dorong terus</span><span><i class="sw" style="background:var(--warn)"></i>Waspada: cegah turun</span><span><i class="sw" style="background:var(--bad)"></i>Prioritas: dampingi</span></div>
+   <div class="panel"><div class="chart" id="c-peta"></div></div></div>
+  <div class="tiles" id="tiles-kuadran"></div>
+  <div class="es-sec"><h2 style="font-weight:800;font-size:19px">SE Perlu Pendampingan</h2><p class="sub">SE kuadran Prioritas, diurutkan dari skor terendah.</p><div id="tb-prio"></div></div>
+  <div class="es-sec"><h2>Layak diapresiasi</h2><p class="sub" id="apr-sub"></p><div id="tb-apr"></div></div>
+  <div class="es-sec"><h2>Mapping SE per kategori</h2><p class="sub" id="heat-sub"></p><div class="box tall" id="tb-heat"></div></div>
+  <div class="es-sec"><h2>Kekuatan dan kelemahan MD per item</h2><p class="sub">Rata-rata skor item tiap MD. Hijau ≥ 90, kuning 60 sampai &lt;90, merah &lt; 60.</p><div class="box" id="tb-mditem"></div></div>
+ </section>
+
+ <section class="tab" id="t-rankreg">
+  <div class="es-sec"><h2>Ranking SE per Region</h2><p class="sub" id="rankreg-sub"></p><div id="tb-rankreg"></div></div>
+ </section>
+ <section class="tab" id="t-ranking">
+  <div class="es-sec"><h2>Ranking SE Nasional</h2><p class="sub" id="rank-sub"></p>
+   <div class="bar"><label for="f-cari">Cari SE<input id="f-cari" type="search" placeholder="Ketik nama SE"></label></div>
+   <div class="box tall" id="tb-rank"></div></div>
+ </section>
+
+ <section class="tab" id="t-profil">
+  <div class="es-sec" id="es-profil"><h2 id="es-judul"></h2><p id="es-teks"></p>
+   <div class="bar"><label for="es-se">Pilih SE<select id="es-se"></select></label></div>
+   <div class="two"><div class="panel"><h3 id="es-rad-h">Radar pencapaian bulanan (%)</h3><div class="legend" id="leg-es"></div><div class="chart" id="c-es"></div></div>
+    <div class="panel"><h3 id="es-kat-h"></h3><p class="sub" id="es-kat-sub"></p><div id="es-kat"></div></div></div>
+   <div class="panel" style="margin-top:14px"><h3>Rincian item</h3><div class="box" id="es-item"></div></div>
+  </div>
+ </section>
+
+ <section class="tab" id="t-aturan">
+  <div class="panel"><h2>Catatan Kelengkapan Data</h2><div class="banner" id="banner"></div></div>
+  <div class="panel"><h2>Bobot dan kategori</h2><p class="sub">Sesuai poster SE MD Competition 2026 dan sheet Bobot_KPI. Project Sarasehan SE dihapus.</p><div class="box" id="tb-bobot"></div></div>
+  <div class="panel"><h2>Aturan skor</h2><div class="box" id="tb-skor"></div></div>
+  <div class="panel"><h2>Catatan data</h2><ul id="catatan"></ul></div>
+ </section>
+ <footer id="foot"></footer>
+</div><script>
+/* Memuat data dari Google Spreadsheet "Data Penilaian TSSC SR" dan menghitung skor
+   untuk SEMUA kuartal dengan rumus yang sama seperti sheet Hitung + Rekap_SE.
+   (Rekap_SE di spreadsheet hanya menampilkan satu kuartal; dashboard butuh beberapa.)
+   Syarat: spreadsheet dibagikan "Siapa saja yang memiliki link: Pelihat". */
+(function(G){
+'use strict';
+const SHEET_ID='1tkQOjZKx0pyC1-21l7nUYMkuRAY5ltDf6HyWUPOgd2E';
+/* Rentang yang dibaca. Setiap rentang dipilih supaya satu kolom berisi satu jenis nilai
+   (angka atau teks), karena endpoint CSV Google mengosongkan jenis minoritas. */
+const REQ={
+ ahass:['Data_AHASS','A5:GL4604','select * where B is not null'],
+ se:['Rekap_SE','A6:C205','select * where A is not null'],
+ opsi:['Pengaturan','B12:B13'], batas:['Pengaturan','B16:B23'], bobot:['Pengaturan','B26:B39'],
+ tabel:['Pengaturan','A45:B97'], metode:['Pengaturan','B103:B103'], bedah:['Pengaturan','B104:B104'], hari:['Pengaturan','F7:F18']};
+
+function csv(t){const R=[];let r=[],v='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+ if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=c}
+ else if(c==='"')q=true;else if(c===','){r.push(v);v=''}else if(c==='\n'){r.push(v);R.push(r);r=[];v=''}else if(c!=='\r')v+=c}
+ if(v!==''||r.length){r.push(v);R.push(r)}return R}
+const num=s=>{if(s==null)return null;s=String(s).trim();if(s==='')return null;let p=1;if(s.endsWith('%')){p=.01;s=s.slice(0,-1)}
+ s=s.replace(/,/g,'');const n=Number(s);return isFinite(n)?n*p:null};
+const N=s=>num(s)||0;
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+async function muat(id){
+ id=id||SHEET_ID;
+ const url=(sh,r,q)=>`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(sh)}&range=${r}`+(q?`&tq=${encodeURIComponent(q)}`:'');
+ const ent=await Promise.all(Object.entries(REQ).map(async([k,[sh,r,q]])=>{
+  const res=await fetch(url(sh,r,q),{cache:'no-store'});
+  if(!res.ok)throw new Error(`Gagal membaca sheet ${sh} (${res.status}). Pastikan spreadsheet dibagikan "Siapa saja yang memiliki link".`);
+  const t=await res.text();if(/^\s*</.test(t))throw new Error('Spreadsheet belum bisa dibaca publik. Bagikan: Siapa saja yang memiliki link → Pelihat.');
+  return [k,t]}));
+ return bangun(Object.fromEntries(ent));
+}
+
+/* tabel: baris CSV dari Pengaturan A45:B97 → tabel skor */
+function tabelSkor(rows){
+ const blok=(a,b)=>{const o=[];for(let i=a;i<=b;i++){const r=rows[i-45]||[];let x=num(r[0]);const y=num(r[1]);if(y==null)continue;if(x==null)x=-1e99;o.push([x,y])}return o};
+ return {ACH:blok(45,50),NMS:blok(53,56),GR:blok(59,62),PCL:blok(65,68),PU:blok(71,74),TRU:blok(77,80),TTL:blok(83,86),GMB:blok(89,92),BED:blok(95,97)};
+}
+const lookup=(x,t)=>{let r=null;for(const[a,b]of t)if(x>=a)r=b;return r}; /* LOOKUP Sheets: batas terbesar ≤ x */
+
+function bangun(raw){
+ const T={};for(const k in raw)T[k]=Array.isArray(raw[k])?raw[k].map(r=>r.map(v=>v==null?'':v)):csv(raw[k]); /* teks CSV (GitHub) atau array nilai (Apps Script) */
+ const txt=v=>String(v==null?'':v).trim();
+ const opsi=T.opsi.map(r=>txt(r[0]));
+ const gmbTeks=opsi[1]!=='Tidak';
+ const planM3=opsi[0]!=='Tidak';
+ const b=T.batas.map(r=>num(r[0]));
+ const P={sales:b[0],pmin:b[1],pmax:b[2],icpd:b[3],lcrMin:b[4],lcrHari:b[5],sehat:b[6],rentang:b[7]};
+ const W=T.bobot.map(r=>N(r[0])); /* 14 item, urutan = Rekap_SE (UE, Cluster, NMS, KPB, Part, Oli, Sales, Pit, Mek, ICPD, LCR, Training, GMB, Bedah) */
+ const TB=tabelSkor(T.tabel);
+ const pct=(txt((T.metode[0]||[])[0])||'Persentase AHASS')==='Persentase AHASS';
+ const bedMin=num((T.bedah[0]||[])[0]);const gmbMax=Math.max(...TB.GMB.map(x=>x[1]));
+ const HK=Array.from({length:12},(_,i)=>N((T.hari[i]||[])[0]));
+
+ /* --- AHASS --- */
+ const B12=(r,c)=>Array.from({length:12},(_,i)=>num(r[c+i]));
+ const A=[];
+ for(const r of T.ahass){
+  if(r.every(v=>v===''||v==null))continue;
+  if(txt(r[0])===''&&txt(r[1])==='')continue;
+  const st=txt(r[5]);
+  A.push({kode:txt(r[6]),md:txt(r[3]),reg:num(r[2]),st,aktif:st!=='Resigned'&&st!=='Belum aktif',lcrF:N(r[7]),excl:N(r[192]),
+   uep:B12(r,8),uea:B12(r,20),nms:B12(r,32),kpbp:B12(r,44),kpba:B12(r,56),partp:B12(r,68),parta:B12(r,80),oilp:B12(r,92),oila:B12(r,104),
+   icpd:B12(r,116),lcr:B12(r,128),pit:B12(r,140),mek:B12(r,152),bed:B12(r,164),
+   ut:[176,177,178,179].map(c=>num(r[c])),t2:[180,181,182,183].map(c=>num(r[c])),t3:[184,185,186,187].map(c=>num(r[c])),gmb:[188,189,190,191].map(c=>r[c])});
+ }
+ const sum=(a,i,n)=>{let s=0;for(let k=0;k<n;k++)s+=a[i+k]||0;return s};
+
+ /* bulan yang sudah terisi (nasional UE aktual > 0) */
+ let bln=0;for(let m=0;m<12;m++){if(A.reduce((s,x)=>s+(x.uea[m]||0),0)>0)bln=m+1;else break}
+ const kuartal=[];for(let q=2;q<=4;q++)if(bln>=3*q)kuartal.push(q);
+
+ function hitungAhass(x,q){
+  const b0=3*(q-1),p0=b0-3;
+  const E=sum(x.uep,b0,3),F=sum(x.uea,b0,3),Gp=sum(x.uep,p0,3),H=sum(x.uea,p0,3);
+  const pl=a=>(a[b0]||0)+(a[b0+1]||0)+(planM3?(a[b0+2]||0):0);
+  const cl=(p,a)=>p===0&&a===0?0:p===0?1:a/p>=1?1:0;
+  const prod=(arr,ue,m)=>{const u=arr[m]||0,h=HK[m]||0;if(u===0||h===0)return 0;const v=ue/u/h;return v>=P.pmin&&v<P.pmax?1:0};
+  const M2=x.uea[b0+1]||0,M3=x.uea[b0+2]||0;
+  const o={E,F,Gp,H,
+   nms:[0,1,2].map(i=>x.nms[b0+i]||0),ue:[0,1,2].map(i=>x.uea[b0+i]||0),
+   kpbp:pl(x.kpbp),kpba:sum(x.kpba,b0,3),partp:pl(x.partp),parta:sum(x.parta,b0,3),oilp:pl(x.oilp),oila:sum(x.oila,b0,3),
+   clP:cl(Gp,H),clC:cl(E,F),
+   saP:H===0?0:(sum(x.parta,p0,3)+sum(x.oila,p0,3))/H>=P.sales?1:0,saC:F===0?0:(sum(x.parta,b0,3)+sum(x.oila,b0,3))/F>=P.sales?1:0,
+   pit2:prod(x.pit,M2,b0+1),pit3:prod(x.pit,M3,b0+2),mek2:prod(x.mek,M2,b0+1),mek3:prod(x.mek,M3,b0+2),
+   icP:H===0?0:sum(x.icpd,p0,3)/H>=P.icpd?1:0,icC:F===0?0:sum(x.icpd,b0,3)/F>=P.icpd?1:0,
+   lcP:sum(x.lcr,p0,3)/P.lcrHari>=P.lcrMin?1:0,lcC:sum(x.lcr,b0,3)/P.lcrHari>=P.lcrMin?1:0};
+  /* Mech Trained */
+  const mk=x.mek[b0+2]||0,ut=x.ut[q-1],t2=x.t2[q-1],t3=x.t3[q-1];
+  if(mk===0||ut==null||t2==null||t3==null)o.tr=null;
+  else{const u=ut/mk,tu=TB.TRU;const s1=u<=tu[0][0]?tu[0][1]:u<=tu[1][0]?tu[1][1]:u<=tu[2][0]?tu[2][1]:tu[3][1];const s2=lookup((t2+t3)/mk,TB.TTL);o.tr=s2==null?null:.5*s1+.5*s2}
+  /* GMB */
+  /* GMB: angka dibaca langsung; teks mengikuti Pengaturan B13 (sama seperti Hitung kolom AI) */
+  const gv=x.gmb[q-1],gs=txt(gv);let g=null,g100=false;
+  if(typeof gv==='number')g=gv;else if(/^-?\d+(\.\d+)?$/.test(gs))g=+gs;
+  else if(gs!==''){if(!gmbTeks)g100=true;else if(/^\d[.,]\d{1,4}$/.test(gs))g=+gs.replace(',','.')}
+  o.gmb=g100?100:g==null?null:lookup(g,TB.GMB);o.gmbL=o.gmb==null?0:o.gmb>=gmbMax?1:0;
+  /* Bedah */
+  const bv=[x.bed[b0+1],x.bed[b0+2]].filter(v=>v!=null);
+  if(!bv.length){o.bedL=0;o.bedS=0}else{const av=bv.reduce((s,v)=>s+v,0)/bv.length;o.bedL=av>=bedMin?1:0;o.bedS=lookup(av,TB.BED)}
+  return o;
+ }
+ const gp=(prev,cur,porsi,a,tbl)=>{if(porsi==null)return null;if(prev===0&&cur===0)return 0;if(cur===a)return 100;
+  const g=prev===0?1:cur/prev-1;return .3*(g<=0?0:lookup(g,TB.GR))+.7*(porsi<=0?0:lookup(porsi,tbl))};
+
+ /* --- SE --- */
+ const SE=T.se.filter(r=>txt(r[0])).map(r=>({kode:txt(r[0]),md:txt(r[1]),reg:num(r[2])}));
+ const mdList=[];for(const s of SE)if(s.md&&mdList.indexOf(s.md)<0)mdList.push(s.md);
+ const qLabel=q=>`Q${q}'26`;
+ const out={md:mdList,q:kuartal.map(qLabel),bln,se:[],sumber:'sheet'};
+ const perQ={};for(const q of kuartal)perQ[q]=A.map(x=>x.aktif?hitungAhass(x,q):null);
+
+ /* pencapaian bulanan tertimbang per SE (UE, KPB, Part, Oli; bobot item) */
+ const wB=[W[0],W[3],W[4],W[5]];
+ function achBln(kode){const r=[];for(let m=0;m<bln;m++){let s=0,t=0;
+  const add=(p,a,w)=>{if(p>0){s+=w*a/p;t+=w}};
+  let up=0,ua=0,kp=0,ka=0,pp=0,pa=0,op=0,oa=0;
+  A.forEach(x=>{if(!x.aktif||x.kode!==kode)return;up+=x.uep[m]||0;ua+=x.uea[m]||0;kp+=x.kpbp[m]||0;ka+=x.kpba[m]||0;pp+=x.partp[m]||0;pa+=x.parta[m]||0;op+=x.oilp[m]||0;oa+=x.oila[m]||0});
+  add(up,ua,wB[0]);add(kp,ka,wB[1]);add(pp,pa,wB[2]);add(op,oa,wB[3]);r.push(t?Math.round(s/t*10000)/100:null)}return r}
+
+ const KATI=[[0,1,2,3],[4,5,6],[11,12,13],[7,8],[9],[10]]; /* indeks item Rekap_SE per kategori dashboard */
+ for(const s of SE){
+  const d={};let reg=s.reg;
+  for(const q of kuartal){
+   const H=perQ[q];
+   const rows=[],rowsMd=[];
+   A.forEach((x,i)=>{if(!x.aktif||x.kode!==s.kode)return;rows.push(H[i]);if(x.md===s.md)rowsMd.push(x)});
+   const a=rowsMd.length;if(!a)continue;
+   const h123=rowsMd.filter(x=>x.st==='H123').length,h23=rowsMd.filter(x=>x.st==='H23').length;
+   const S=k=>rows.reduce((t,o)=>t+(o[k]||0),0);
+   const ach=(p,v)=>p?v/p:null,sk=r=>r==null?null:lookup(r,TB.ACH);
+   const G_=S('E'),H_=S('F'),ueR=ach(G_,H_);
+   const K_=S('clP'),L_=S('clC'),clPo=L_/a;
+   /* NMS: AHASS dikecualikan tidak ikut */
+   const dev=[0,1,2].map(i=>{let n=0,u=0;A.forEach((x,j)=>{if(!x.aktif||x.kode!==s.kode||x.excl!==0)return;n+=H[j].nms[i];u+=H[j].ue[i]});return u===0||n===0?null:Math.abs(1-n/u)});
+   const dv=dev.filter(v=>v!=null),R=dv.length?dv.reduce((t,v)=>t+v,0)/dv.length:null;
+   const kpR=ach(S('kpbp'),S('kpba')),paR=ach(S('partp'),S('parta')),oiR=ach(S('oilp'),S('oila'));
+   const saP=S('saP'),saC=S('saC'),pi2=S('pit2'),pi3=S('pit3'),me2=S('mek2'),me3=S('mek3'),icP=S('icP'),icC=S('icC');
+   const lcP=S('lcP'),lcC=S('lcC');let lcA=0;A.forEach(x=>{if(x.aktif&&x.kode===s.kode)lcA+=x.lcrF});
+   const lcPo=lcA?lcC/lcA:null;
+   const trv=rows.map(o=>o.tr).filter(v=>v!=null);
+   const gmbAda=rows.some(o=>o.gmb!=null&&o.gmb>=0);
+   const it=[
+    sk(ueR), gp(K_,L_,clPo,a,TB.PCL), R==null?null:lookup(R,TB.NMS), sk(kpR), sk(paR), sk(oiR),
+    gp(saP,saC,saC/a,a,TB.PU), gp(pi2,pi3,pi3/a,a,TB.PU), gp(me2,me3,me3/a,a,TB.PU), gp(icP,icC,icC/a,a,TB.PU),
+    lcPo==null?null:(pct?Math.min(100,100*lcPo):gp(lcP,lcC,lcPo,lcA,TB.PU)),
+    trv.length?trv.reduce((t,v)=>t+v,0)/trv.length:null,
+    pct?(gmbAda?100*rows.reduce((t,o)=>t+o.gmbL,0)/rows.length:null):(()=>{const v=rows.map(o=>o.gmb).filter(v=>v!=null);return v.length?v.reduce((t,x)=>t+x,0)/v.length:null})(),
+    pct?100*rows.reduce((t,o)=>t+o.bedL,0)/rows.length:rows.reduce((t,o)=>t+o.bedS,0)/rows.length];
+   /* urutan item dashboard = urutan Rekap_SE */
+   const cat=KATI.map(ix=>{let x=0,t=0;for(const i of ix){if(it[i]==null)return null;x+=it[i]*W[i];t+=W[i]}return t?x/t:null});
+   const ok=it.every(v=>v!=null);
+   d[qLabel(q)]={md:mdList.indexOf(s.md),h123,h23,a,it,cat,
+    total:ok?Math.round(it.reduce((t,v,i)=>t+v*W[i],0)/100*1e6)/1e6:null,
+    raw:{ue:[G_,H_,ueR],cl:[K_,L_,clPo],ak:[R],kpb:[S('kpbp'),S('kpba'),kpR],part:[S('partp'),S('parta'),paR],oil:[S('oilp'),S('oila'),oiR],
+     sa:[saP,saC,saC/a],pit:[pi2,pi3,pi3/a],mek:[me2,me3,me3/a],icpd:[icP,icC,icC/a],lcr:[lcP,lcC,lcA,lcPo]}};
+   if(reg==null)reg=rowsMd[0].reg;
+  }
+  if(!Object.keys(d).length)continue;
+  const ab=achBln(s.kode);for(const k in d)d[k].ach=ab;
+  out.se.push({n:s.kode,reg,d});
+ }
+ out.bobot=W;out.param={...P,planM3,pct,bedMin};
+ out.tanpaSE=A.filter(x=>x.aktif&&!x.kode).length;
+ return out;
+}
+G.DadSheet={muat,bangun,SHEET_ID,REQ};
+})(typeof window!=='undefined'?window:globalThis);
+
+</script><script>
+const DATA_CADANGAN=null; /* versi Apps Script: tidak ada data cadangan */
+/* Dashboard Executive Summary dan Mapping SE 2026 - data langsung dari Google Sheet "Data Penilaian TSSC SR" (lihat sheet-data.js); DATA_CADANGAN dipakai bila sheet gagal dimuat */
+const NB=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];let BLN=[],NBLN=0;
+const KUARTAL=["Q2'26","Q3'26","Q4'26","Q1'27","Q2'27","Q3'27","Q4'27"];
+const BLN_AKHIR=q=>+q[1]*3,TAHUN=q=>'20'+q.slice(-2),NBY=i=>`${NB[i]}-${QN.slice(-2)}`;
+const qSebelum=q=>{const n=+q[1],y=+q.slice(-2);return n===1?`Q4'${y-1}`:`Q${n-1}'${y}`};
+let QN='',QP=null;const qp=()=>QP||qSebelum(QN);
+const KAT=[{n:'Unit Entry',w:40},{n:'Revenue',w:15},{n:'Quality',w:15},{n:'Capacity',w:10},{n:'Promotion',w:5},{n:'LCR',w:15}];
+const AV=[1,1,1,1,1,1]; /* semua kategori dihitung (sesuai TOTAL SKOR Rekap_SE) */
+/* urutan sama dengan kolom skor Rekap_SE: nama, singkat, bobot, kategori, definisi, aturan skor */
+const ITEMS=[
+ ['UE Total','UE',20,0,'%Ach UE Total: Σ aktual ÷ Σ plan UE kuartal','≥103% = 103; ≥100% = 100; ≥95% = 95; ≥85% = 85; ≥75% = 75; lainnya 50'],
+ ['Cluster Ach AHASS','Cluster',5,0,'%Gr #AHASS dengan UE ≥ 100% plan, kuartal ini dibanding kuartal lalu','30% nilai pertumbuhan jumlah AHASS + 70% nilai porsi AHASS (porsi <50% = 25; <75% = 50; <100% = 75; 100% = 100)'],
+ ['Akurasi NMS','NMS',10,0,'Rata-rata per bulan |1 − Σ UE Sistem (NMS) ÷ Σ UE aktual| AHASS SE, bulan ke-1 sampai ke-3; AHASS yang dikecualikan tidak ikut','<2% = 100; <5% = 75; <10% = 50; lainnya 25. Bulan tanpa data tidak ikut rata-rata'],
+ ['UE KPB','KPB',5,0,'Σ aktual ÷ Σ plan UE KPB','Tier sama dengan UE Total'],
+ ['Revenue Part','Part',5,1,'Σ aktual ÷ Σ plan revenue part','Tier sama dengan UE Total'],
+ ['Revenue Oli','Oli',5,1,'Σ aktual ÷ Σ plan revenue oli','Tier sama dengan UE Total'],
+ ['Sales Ability','Sales',5,1,'%Gr #AHASS dengan (Part + Oli) per UE ≥ Rp 100.000, kuartal ini dibanding kuartal lalu (tag NEW)','30% pertumbuhan + 70% porsi (porsi <20% = 25; <35% = 50; <50% = 75; ≥50% = 100)'],
+ ['Cluster Pit Productivity','Pit',5,3,'AHASS dengan UE ÷ pit ÷ hari kerja 8 sampai <10, bulan ke-3 dibanding bulan ke-2','Sama dengan Sales Ability'],
+ ['Cluster Mech Productivity','Mek',5,3,'AHASS dengan UE ÷ mekanik ÷ hari kerja 8 sampai <10, bulan ke-3 dibanding bulan ke-2','Sama dengan Sales Ability'],
+ ['ICPD','ICPD',5,4,'%Gr #AHASS dengan kontribusi ICPD > 10% dari UE','Sama dengan Sales Ability'],
+ ['AHASS Productivity LCR','LCR',15,5,'%AHASS dengan produktivitas LCR ≥ 3 FT-FR per hari (Σ 3 bulan ÷ 75 hari); tag NEW, "Penilaian Individu"; sumber WOS','Skor = % AHASS yang memenuhi × 100 (maks 100)'],
+ ['Mech Trained','Training',3,2,'%Untrained dan TTL 2&3 ≥ 50% dari total mekanik','Per AHASS: 50% skor mekanik belum training + 50% skor porsi TTL 2+3'],
+ ['GMB','GMB',6,2,'%AHASS dengan rating Google My Business ≥ 4,4','Skor = % AHASS yang memenuhi × 100'],
+ ['Bedah AHASS','Bedah',6,2,'%AHASS yang melakukan aktivitas pengecatan atau pembersihan tampak depan; sumber Motion','Skor = % AHASS yang aktif × 100 (aktif bila rata-rata bulan ke-2 dan ke-3 ≥ 0,5)']];
+const S={kuota:(()=>{try{return JSON.parse(localStorage.getItem('dad-kuota')||'{}')}catch(x){return {}}})(),reg:'',md:'',th:70,q:'',tab:'ringkasan',esSe:null,cari:''};
+const nf=(v,d=0)=>v==null?'—':v.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const f1=v=>nf(v,1);
+const sg=v=>{if(v==null)return '—';const t=f1(Math.round(v*10)/10||0);return (Math.round(v*10)>0?'+':'')+t.replace('-','−')};
+const pct=(v,d=1)=>v==null?'—':nf(v*100,d)+'%';
+const rp=v=>v==null?'—':'Rp '+(v>=1e12?nf(v/1e12,2)+' T':v>=1e9?nf(v/1e9,2)+' M':v>=1e6?nf(v/1e6,1)+' jt':nf(v));
+const mean=a=>{let n=0,x=0;for(const v of a)if(v!=null){n++;x+=v}return n?x/n:null};
+const sum=a=>a.reduce((x,v)=>x+(v||0),0);
+const cl=(v,a,b)=>Math.min(Math.max(v,a),b);
+const r1=v=>v==null?null:Math.round(v*10)/10;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+const itemAda=i=>AV[ITEMS[i][3]]===1;
+
+let D,L,K,M,NAS;
+function prov(c){if(!c)return null;let x=0,t=0;for(let i=0;i<6;i++){if(!AV[i])continue;if(c[i]==null)return null;x+=c[i]*KAT[i].w;t+=KAT[i].w}return t?x/t:null}
+function siapkan(){
+ QN=S.q;const p=qSebelum(QN);QP=D.q.indexOf(p)>=0?p:null;
+ NBLN=D.bln;BLN=[];for(let i=0;i<NBLN;i++)BLN.push(i);
+ L=[];D.se.forEach((s,i)=>{const c=s.d[QN];if(!c)return;const b=QP?s.d[QP]:null,s3=prov(c.cat),s2=b?prov(b.cat):null;
+  L.push({a:i,se:s.n,md:c.md,mdn:D.md[c.md],reg:s.reg,n:c.a,h123:c.h123,h23:c.h23,s3,s2,y:s3!=null&&s2!=null?s3-s2:null,c3:c.cat,c2:b?b.cat:null,i3:c.it,i2:b?b.it:null,ach:c.ach,r3:c.raw,r2:b?b.raw:null})});
+ K=L.filter(r=>r.s3!=null&&(S.reg===''||r.reg===+S.reg));
+}
+const kuadran=r=>r.s3==null||r.y==null?null:r1(r.s3)>=S.th?(r1(r.y)>=0?'Unggul':'Waspada'):(r1(r.y)>=0?'Membaik':'Prioritas');
+const kelas=s=>s==null?'na':r1(s)>=S.th?'good':r1(s)>=S.th-10?'warn':'bad';
+const kItem=s=>s==null?'na':s>=89.95?'good':s>=59.95?'warn':'bad';
+const kAch=v=>v==null?'na':r1(v)>=100?'good':r1(v)>=95?'warn':'bad';
+const WQ={Unggul:'good',Membaik:'s1',Waspada:'warn',Prioritas:'bad'};
+const delta=d=>d==null?'<span class="na">—</span>':`<span class="${d>=.05?'up':d<=-.05?'down':''}">${d>=.05?'▲ ':d<=-.05?'▼ ':''}${sg(d)}</span>`;
+const tile=(a,b,c,txt)=>`<div class="tile"><small>${a}</small><b class="${txt?'txt':''}">${b}</b><span>${c}</span></div>`;
+const ITEM_RAW={1:'cl',6:'sa',7:'pit',8:'mek',9:'icpd',10:'lcr'};
+const turunItem=r=>!r.i2||!r.r3?'—':r.i3.map((v,i)=>{const k=ITEM_RAW[i],w=k&&r.r3[k];return {i,n:w?w[0]-w[1]:0,d:v==null||r.i2[i]==null||!itemAda(i)?null:(v-r.i2[i])*ITEMS[i][2]/100}}).filter(o=>o.d!=null&&o.d<=-.05&&o.n>0).reduce((m,o)=>{const c=ITEMS[o.i][3],x=m.find(y=>y.c===c);if(x){x.n+=o.n;x.d+=o.d}else m.push({c,n:o.n,d:o.d});return m},[]).sort((u,v)=>u.d-v.d).slice(0,2).map(o=>`${KAT[o.c].n} (${o.n} AHASS)`).join('; ')||'—';
+const naikItem=r=>!r.i2?'—':r.i3.map((v,i)=>({i,d:v==null||r.i2[i]==null||!itemAda(i)?null:(v-r.i2[i])*ITEMS[i][2]/100})).filter(o=>o.d!=null&&o.d>=.05).reduce((m,o)=>{const c=ITEMS[o.i][3],x=m.find(y=>y.c===c);if(x)x.d+=o.d;else m.push({c,d:o.d});return m},[]).sort((u,v)=>v.d-u.d).slice(0,2).map(o=>`${KAT[o.c].n} (+${f1(o.d)} poin)`).join('; ')||'—';
+const rataIt=(l,q='i3')=>ITEMS.map((_,i)=>mean(l.map(r=>r[q]?r[q][i]:null)));
+const rataKat=(l,q='c3')=>KAT.map((_,i)=>mean(l.map(r=>r[q]?r[q][i]:null)));
+const rataBln=l=>BLN.map(m=>mean(l.map(r=>r.ach[m])));
+const uePct=(l,q)=>{const k=q==='3'?'r3':'r2',p=sum(l.map(r=>r[k]?r[k].ue[0]:0)),a=sum(l.map(r=>r[k]?r[k].ue[1]:0));return p?a/p:null};
+const dalam=l=>l.filter(r=>S.md===''||r.md===+S.md);
+const langkah=r=>r>200?50:r>100?20:r>40?10:r>16?5:r>6?2:1;
+
+/* ---------- grafik ---------- */
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attr,parent,text){const e=document.createElementNS(NS,tag);for(const k in attr)e.setAttribute(k,attr[k]);if(text!=null)e.textContent=text;parent&&parent.appendChild(e);return e}
+function kanvas(box,H,label){box.innerHTML='';const W=Math.max(280,box.clientWidth||600);
+ const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,height:H,role:'img','aria-label':label},box);
+ const tip=document.createElement('div');tip.className='tip';box.appendChild(tip);
+ const show=(x,y,html)=>{tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth;tip.style.left=cl(x-w/2,0,W-w)+'px';tip.style.top=Math.max(0,y-tip.offsetHeight-10)+'px'};
+ return {W,svg,show,hide:()=>tip.style.display='none'}}
+const css=n=>`var(--${n})`;
+function radar(box,labels,series,H=320){
+ const {W,svg,show,hide}=kanvas(box,H,'Radar skor kategori'),N=labels.length,AX=labels.map((_,i)=>i),sn=AX.map(i=>Math.sin(-Math.PI/2+2*Math.PI*i/N)),cs=AX.map(i=>Math.cos(-Math.PI/2+2*Math.PI*i/N)),t0=Math.min(...sn),t1=Math.max(...sn),R=Math.min((W-150)/(Math.max(...cs)-Math.min(...cs)),(H-40)/(t1-t0)),cx=W/2,cy=20-R*t0+(H-40-R*(t1-t0))/2;
+ const lo=0,hi=100,st=20;
+ const ang=i=>-Math.PI/2+2*Math.PI*i/N,pt=(i,v)=>{const r=R*(cl(v,lo,hi)-lo)/(hi-lo||1);return [cx+r*Math.cos(ang(i)),cy+r*Math.sin(ang(i))]};
+ for(let v=lo;v<=hi;v+=st){el('polygon',{points:AX.map(i=>pt(i,v).join(',')).join(' '),style:`fill:none;stroke:${css('line')}`},svg);if(v<hi)el('text',{x:cx+3,y:pt(0,v)[1]-2,style:'font-size:10.5px'},svg,v)}
+ AX.forEach(i=>{const [x,y]=pt(i,hi);el('line',{x1:cx,y1:cy,x2:x,y2:y,style:`stroke:${css('line')}`},svg);const [lx,ly]=[cx+(R+12)*Math.cos(ang(i)),cy+(R+12)*Math.sin(ang(i))];el('text',{x:lx,y:ly+4,'text-anchor':Math.abs(lx-cx)<8?'middle':lx>cx?'start':'end',class:'ax',style:'font-size:12px'},svg,labels[i])});
+ series.forEach(s=>{const ps=AX.map(i=>s.v[i]==null?null:pt(i,s.v[i]));el('polygon',{points:ps.filter(Boolean).map(p=>p.join(',')).join(' '),style:`fill:${css(s.c)};fill-opacity:${s.o??.15};stroke:${css(s.c)};stroke-width:${s.w??2.5}${s.d?';stroke-dasharray:5 4':''}`},svg);
+  ps.forEach((p,i)=>{if(!p)return;const c=el('circle',{cx:p[0],cy:p[1],r:4,style:`fill:${css(s.c)};stroke:${css('panel')};stroke-width:1.5`},svg);c.addEventListener('pointerenter',()=>show(p[0],p[1],`<b>${labels[i]}</b><br>`+series.map(x=>`${esc(x.n)}: ${f1(x.v[i])}`).join('<br>')));c.addEventListener('pointerleave',hide)})});
+}
+function batangStatus(box,data,label,tip){
+ const H=250,m={l:34,r:6,t:8,b:24};const {W,svg,show,hide}=kanvas(box,H,'Jumlah SE per status');
+ const max=Math.max(...data.map(d=>d[0]+d[1]+d[2]),1),y=v=>m.t+(H-m.t-m.b)*(1-v/max),bw=(W-m.l-m.r)/data.length,step=max>60?20:max>20?10:max>8?5:2;
+ for(let v=0;v<=max;v+=step){el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),style:`stroke:${css('line')}`},svg);el('text',{x:m.l-5,y:y(v)+4,'text-anchor':'end'},svg,v)}
+ data.forEach((d,i)=>{const w=Math.min(bw*.7,120),x=m.l+i*bw+(bw-w)/2;let acc=0;
+  [['bad',d[2]],['warn',d[1]],['good',d[0]]].forEach(([c,n])=>{if(!n)return;const top=y(acc+n),h=y(acc)-top;
+   el('rect',{x,y:top+1,width:w,height:Math.max(1,h-2),rx:2,style:`fill:${css(c)}`},svg);acc+=n});
+  el('text',{x:x+w/2,y:H-6,'text-anchor':'middle',class:'ax'},svg,label[i]);
+  [['bad',d[2],0],['warn',d[1],d[2]],['good',d[0],d[2]+d[1]]].forEach(([c,n,b])=>{if(n)el('text',{x:x+w/2,y:(y(b)+y(b+n))/2+4,'text-anchor':'middle',style:`font-weight:700;fill:${c==='warn'?'#141413':'#fff'}`},svg,`${n} ; ${Math.round(n/(d[0]+d[1]+d[2])*100)}%`)});
+  const hit=el('rect',{x:m.l+i*bw,y:m.t,width:bw,height:H-m.t-m.b,fill:'transparent'},svg);
+  hit.addEventListener('pointerenter',()=>show(x+w/2,y(acc)+60,tip(i,d)));hit.addEventListener('pointerleave',hide)});
+}
+function peta(rows,terpilih){
+ $('peta-h').textContent=`Mapping SE (Growth vs Skor ${QN})`;
+ const box=$('c-peta');if(!rows.length){box.innerHTML='<p class="na">Belum ada SE yang bisa dipetakan.</p>';return}
+ const H=Math.round(cl(box.clientWidth*.5,340,520)),m={l:46,r:14,t:14,b:38};const {W,svg,show,hide}=kanvas(box,H,`Peta kondisi ${rows.length} SE menurut skor ${QN} dan perubahan dari ${qp()}`);
+ const lo=Math.floor(Math.min(...rows.map(r=>r.s3),S.th)-2),hi=Math.ceil(Math.max(...rows.map(r=>r.s3),S.th)+2);
+ const abs=rows.map(r=>Math.abs(r.y)).sort((a,b)=>a-b),my=Math.max(4,Math.ceil(abs[Math.floor((abs.length-1)*.95)]*1.25));
+ const x=v=>m.l+(W-m.l-m.r)*(v-lo)/(hi-lo),y=v=>m.t+(H-m.t-m.b)*(1-(cl(v,-my,my)+my)/(2*my));
+ const sy=langkah(my*2);
+ const xt=x(S.th),y0=y(0),X0=m.l,X1=W-m.r,Y0=m.t,Y1=H-m.b;
+ [['Membaik',X0,Y0,xt,y0],['Unggul',xt,Y0,X1,y0],['Prioritas',X0,y0,xt,Y1],['Waspada',xt,y0,X1,Y1]].forEach(([k,a1,b1,a2,b2])=>el('rect',{x:a1,y:b1,width:Math.max(0,a2-a1),height:Math.max(0,b2-b1),style:`fill:${css(WQ[k])};opacity:.13;pointer-events:none`},svg));
+ for(let v=-Math.floor(my/sy)*sy;v<=my;v+=sy){el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),style:`stroke:${css('line')}`},svg);el('text',{x:m.l-6,y:y(v)+4,'text-anchor':'end'},svg,v)}
+ for(let v=Math.ceil(lo/5)*5;v<=hi;v+=5)el('text',{x:x(v),y:H-m.b+16,'text-anchor':'middle'},svg,v);
+ el('line',{x1:x(S.th),x2:x(S.th),y1:m.t,y2:H-m.b,style:`stroke:${css('muted')};stroke-dasharray:4 3`},svg);
+ el('line',{x1:m.l,x2:W-m.r,y1:y(0),y2:y(0),style:`stroke:${css('muted')};stroke-dasharray:4 3`},svg);
+ const lingkup=rows.filter(r=>S.md===''||r.md===+S.md);
+ el('text',{x:(m.l+W-m.r)/2,y:H-4,'text-anchor':'middle',class:'ax'},svg,`Skor ${QN} (sementara) →`);
+ el('text',{transform:`translate(11,${(H-m.b)/2}) rotate(-90)`,'text-anchor':'middle',class:'ax'},svg,`Growth Score (${QN} vs ${qp()}) →`);
+ const sorot=S.md!=='',placed=[];
+ [...rows].sort((a,b)=>(a.md===+S.md&&sorot)-(b.md===+S.md&&sorot)||(a.a===terpilih)-(b.a===terpilih)).forEach(r=>{const redup=sorot&&r.md!==+S.md,cx=x(r.s3),cy=y(r.y),sel=r.a===terpilih;
+  const c=el('circle',{cx,cy,r:sel?8:5.5,style:`fill:${css(WQ[r.q])};opacity:${redup?0.15:0.9};stroke:${css(sel?'ink':'panel')};stroke-width:${sel?2.5:1.5}`},svg);
+  if(redup)return;c.setAttribute('tabindex',0);c.setAttribute('aria-label',`${r.se}, ${r.q}`);c.style.cursor='pointer';
+  const t=()=>show(cx,cy,`<b>${esc(r.se)}</b><br>${esc(r.mdn)} · ${r.q}<br>Skor ${QN}: ${f1(r.s3)}<br>Perubahan dari ${qp()}: ${sg(r.y)} poin`);
+  c.addEventListener('pointerenter',t);c.addEventListener('pointerleave',hide);c.addEventListener('focus',t);c.addEventListener('blur',hide);
+  c.addEventListener('click',()=>bukaProfil(r.a));c.addEventListener('keydown',e=>{if(e.key==='Enter')bukaProfil(r.a)});
+  if(sorot&&lingkup.length<=16){const kiri=cx>W-110;let ly=cy+4;while(placed.some(q=>Math.abs(q[0]-cx)<60&&Math.abs(q[1]-ly)<12))ly+=12;placed.push([cx,ly]);
+   el('text',{x:cx+(kiri?-9:9),y:ly,'text-anchor':kiri?'end':'start',style:'pointer-events:none'},svg,r.se.split(' ')[0])}});
+ [['Membaik',m.l+6,m.t+12,'start'],['Unggul',W-m.r-6,m.t+12,'end'],['Prioritas',m.l+6,H-m.b-8,'start'],['Waspada',W-m.r-6,H-m.b-8,'end']]
+  .forEach(([k,px,py,a])=>el('text',{x:px,y:py,'text-anchor':a,style:`font-weight:700;font-size:13px;fill:${css(WQ[k])};pointer-events:none;paint-order:stroke;stroke:${css('panel')};stroke-width:4px`},svg,`${k}: ${lingkup.filter(r=>r.q===k).length} SE`));
+}
+function bukaProfil(a){S.esSe=a;S.tab='profil';render();naikKeAtas()}
+
+/* ---------- agregat ---------- */
+function hitungM(){
+ K.forEach(r=>r.q=kuadran(r));
+ const bl=v=>Math.round(v*10),rank=(r,l)=>1+l.filter(o=>bl(o.s3)>bl(r.s3)).length;
+ K.forEach(r=>{const l=K.filter(o=>o.md===r.md);r.rn=rank(r,K);r.dn=K.length;r.rm=rank(r,l);r.dm=l.length});
+ M=[...new Set(K.map(r=>r.md))].map(md=>{const l=K.filter(r=>r.md===md),c3=rataKat(l),it=rataIt(l);
+  const lemah=c3.map((v,i)=>({v,i,h:v==null||!AV[i]?null:Math.max(0,100-v)*KAT[i].w/100})).filter(o=>o.h!=null).sort((u,v)=>v.h-u.h)[0];
+  return {md,n:D.md[md],l,c3,it,lemah,ach:rataBln(l),skor:mean(l.map(r=>r.s3)),skor2:mean(l.map(r=>r.s2)),mom:mean(l.map(r=>r.y)),bawah:l.filter(r=>r.s3!=null&&r1(r.s3)<S.th).length,prio:l.filter(r=>r.q==='Prioritas').length}}).sort((u,v)=>v.skor-u.skor);
+ M.forEach(o=>o.rank=1+M.filter(u=>r1(u.skor)>r1(o.skor)).length);
+ NAS={ach:rataBln(K),c3:rataKat(K),c2:rataKat(K,'c2'),i3:rataIt(K),i2:rataIt(K,'i2')};
+}
+
+/* ---------- Executive Summary ---------- */
+function vRingkasan(){
+ const sehat=K.filter(r=>kelas(r.s3)==='good').length,bawah=K.filter(r=>r.s3!=null&&kelas(r.s3)!=='good').length,prio=K.filter(r=>r.q==='Prioritas');
+ const skor3=mean(K.map(r=>r.s3)),skor2=mean(K.map(r=>r.s2));
+ $('tiles').innerHTML=tile(`Skor rata-rata SE ${QN}`,f1(skor3),`${qp()} ${f1(skor2)} · ${K.length} SE dinilai`)+tile(`Jml SE Overall Score ≥ ${S.th}`,sehat,pct(sehat/K.length,0)+' dari SE dinilai')+tile(`Jml SE Overall Score < ${S.th}`,bawah,pct(bawah/K.length,0)+' dari SE dinilai')+tile('SE kuadran Prioritas',QP?prio.length:'—',QP?'skor rendah dan menurun':'butuh kuartal pembanding')+tile('AHASS aktif dibina',nf(sum(K.map(r=>r.n))),`${D.md.length} Main Dealer`);
+
+ const katRows=KAT.map((k,i)=>({k,i,v3:NAS.c3[i],v2:NAS.c2[i],h:AV[i]&&NAS.c3[i]!=null?Math.max(0,100-NAS.c3[i])*k.w/100:null}));
+ const penunjang=ci=>ITEMS.map((t,i)=>({t,i})).filter(x=>x.t[3]===ci&&itemAda(x.i))
+  .map(x=>({...x,d:NAS.i3[x.i]-NAS.i2[x.i],n:K.filter(r=>r.i2&&r.i3[x.i]!=null&&r.i2[x.i]!=null&&r.i3[x.i]-r.i2[x.i]>=.05).length})).filter(x=>x.n>0).sort((u,v)=>v.n-u.n);
+ $('tb-kat').innerHTML=`<table class="kat"><thead><tr><th class="l">Kategori</th><th>Bobot</th><th>Skor ${QN}</th><th>Skor ${qp()}</th><th>Growth</th><th class="l">Item penunjang growth</th></tr></thead><tbody>`+
+  katRows.map(o=>{const its=QP&&AV[o.i]?penunjang(o.i):[];
+   return `<tr><td class="l"><b>${o.k.n}</b></td><td>${o.k.w}</td>${AV[o.i]?`<td class="${kItem(o.v3)}"><b>${f1(o.v3)}</b></td><td>${f1(o.v2)}</td><td>${delta(o.v3==null||o.v2==null?null:o.v3-o.v2)}</td><td class="l w">${its.length?its.map(x=>`<div>${x.t[0]} <span class="na">(${x.n} SE)</span></div>`).join(''):'<span class="na">—</span>'}</td>`:`<td colspan="4" class="na-q">Belum ada data di file (bobot ${o.k.w} belum ikut dihitung)</td>`}</tr>`}).join('')+'</tbody></table>';
+
+ const besar3=M.filter(o=>o.l.length>=3),top=(besar3.length?besar3:M)[0],bot=(besar3.length?besar3:M).slice(-1)[0],pmax=Math.max(0,...M.map(o=>o.prio)),pm=M.filter(o=>o.prio===pmax).map(o=>o.n).join(', ');
+ const ada=K.filter(r=>r.y!=null).sort((u,v)=>v.y-u.y),naik=K.filter(r=>r.y>0).length;
+ const sebut=o=>`<b>${esc(o.n)}</b> (<b>${f1(o.skor)}</b>, ${o.l.length} SE)`;
+ const d=skor3-skor2;
+ {const kx=KAT.map((x,i)=>i).filter(i=>AV[i]),rs=[];if(QP)rs.push({n:QP,c:'grey',v:kx.map(i=>NAS.c2[i]),o:.06,w:1.5,d:1});rs.push({n:QN,c:'brand',v:kx.map(i=>NAS.c3[i]),o:.35,w:3});
+  $('katrad-h').textContent=`Radar skor kategori nasional`;
+  $('leg-katrad').innerHTML=[...rs].reverse().map(x=>`<span><i class="sw" style="background:var(--${x.c})${x.d?';opacity:.5':''}"></i>${x.n}</span>`).join('');
+  const kp=$('c-katrad').closest('.panel'),th=$('tb-kat').closest('.box').offsetHeight;radar($('c-katrad'),kx.map(i=>KAT[i].n),rs,Math.max(220,th-($('c-katrad').getBoundingClientRect().top-kp.getBoundingClientRect().top)-6));}
+ const mdBtn=o=>`<button class="pick" data-md="${o.md}"><b>${esc(o.n)}</b></button>`;
+ const pool2=M.filter(o=>o.l.length>=2),pl=pool2.length?pool2:M,mTop=pl[0],mBot=pl[pl.length-1];
+ const mg=M.filter(o=>o.skor2!=null).map(o=>({o,g:o.skor-o.skor2})),mUp=mg.filter(x=>x.g>=.05).sort((u,v)=>v.g-u.g),mDn=mg.filter(x=>x.g<=-.05).sort((u,v)=>u.g-v.g);
+ const daftarMd=(a,c,t)=>`<div class="rows"><span class="k">${t}</span>${a.slice(0,3).map(x=>`<div>${mdBtn(x.o)}<span class="${c}">${sg(x.g)}</span></div>`).join('')}</div>`;
+ const kartu=(ic,cls,k,v,s,f)=>`<li><div class="hd"><span class="ic ${cls}" aria-hidden="true">${ic}</span><span class="k">${k}</span></div><div class="v ${cls}">${v}</div>${s?`<div class="s">${s}</div>`:''}${f?`<div class="f">${f}</div>`:''}</li>`;
+ const naikNas=skor2!=null&&d>=.05,turunNas=skor2!=null&&d<=-.05,tn=naikNas?'g':turunNas?'b':'n';
+ $('insight').innerHTML=[
+  kartu(naikNas?'▲':turunNas?'▼':'■',tn,`Growth ${QN} vs ${QP||'—'}`,skor2==null?f1(skor3):`${sg(d)}<small>poin</small>`,
+   skor2==null?'':`${f1(skor3)} <span class="na">(${esc(QN)})</span> → ${f1(skor2)} <span class="na">(${esc(QP)})</span>`,skor2==null?'Belum ada kuartal pembanding.':`<b>${naik}</b> dari ${ada.length} SE skornya naik`),
+  kartu('★','g','Overall Score MD Tertinggi (Min. 2 SE)',f1(mTop.skor),`${mdBtn(mTop)} · ${mTop.l.length} SE`,'Acuan praktik baik untuk MD lain'),
+  kartu('!','b','MD Overall Score Terendah (Min. 2 SE)',f1(mBot.skor),`${mdBtn(mBot)} · ${mBot.l.length} SE`,`Gap <b>${f1(mTop.skor-mBot.skor)}</b> poin dari tertinggi · prioritas pendampingan`),
+  kartu('▲','g','MD Growth +',QP?`${mUp.length}<small>dari ${mg.length} MD</small>`:'—',
+   QP&&mUp.length?daftarMd(mUp,'up','Kenaikan terbesar'):'',QP?(mUp.length?'Pertahankan momentumnya':'Tidak ada MD yang naik'):'Butuh kuartal pembanding'),
+  kartu('▼','b','MD Growth −',QP?`${mDn.length}<small>dari ${mg.length} MD</small>`:'—',
+   QP&&mDn.length?daftarMd(mDn,'down','Penurunan terdalam'):'',QP?(mDn.length?'Perlu dicek penyebabnya':'Tidak ada MD yang turun'):'Butuh kuartal pembanding')
+ ].join('');
+ {
+  $('exsum').innerHTML=[
+   `Overall Score nasional ${QN} <b>${f1(skor3)}</b>`+(skor2==null?'.':`, ${naikNas?'naik':turunNas?'turun':'stabil'} <b>${sg(d)}</b> poin dari ${QP} (${f1(skor2)}); ${naik} dari ${ada.length} SE skornya naik.`),
+   `<b>${sehat}</b> dari ${K.length} SE (${pct(sehat/K.length,0)}) sudah mencapai Overall Score ≥ ${S.th}; <b>${bawah}</b> SE masih di bawah batas.`,
+   QP?`<b>${mUp.length}</b> MD growth naik, <b>${mDn.length}</b> MD turun. Tertinggi <b>${esc(mTop.n)}</b> (${f1(mTop.skor)}), terendah <b>${esc(mBot.n)}</b> (${f1(mBot.skor)}).`:`MD tertinggi <b>${esc(mTop.n)}</b> (${f1(mTop.skor)}), terendah <b>${esc(mBot.n)}</b> (${f1(mBot.skor)}).`,
+   QP?`<b>${prio.length}</b> SE masuk kuadran Prioritas (skor < ${S.th} & growth minus)${pmax?`, terbanyak di <b>${esc(pm)}</b> (${pmax} SE)`:''}: fokus pendampingan.`:''
+  ].filter(Boolean).map(t=>`<li>${t}</li>`).join('');}
+
+ $('leg-tren').innerHTML=`<span><i class="sw" style="background:var(--s1)"></i>Nasional</span><span><i class="sw" style="background:var(--grey);opacity:.35"></i>MD terendah–tertinggi (MD dengan ≥2 SE)</span>`;
+ {const bs=M.filter(o=>o.l.length>=2),pts=[];
+  if(QP)pts.push({q:QP,v:skor2,lo:Math.min(...bs.map(o=>o.skor2)),hi:Math.max(...bs.map(o=>o.skor2))});
+  pts.push({q:QN,v:skor3,lo:Math.min(...bs.map(o=>o.skor)),hi:Math.max(...bs.map(o=>o.skor))});
+  const box=$('c-tren'),H=250,m={l:38,r:14,t:14,b:26},{W,svg,show,hide}=kanvas(box,H,'Overall score nasional per kuartal');
+  const all=pts.flatMap(o=>[o.v,o.lo,o.hi]),st=langkah(Math.max(...all)-Math.min(...all)),lo=Math.floor((Math.min(...all)-1)/st)*st,hi=Math.ceil((Math.max(...all)+1)/st)*st;
+  const px=60,x=i=>pts.length<2?(m.l+W-m.r)/2:m.l+px+(W-m.l-m.r-2*px)*i/(pts.length-1),y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo||1));
+  for(let v=lo;v<=hi;v+=st){el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),style:`stroke:${css('line')}`},svg);el('text',{x:m.l-6,y:y(v)+4,'text-anchor':'end'},svg,v)}
+  el('path',{d:pts.map((o,i)=>(i?'L':'M')+x(i)+' '+y(o.hi)).join('')+[...pts].reverse().map((o,k)=>'L'+x(pts.length-1-k)+' '+y(o.lo)).join('')+'Z',style:`fill:${css('grey')};opacity:.25`},svg);
+  el('path',{d:pts.map((o,i)=>(i?'L':'M')+x(i)+' '+y(o.v)).join(''),style:`fill:none;stroke:${css('s1')};stroke-width:2.5`},svg);
+  pts.forEach((o,i)=>{el('text',{x:x(i),y:H-6,'text-anchor':'middle',class:'ax'},svg,o.q);
+   el('text',{x:x(i),y:y(o.v)-10,'text-anchor':'middle',style:`font-weight:700;fill:${css('s1')}`},svg,f1(o.v));
+   const c=el('circle',{cx:x(i),cy:y(o.v),r:5,style:`fill:${css('s1')};stroke:${css('panel')};stroke-width:2`},svg);
+   const t=()=>show(x(i),y(o.v),`<b>${o.q}</b><br>Nasional: ${f1(o.v)}<br>MD terendah: ${f1(o.lo)}<br>MD tertinggi: ${f1(o.hi)}`);
+   c.addEventListener('pointerenter',t);c.addEventListener('pointerleave',hide)});}
+ $('leg-status').innerHTML=[['good',`Overall Score ≥ ${S.th}`],['warn',`Overall Score ${S.th-5} – &lt;${S.th}`],['bad',`Overall Score &lt; ${S.th-5}`]].map(([c,n])=>`<span><i class="sw" style="background:var(--${c})"></i>${n}</span>`).join('');
+ {const qs=QP?[[QP,'s2'],[QN,'s3']]:[[QN,'s3']],dk=dalam(K);
+  const cnt=f=>{const v=dk.map(r=>r[f]).filter(v=>v!=null);return [v.filter(x=>r1(x)>=S.th).length,v.filter(x=>r1(x)<S.th&&r1(x)>=S.th-5).length,v.filter(x=>r1(x)<S.th-5).length]};
+  batangStatus($('c-status'),qs.map(([,f])=>cnt(f)),qs.map(([q])=>q),(i,d)=>`<b>${qs[i][0]}</b><br>≥ ${S.th}: ${d[0]} SE<br>${S.th-5} – &lt;${S.th}: ${d[1]} SE<br>&lt; ${S.th-5}: ${d[2]} SE`);}
+
+ const d0=Math.min(...K.map(r=>r.s3),S.th)-1,d1=Math.max(...K.map(r=>r.s3),S.th)+1,px=v=>6+(v-d0)/(d1-d0)*168;
+ const sebar=l=>`<svg viewBox="0 0 180 24" style="width:180px;height:24px" role="img" aria-label="Sebaran skor ${l.length} SE"><line x1="6" x2="174" y1="12" y2="12" style="stroke:var(--line)"/><line x1="${px(skor3)}" x2="${px(skor3)}" y1="1" y2="23" style="stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 2"><title>Avr. Nasional: ${f1(skor3)}</title></line>${l.map(r=>`<circle cx="${px(r.s3)}" cy="12" r="5" data-es="${r.a}" style="fill:var(--${WQ[r.q]||'grey'});stroke:var(--bg);stroke-width:1.5;cursor:pointer"><title>${esc(r.se)}: ${f1(r.s3)}</title></circle>`).join('')}</svg>`;
+ $('tb-md').innerHTML=`<table><thead><tr><th>Rank</th><th class="l">MD</th><th>Skor ${QN}</th>${QP?`<th>Skor ${QP}</th>`:''}<th>Growth</th><th class="l" style="white-space:nowrap">Sebaran SE <span>(┆ = Avr. Nasional ${f1(skor3)})</span></th><th>Total SE</th><th>SE dgn Overall Score &lt; ${S.th}</th><th style="white-space:nowrap">SE Prioritas <span>(Skor &lt; ${S.th} &amp; Growth Minus)</span></th><th class="l">Kategori Terlemah</th></tr></thead><tbody>`+
+  M.map(o=>`<tr class="klik ${String(o.md)===S.md?'on':''}" data-md="${o.md}"><td>${o.rank}</td><td class="l"><button type="button" class="pick" data-md="${o.md}">${esc(o.n)}</button></td><td class="${kelas(o.skor)}">${f1(o.skor)}</td>${QP?`<td>${f1(o.skor2)}</td>`:''}<td>${delta(o.mom)}</td><td class="l">${sebar(o.l)}</td><td>${o.l.length}</td><td>${o.bawah}</td><td>${o.prio}</td><td class="l">${(()=>{const c={};o.l.forEach(r=>{const w=(r.c3||[]).map((v,i)=>({v,i})).filter(x=>x.v!=null&&AV[x.i]).sort((u,v)=>u.v-v.v)[0];if(w)c[w.i]=(c[w.i]||0)+1});return Object.entries(c).sort((u,v)=>v[1]-u[1]).slice(0,3).map(([i,n])=>`${KAT[i].n} (${n} SE)`).join(', ')||'—'})()}</td></tr>`).join('')+'</tbody></table>';
+
+}
+
+/* ---------- Mapping SE ---------- */
+function vMapping(){
+ 
+ const lingkup=dalam(K);
+ const pr=lingkup.filter(r=>r.q==='Prioritas').sort((u,v)=>u.s3-v.s3),ap=lingkup.filter(r=>r.y>0).sort((u,v)=>v.y-u.y).slice(0,5);
+ if(!lingkup.some(r=>r.a===S.esSe))S.esSe=null;
+ if(QP)peta(K.filter(r=>r.y!=null),S.esSe);
+ else $('c-peta').innerHTML=`<p class="na" style="padding:16px">Peta kuadran membutuhkan perubahan skor dari kuartal sebelumnya. ${esc(qSebelum(QN))} tidak bisa dihitung karena data Q4 2025 tidak ada, jadi peta tersedia mulai Q3'26.</p>`;
+ $('apr-sub').textContent=`Hingga 5 SE dengan kenaikan skor terbesar dibanding ${qp()}.`;
+ const cnt=k=>lingkup.filter(r=>r.q===k).length;
+ if(!QP){$('tiles-kuadran').innerHTML='';const t=`<p>Butuh kuartal pembanding (${esc(qSebelum(QN))}), yang belum bisa dihitung.</p>`;$('tb-prio').innerHTML=t;$('tb-apr').innerHTML=t}
+ else $('tiles-kuadran').innerHTML=[['Unggul','good',`Overall Score ≥ ${S.th} dan naik`],['Membaik','s1',`Overall Score < ${S.th} tetapi naik`],['Waspada','warn',`Overall Score ≥ ${S.th} tetapi turun`],['Prioritas','bad',`Overall Score < ${S.th} dan turun`]].map(([k,c,t])=>`<div class="tile" style="border-color:color-mix(in srgb,var(--${c}) 45%,var(--bg))"><small style="background:color-mix(in srgb,var(--${c}) 22%,var(--bg));color:color-mix(in srgb,var(--${c}) 75%,var(--ink));border-bottom:1px solid color-mix(in srgb,var(--${c}) 35%,var(--bg))">${k}</small><b style="color:var(--${c})">${cnt(k)}<span style="font-size:16px;font-weight:600;margin-left:5px;color:var(--muted)">SE</span></b><span>${t}</span></div>`).join('');
+ const nm=r=>`<button type="button" class="pick" data-es="${r.a}">${esc(r.se)}</button>`;
+ const daftar=(head,rows,kosong)=>rows.length?`<div class="box tall"><table><thead><tr>${head.map((h,i)=>`<th class="${i===0||i===head.length-1?'l':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="klik" data-es="${r.a}">${r.c}</tr>`).join('')}</tbody></table></div>`:`<p>${kosong}</p>`;
+ if(QP)$('tb-prio').innerHTML=daftar(['SE','MD',`Skor ${QN}`,`Skor ${QP}`,'Growth',`Pencapaian UE ${QN}`,'AHASS yang Dibina','2 Kategori Penggerak Growth Minus'],pr.map(r=>({a:r.a,c:`<td class="l">${nm(r)}</td><td>${esc(r.mdn)}</td><td class="${kelas(r.s3)}">${f1(r.s3)}</td><td>${f1(r.s2)}</td><td>${delta(r.y)}</td><td>${pct(r.r3.ue[2])}</td><td>${r.n}</td><td class="w">${turunItem(r)}</td>`})),'Tidak ada SE di kuadran Prioritas untuk pilihan ini.');
+ if(QP)$('tb-apr').innerHTML=daftar(['SE','MD',`Skor ${QN}`,`Skor ${QP}`,'Growth',`Pencapaian UE ${QN}`,'AHASS yang Dibina','2 Kategori Penggerak Growth Plus'],ap.map(r=>({a:r.a,c:`<td class="l">${nm(r)}</td><td>${esc(r.mdn)}</td><td class="${kelas(r.s3)}">${f1(r.s3)}</td><td>${f1(r.s2)}</td><td>${delta(r.y)}</td><td>${pct(r.r3.ue[2])}</td><td>${r.n}</td><td class="w">${naikItem(r)}</td>`})),'Tidak ada SE dengan kenaikan skor untuk pilihan ini.');
+
+ const kd=KAT.map((k,i)=>({k,i})).filter(o=>AV[o.i]);
+ $('heat-sub').textContent=`Dikelompokkan per MD; baris tebal = rata-rata MD. Skor kategori: hijau ≥ 90, kuning 60 sampai <90, merah < 60. Skor ${QN}: hijau ≥ ${S.th}, kuning ${S.th-10} sampai <${S.th}, merah < ${S.th-10}.`;
+ const cel=v=>`<td class="${kItem(v)}">${f1(v)}</td>`,sk=v=>`<td class="pilih ${kelas(v)}"><b>${f1(v)}</b></td>`;
+ const rinci=(r,c)=>ITEMS.map((t,i)=>({t,i})).filter(x=>x.t[3]===c&&itemAda(x.i)).map(x=>{const v=r.i3[x.i],w=r.i2?r.i2[x.i]:null;return `<div><span class="na">${x.t[0]}</span><br><span style="white-space:nowrap"><b class="${kItem(v)}">${nf(v)}</b>${QP?` ${delta(v==null||w==null?null:v-w)}`:''}</span></div>`}).join('');
+ $('tb-heat').innerHTML=`<table class="heat"><thead><tr><th>MD / SE</th>${kd.map(o=>`<th>${o.k.n}<br><span class="na">${o.k.w}</span></th>`).join('')}<th>Skor ${QN}</th><th>Perubahan</th><th>Kuadran</th></tr></thead><tbody>`+
+  M.filter(o=>S.md===''||o.md===+S.md).map(o=>`<tr class="grup"><td>${esc(o.n)}</td>${kd.map(x=>cel(o.c3[x.i])).join('')}${sk(o.skor)}<td>${delta(o.mom)}</td><td></td></tr>`+
+   [...o.l].sort((u,v)=>v.s3-u.s3).map(r=>`<tr class="klik" data-es="${r.a}"><td style="padding-left:20px"><button type="button" class="pick" data-es="${r.a}">${esc(r.se)}</button><button type="button" class="ah-btn" data-ah="${r.a}">▸ Klik: rincian item</button></td>${kd.map(x=>cel(r.c3[x.i])).join('')}${sk(r.s3)}<td>${delta(r.y)}</td><td><span class="chipq ${WQ[r.q]==='s1'?'s1bg':WQ[r.q]+'bg'}">${r.q||'—'}</span></td></tr><tr class="ah-row" data-ahr="${r.a}" hidden><td></td>${kd.map(x=>`<td class="ah-cell">${rinci(r,x.i)}</td>`).join('')}<td colspan="3"></td></tr>`).join('')).join('')+'</tbody></table>';
+ const brs=(n,it,attr)=>`<tr ${attr}><td>${esc(n)}</td>${ITEMS.map((_,i)=>itemAda(i)?`<td class="${kItem(it[i])}">${nf(it[i])}</td>`:`<td class="na-q">—</td>`).join('')}</tr>`;
+ const ord=ITEMS.map((t,i)=>i).sort((u,v)=>ITEMS[u][3]-ITEMS[v][3]||u-v);
+ $('tb-mditem').innerHTML=`<table class="heat"><thead><tr><th style="vertical-align:bottom"><span style="display:block;font-size:11.5px;color:var(--muted);font-weight:600">Item Penilaian →<br>Kategori · Bobot →</span>MD</th>${ord.map(i=>`<th title="${ITEMS[i][0]} (${KAT[ITEMS[i][3]].n}, bobot ${ITEMS[i][2]})"><span style="display:block;white-space:normal;min-width:78px;max-width:110px;margin:0 auto">${ITEMS[i][0]}</span><span class="na">${KAT[ITEMS[i][3]].n} · ${ITEMS[i][2]}</span></th>`).join('')}</tr></thead><tbody>`+
+  M.map(o=>`<tr class="klik ${String(o.md)===S.md?'on':''}" data-md="${o.md}"><td>${esc(o.n)}</td>${ord.map(i=>itemAda(i)?`<td class="${kItem(o.it[i])}">${nf(o.it[i])}</td>`:`<td class="na-q">—</td>`).join('')}</tr>`).join('')+
+  `<tr class="grup"><td>Nasional</td>${ord.map(i=>itemAda(i)?`<td class="${kItem(NAS.i3[i])}">${nf(NAS.i3[i])}</td>`:`<td class="na-q">—</td>`).join('')}</tr></tbody></table>`;
+}
+
+/* ---------- Ranking ---------- */
+function vRankReg(){
+ const all=L.filter(r=>r.s3!=null);all.forEach(r=>{if(r.q==null)r.q=kuadran(r)});
+ const regs=[...new Set(all.map(r=>r.reg))].sort((a,b)=>a-b).filter(g=>S.reg===''||g===+S.reg);
+ $('rankreg-sub').textContent=`Peringkat Overall Score ${QN} di dalam masing-masing region. Klik nama SE untuk membuka profilnya.`;
+ $('tb-rankreg').innerHTML=regs.map(g=>{const l=all.filter(r=>r.reg===g).sort((u,v)=>v.s3-u.s3),bl=v=>Math.round(v*10);
+  const q=Math.max(0,+S.kuota[g]||0);
+  return `<div class="panel" style="margin-bottom:14px"><div class="rr-hd"><h3>Region ${g} <span class="na" style="font-weight:600">· ${l.length} SE · rata-rata ${f1(mean(l.map(r=>r.s3)))}</span></h3><label class="rr-q">Kuota lolos ke tahap berikutnya<input type="number" min="0" max="${l.length}" step="1" value="${q||''}" placeholder="0" data-kuota="${g}"></label>${q?`<span class="rr-note">${Math.min(q,l.length)} SE teratas disorot</span>`:''}</div><div class="box tall"><table class="rreg"><thead><tr><th>Rank</th><th class="l">SE</th><th class="l">MD</th><th>Skor ${QN}</th>${QP?`<th>Skor ${QP}</th><th>Growth</th>`:''}<th>Kuadran</th></tr></thead><tbody>`+
+   l.map((r,ix)=>`<tr class="klik${S.md!==''&&r.md===+S.md?' on':''}${ix<q?' lolos':''}" data-es="${r.a}"><td>${ix<q?'<span class="rr-ok">✓</span> ':''}${1+l.filter(o=>bl(o.s3)>bl(r.s3)).length}</td><td class="l"><button type="button" class="pick" data-es="${r.a}">${esc(r.se)}</button></td><td class="l">${esc(r.mdn)}</td><td class="${kelas(r.s3)}"><b>${f1(r.s3)}</b></td>${QP?`<td>${f1(r.s2)}</td><td>${delta(r.y)}</td>`:''}<td><span class="chipq ${WQ[r.q]==='s1'?'s1bg':WQ[r.q]+'bg'}">${r.q||'—'}</span></td></tr>`).join('')+'</tbody></table></div></div>'}).join('');
+}
+function vRanking(){
+ const kd=KAT.map((k,i)=>({k,i})).filter(o=>AV[o.i]);
+ const q=S.cari.trim().toLowerCase();
+ const rows=dalam(K).filter(r=>!q||r.se.toLowerCase().includes(q)).sort((u,v)=>u.rn-v.rn||v.s3-u.s3);
+ $('rank-sub').textContent=`${rows.length} SE ditampilkan. Skor sementara dari 5 kategori (tanpa Quality), skala 0 sampai 103.${K.length<L.length?` ${L.length-K.length} SE belum bisa dinilai karena ada kategori yang belum lengkap datanya.`:''}`;
+ $('tb-rank').innerHTML=`<table><thead><tr><th>Rank</th><th class="l">SE</th><th class="l">MD</th><th>Rank di MD</th><th>AHASS</th><th>Skor ${QN}</th><th>Skor ${qp()}</th><th>Growth</th>${kd.map(o=>`<th>${o.k.n}</th>`).join('')}<th>Kuadran</th></tr></thead><tbody>`+
+  rows.map(r=>`<tr class="klik" data-es="${r.a}"><td>${r.rn}</td><td class="l"><button type="button" class="pick" data-es="${r.a}">${esc(r.se)}</button></td><td class="l">${esc(r.mdn)}</td><td>${r.rm}/${r.dm}</td><td>${r.n}</td><td class="${kelas(r.s3)}"><b>${f1(r.s3)}</b></td><td>${f1(r.s2)}</td><td>${delta(r.y)}</td>${kd.map(x=>`<td class="${kItem(r.c3[x.i])}">${f1(r.c3[x.i])}</td>`).join('')}<td><span class="chipq ${WQ[r.q]==='s1'?'s1bg':WQ[r.q]+'bg'}">${r.q||'—'}</span></td></tr>`).join('')+'</tbody></table>';
+}
+
+/* ---------- Profil ---------- */
+function fakta(r,i){
+ const a=r.r3,pc=v=>pct(v);
+ switch(i){
+  case 0:return `Aktual ${nf(a.ue[1])} dari plan ${nf(a.ue[0])} UE (${pc(a.ue[2])})`;
+  case 1:return `AHASS dengan UE ≥ plan: ${nf(a.cl[1])} (kuartal lalu ${nf(a.cl[0])}); porsi ${pc(a.cl[2])} dari ${r.n} AHASS`;
+  case 2:return `Rata-rata deviasi NMS vs aktual ${pc(a.ak[0])}`;
+  case 3:return `Aktual ${nf(a.kpb[1])} dari plan ${nf(a.kpb[0])} (${pc(a.kpb[2])})`;
+  case 4:return `Aktual ${rp(a.part[1])} dari plan ${rp(a.part[0])} (${pc(a.part[2])})`;
+  case 5:return `Aktual ${rp(a.oil[1])} dari plan ${rp(a.oil[0])} (${pc(a.oil[2])})`;
+  case 6:return `AHASS (Part + Oli) per UE > Rp 100.000: ${nf(a.sa[1])} (kuartal lalu ${nf(a.sa[0])}); porsi ${pc(a.sa[2])}`;
+  case 7:return `AHASS produktivitas pit 8–<10: ${nf(a.pit[1])} (bulan ke-2: ${nf(a.pit[0])}); porsi ${pc(a.pit[2])}`;
+  case 8:return `AHASS produktivitas mekanik 8–<10: ${nf(a.mek[1])} (bulan ke-2: ${nf(a.mek[0])}); porsi ${pc(a.mek[2])}`;
+  case 9:return `AHASS kontribusi ICPD > 10%: ${nf(a.icpd[1])} (kuartal lalu ${nf(a.icpd[0])}); porsi ${pc(a.icpd[2])}`;
+  case 10:return `AHASS LCR ≥ 3 per hari: ${nf(a.lcr[1])} dari ${nf(a.lcr[2])} AHASS LCR (kuartal lalu ${nf(a.lcr[0])}); ${pc(a.lcr[3])}`;
+  default:return 'Belum ada data di file';
+ }
+}
+function vProfil(){
+ const urut=[...K].sort((u,v)=>u.mdn.localeCompare(v.mdn)||u.se.localeCompare(v.se,'id',{numeric:true}));
+ if(!K.some(r=>r.a===S.esSe))S.esSe=([...dalam(K)].filter(r=>r.q==='Prioritas').sort((u,v)=>u.s3-v.s3)[0]||[...dalam(K)].sort((u,v)=>u.s3-v.s3)[0]||K[0]).a;
+ const k=K.find(r=>r.a===S.esSe),mdk=M.find(o=>o.md===k.md);
+ $('es-se').innerHTML=urut.map(r=>`<option value="${r.a}">${esc(r.mdn)} · ${esc(r.se)}</option>`).join('');$('es-se').value=k.a;
+ $('es-kat-h').textContent=`Skor tiap kategori ${QN}`;
+ $('es-kat-sub').innerHTML=`Batang = <b>${esc(k.se)} (${esc(k.mdn)})</b>, garis tegak = rata-rata ${esc(k.mdn)}. Angka: SE / MD.`;
+ $('es-judul').textContent=`Profil SE: ${k.se}`;
+ $('es-teks').innerHTML=`${esc(k.mdn)}. Skor ${QN} <b>${f1(k.s3)}</b> ${QP?`(${QP} ${f1(k.s2)}, ${sg(k.y)} poin)`:'(tanpa pembanding)'}. Peringkat nasional <b>${k.rn}</b> dari <b>${k.dn}</b>, di MD-nya <b>${k.rm}</b> dari <b>${k.dm}</b>. Kuadran <b>${k.q||'—'}</b>. Binaan <b>${k.n}</b> AHASS aktif (${nf(k.h123)} H123, ${nf(k.h23)} H23).`;
+ const kx=KAT.map((x,i)=>i).filter(i=>AV[i]);
+ const sp=[{n:'Average Nasional',c:'s2',v:kx.map(i=>NAS.c3[i])},{n:k.se,c:'s1',v:kx.map(i=>k.c3[i])}];
+ $('es-rad-h').textContent=`Radar skor kategori ${QN}: SE vs Average Nasional`;
+ $('leg-es').innerHTML=[...sp].reverse().map(x=>`<span><i class="sw" style="background:var(--${x.c})"></i>${esc(x.n)}</span>`).join('');
+ radar($('c-es'),kx.map(i=>KAT[i].n),sp);
+ const batang=v=>cl(v,0,103)/103*100;
+ $('es-kat').innerHTML=KAT.map((t,i)=>{if(!AV[i])return `<div class="item"><span>${t.n} <span class="na">(${t.w})</span></span><span class="na">Belum ada data</span><span></span></div>`;const v=k.c3[i],w=mdk.c3[i];return `<div class="item"><span>${t.n} <span class="na">(${t.w})</span></span><span class="track">${v==null?'':`<i class="isi" style="width:${batang(v)}%;background:var(--${kItem(v)})"></i>`}${w==null?'':`<i class="mk" style="left:calc(${batang(w)}% - 1px)"></i>`}</span><span style="text-align:right">${nf(v)} / ${nf(w)}</span></div>`}).join('');
+ const ord=ITEMS.map((t,i)=>i).sort((u,v)=>ITEMS[u][3]-ITEMS[v][3]||u-v);
+ $('es-item').innerHTML=`<table><thead><tr><th class="l">Item</th><th>Kategori</th><th>Bobot</th><th>Skor ${qp()}</th><th>Skor ${QN}</th><th>Rata-rata MD</th><th>Poin hilang</th><th class="l">Fakta ${QN}</th></tr></thead><tbody>`+ord.map(i=>{const t=ITEMS[i];
+  if(!itemAda(i))return `<tr><td class="l">${t[0]}</td><td>${KAT[t[3]].n}</td><td>${t[2]}</td><td colspan="4" class="na-q">Belum ada data</td><td class="w na">—</td></tr>`;
+  const v=k.i3[i];return `<tr><td class="l">${t[0]}</td><td>${KAT[t[3]].n}</td><td>${t[2]}</td><td>${nf(k.i2?k.i2[i]:null)}</td><td class="${kItem(v)}"><b>${nf(v)}</b></td><td>${nf(mdk.it[i])}</td><td>${f1(v==null?null:Math.max(0,100-v)*t[2]/100)}</td><td class="w">${fakta(k,i)}</td></tr>`}).join('')+'</tbody></table>';
+}
+
+/* ---------- Data & Aturan ---------- */
+function vAturan(){
+ $('tb-bobot').innerHTML=`<table><thead><tr><th class="l">Kategori</th><th>Bobot kategori</th><th class="l">Item</th><th>Bobot item</th><th class="l">Indikator</th><th>Data di file</th></tr></thead><tbody>`+
+  KAT.map((k,ci)=>{const its=ITEMS.map((t,i)=>({t,i})).filter(x=>x.t[3]===ci);return its.map((x,j)=>`<tr>${j===0?`<td class="l" rowspan="${its.length}"><b>${k.n}</b></td><td rowspan="${its.length}">${k.w}</td>`:''}<td class="l">${x.t[0]}</td><td>${x.t[2]}</td><td class="l w">${x.t[4]}</td><td class="${AV[ci]?'y':'n'}">${AV[ci]?'Ada':'Belum'}</td></tr>`).join('')}).join('')+
+  `<tr><td class="l"><b>Project Sarasehan SE</b></td><td>0</td><td class="l">Project</td><td>0</td><td class="l w">Dihapus dari penilaian 2026</td><td class="na-q">—</td></tr></tbody><tfoot><tr><td class="l">Total</td><td>100</td><td></td><td>100</td><td></td><td></td></tr></tfoot></table>`;
+ $('tb-skor').innerHTML=`<table><thead><tr><th class="l">Item</th><th class="l">Aturan skor</th></tr></thead><tbody>`+ITEMS.map(t=>`<tr><td class="l">${t[0]}</td><td class="l w">${t[5]}</td></tr>`).join('')+'</tbody></table>';
+ $('catatan').innerHTML=[
+  "Sumber: spreadsheet \"Data Penilaian TSSC SR\" (dibaca oleh Apps Script) — Data_AHASS (data per AHASS per bulan), Pengaturan (batas, tabel skor, hari kerja, bobot dari Bobot_KPI) dan daftar SE di Rekap_SE kolom A–C. Data dibaca setiap kali dashboard dibuka; spreadsheet tidak perlu dibagikan publik.",
+  "Rekap_SE di spreadsheet hanya menampilkan satu kuartal, jadi dashboard menghitung ulang semua kuartal dengan rumus yang sama seperti sheet Hitung dan Rekap_SE. Hasilnya sudah dicocokkan dengan Rekap_SE Q2 2026: 130 SE, semua skor item dan TOTAL SKOR sama.",
+  "Kuartal muncul otomatis setelah ketiga bulannya terisi (UE aktual nasional > 0). Q1 2026 tidak dinilai karena tidak punya pembanding Q4 2025.",
+  "Overall Score = jumlah (skor item × bobot item) ÷ 100 = TOTAL SKOR Rekap_SE. SE dengan item yang belum bisa dihitung (\"Belum lengkap\" di Rekap_SE) tidak ikut dinilai.",
+  "Growth = Overall Score kuartal yang dipilih dikurangi Overall Score kuartal sebelumnya.",
+  "Pencapaian bulanan (tren) = rata-rata tertimbang %pencapaian UE, KPB, Part dan Oli per bulan dengan bobot item masing-masing.",
+  ...(L.length>K.length?[`${L.length-K.length} SE belum bisa dinilai pada ${esc(QN)} karena belum punya AHASS LCR sehingga skor LCR-nya kosong: ${L.filter(r=>r.s3==null).map(r=>esc(r.se)).join(', ')}.`]:[]),
+  'GMB, Bedah AHASS, dan LCR dinilai dari persentase AHASS yang memenuhi kriteria (sesuai poster). LCR dibatasi 100.',
+  'Produktivitas pit dan mekanik memakai batas 8 sampai di bawah 10 UE per hari.',
+  'Kuadran memakai skor kuartal yang dipilih dan perubahannya dari kuartal sebelumnya: Unggul (≥ batas bawah, naik), Membaik (< batas bawah, naik), Waspada (≥ batas bawah, turun), Prioritas (< batas bawah, turun). Batas bawah overall score bisa diubah di bagian atas.'
+ ].map(t=>`<li>${t}</li>`).join('');
+}
+
+/* ---------- kontrol ---------- */
+function naikKeAtas(){try{window.scrollTo(0,0)}catch(x){}}
+function galat(e){
+ const b=$('galat');if(!b)return;
+ b.hidden=false;b.innerHTML='<p><b>Ada bagian yang gagal ditampilkan.</b> Coba pilih tab lain atau muat ulang halaman. Pesan teknis: '+esc(e&&e.message?e.message:e)+'</p>';
+}
+window.addEventListener('error',e=>{try{galat(e.error||e.message)}catch(x){}});
+const VIEW={ringkasan:vRingkasan,mapping:vMapping,ranking:vRanking,rankreg:vRankReg,profil:vProfil,aturan:vAturan};
+function banner(){
+ const t=[];
+ if(D.sumber==='cadangan')t.push(`<p>• <b>Google Sheet gagal dimuat</b> (${esc(SUMBER.pesan||'')}). Ditampilkan data cadangan per ${esc(D.tanggal||'')}.</p>`);
+ else t.push(`<p>• Data langsung dari spreadsheet (Apps Script), dimuat ${esc(SUMBER.waktu||'')}; data AHASS sampai ${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][D.bln-1]||'—'} 2026.</p>`);
+ if(!QP)t.push(`<p>• ${esc(QN)} tanpa pembanding (${esc(qSebelum(QN))} belum ada data).</p>`);
+ if(L.length>K.length)t.push(`<p>• ${L.length-K.length} SE "Belum lengkap" di ${esc(QN)} (ada item yang belum bisa dihitung) dan tidak ikut dinilai.</p>`);
+ if(D.tanpaSE)t.push(`<p>• ${D.tanpaSE} AHASS aktif belum punya SE dan tidak masuk skor SE mana pun.</p>`);
+ $('banner').innerHTML=t.join('');
+}
+function render(){
+ hitungM();
+ document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+S.tab));
+ document.querySelectorAll('a[data-tab]').forEach(a=>{if(a.dataset.tab===S.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ banner();
+ $('f-note').textContent=S.md===''?'':`Disorot: ${D.md[+S.md]}`;
+ try{VIEW[S.tab]()}catch(x){galat(x)}
+}
+function mulai(data){
+ D=data;S.q=D.q[D.q.length-1];siapkan();
+ $('f-q').innerHTML=KUARTAL.map(q=>{const ada=D.q.indexOf(q)>=0;return `<option value="${q}"${ada?'':' disabled'}>${q}${ada?'':' (belum ada data)'}</option>`}).join('');$('f-q').value=S.q;
+ const regs=[...new Set(D.se.map(x=>x.reg))].sort((a,b)=>a-b);
+ $('f-reg').innerHTML='<option value="">Semua Region</option>'+regs.map(r=>`<option value="${r}">Region ${r}</option>`).join('');
+ const isiMd=()=>{const ada=new Set(K.map(r=>r.md));if(S.md!==''&&!ada.has(+S.md))S.md='';$('f-md').innerHTML='<option value="">Semua MD</option>'+D.md.map((m,i)=>({m,i})).filter(o=>ada.has(o.i)).sort((u,v)=>u.m.localeCompare(v.m)).map(o=>`<option value="${o.i}">${esc(o.m)}</option>`).join('');$('f-md').value=S.md};
+ isiMd();
+ document.addEventListener('change',e=>{const k=e.target.closest('[data-kuota]');if(!k)return;const v=Math.max(0,Math.floor(+k.value||0));if(v)S.kuota[k.dataset.kuota]=v;else delete S.kuota[k.dataset.kuota];try{localStorage.setItem('dad-kuota',JSON.stringify(S.kuota))}catch(x){}vRankReg()});
+ $('f-reg').addEventListener('change',e=>{S.reg=e.target.value;S.esSe=null;siapkan();isiMd();render()});
+ $('f-q').addEventListener('change',e=>{S.q=e.target.value;S.esSe=null;siapkan();render()});
+ $('f-md').addEventListener('change',e=>{S.md=e.target.value;render()});
+ $('f-th').addEventListener('change',e=>{S.th=+e.target.value;render()});
+ $('es-se').addEventListener('change',e=>{S.esSe=+e.target.value;render()});
+ $('f-cari').addEventListener('input',e=>{S.cari=e.target.value;vRanking()});
+ document.addEventListener('click',e=>{
+  const ah=e.target.closest('[data-ah]');if(ah){const row=document.querySelector(`tr[data-ahr="${ah.dataset.ah}"]`);if(row){row.hidden=!row.hidden;ah.textContent=(row.hidden?'▸':'▾')+' Klik: rincian item'}return}if(e.target.closest('[data-kuota]'))return;const es=e.target.closest('[data-es]');if(es){bukaProfil(+es.dataset.es);return}
+  const md=e.target.closest('[data-md]');if(md){S.md=S.md===md.dataset.md?'':md.dataset.md;$('f-md').value=S.md;render()}});
+ document.querySelectorAll('a[data-tab]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();S.tab=a.dataset.tab;render();naikKeAtas()}));
+ let lebar=window.innerWidth,ulang=0,jam=0;
+ window.addEventListener('resize',()=>{
+  const w=window.innerWidth;if(Math.abs(w-lebar)<24)return;lebar=w;
+  const t=Date.now();if(t-jam>60000){jam=t;ulang=0}
+  if(++ulang>12)return; /* cegah gambar ulang tanpa henti */
+  clearTimeout(window.__rz);window.__rz=setTimeout(()=>{try{render()}catch(x){galat(x)}},300)});
+ render();
+}
+$('foot').textContent='Information Contact : DAD';
+function jalankan(d){try{mulai(d)}catch(x){galat(x);try{console.error(x)}catch(y){}}}
+
+const SUMBER={waktu:'',pesan:''};
+function terapkan(d){if(d.bobot&&d.bobot.length===14){d.bobot.forEach((w,i)=>{ITEMS[i][2]=w});KAT.forEach((k,ci)=>{k.w=ITEMS.filter(t=>t[3]===ci).reduce((s,t)=>s+t[2],0)})}
+ const el=$('sumber');if(el){el.textContent=d.sumber==='cadangan'?`Data cadangan (${d.tanggal})`:`Spreadsheet · ${SUMBER.waktu}`;el.classList.toggle('cad',d.sumber==='cadangan')}}
+(function(){
+ const gagal=x=>{SUMBER.pesan=String(x&&x.message||x);const el=$('sumber');if(el){el.textContent='Gagal memuat data';el.classList.add('cad')}galat(new Error('Data spreadsheet gagal dimuat: '+SUMBER.pesan))};
+ if(!(window.google&&google.script&&google.script.run)){gagal('halaman ini harus dibuka dari link Web App Apps Script');return}
+ google.script.run.withSuccessHandler(t=>{try{const d=DadSheet.bangun(JSON.parse(t));d.sumber='apps-script';
+   SUMBER.waktu=new Date().toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});terapkan(d);jalankan(d)}catch(x){gagal(x)}})
+  .withFailureHandler(gagal).ambilData();
+})();
+</script>
+</body>
+</html>
