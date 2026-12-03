@@ -19,13 +19,13 @@ html=html[:i]+'const DATA_CADANGAN=null; /* versi Apps Script: tidak ada data ca
 a=html.index('(async()=>{let d;');b=html.index('})();',a)+5
 html=html[:a]+"""(function(){
  const tanda=(t,merah)=>{const el=$('sumber');if(el){el.textContent=t;el.classList.toggle('cad',!!merah)}};
- const gagal=x=>{const m=String(x&&x.message||x);SUMBER.pesan=m;tanda('Gagal memuat data: '+m,true);
-   const g=$('galat');if(g){g.hidden=false;g.innerHTML='<p><b>Data spreadsheet gagal dimuat.</b> Pesan: '+esc(m)+'</p><p>Cek: Deploy → Manage deployments → Edit → Version: New version; Execute as: Me; jalankan fungsi cekData di editor Apps Script lalu lihat Execution log.</p>'}};
+ const gagal=x=>{const m=String(x&&x.message||x);SUMBER.pesan=m;tanda('Gagal memuat data [v4]: '+m,true);
+   const g=$('galat');if(g){g.hidden=false;g.innerHTML='<p><b>Data spreadsheet gagal dimuat (versi halaman: v4).</b> Pesan: '+esc(m)+'</p><p>Cek: Deploy → Manage deployments → Edit → Version: New version; Execute as: Me; jalankan fungsi cekData di editor Apps Script lalu lihat Execution log.</p>'}};
  if(!window.DadSheet){gagal('kode perhitungan tidak termuat'+((window.__galatAwal||[]).length?': '+window.__galatAwal.join(' | '):''));return}
  if(!(window.google&&google.script&&google.script.run)){gagal('halaman ini harus dibuka dari link Web App Apps Script (/exec)');return}
  const panggil=(fn,...a)=>new Promise((ok,ng)=>{google.script.run.withSuccessHandler(t=>{try{const d=JSON.parse(t);if(d&&d.error)ng(new Error(d.error));else ok(d)}catch(x){ng(x)}}).withFailureHandler(e=>ng(e instanceof Error?e:new Error(String(e&&e.message||e||'tanpa pesan')))) [fn](...a)});
  (async()=>{try{
-  tanda('Memuat pengaturan…');
+  tanda('Memuat pengaturan… [v4]');
   const info=await panggil('ambilInfo');
   const n=info.barisAhass,b=info.bagian,parts=[];for(let i=0;i<n;i+=b)parts.push(i);
   let selesai=0;tanda(`Memuat data AHASS… 0/${parts.length}`);
