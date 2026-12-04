@@ -460,11 +460,13 @@ function kanvas(box,H,label){box.innerHTML='';const W=Math.max(280,box.clientWid
  return {W,svg,show,hide:()=>tip.style.display='none'}}
 const css=n=>`var(--${n})`;
 function radar(box,labels,series,H=320,full=labels){
- const {W,svg,show,hide}=kanvas(box,H,'Radar skor'),N=labels.length,AX=labels.map((_,i)=>i),sn=AX.map(i=>Math.sin(-Math.PI/2+2*Math.PI*i/N)),cs=AX.map(i=>Math.cos(-Math.PI/2+2*Math.PI*i/N)),t0=Math.min(...sn),t1=Math.max(...sn),R=Math.min((W-150)/(Math.max(...cs)-Math.min(...cs)),(H-40)/(t1-t0)),cx=W/2,cy=20-R*t0+(H-40-R*(t1-t0))/2;
+ const {W,svg,show,hide}=kanvas(box,H,'Radar skor'),N=labels.length,AX=labels.map((_,i)=>i),sn=AX.map(i=>Math.sin(-Math.PI/2+2*Math.PI*i/N)),cs=AX.map(i=>Math.cos(-Math.PI/2+2*Math.PI*i/N)),t0=Math.min(...sn),t1=Math.max(...sn),R=Math.min((W-200)/(Math.max(...cs)-Math.min(...cs)),(H-40)/(t1-t0)),cx=W/2,cy=20-R*t0+(H-40-R*(t1-t0))/2;
  const lo=0,hi=100,st=20;
  const ang=i=>-Math.PI/2+2*Math.PI*i/N,pt=(i,v)=>{const r=R*(cl(v,lo,hi)-lo)/(hi-lo||1);return [cx+r*Math.cos(ang(i)),cy+r*Math.sin(ang(i))]};
  for(let v=lo;v<=hi;v+=st){el('polygon',{points:AX.map(i=>pt(i,v).join(',')).join(' '),style:`fill:none;stroke:${css('line')}`},svg);if(v<hi)el('text',{x:cx+3,y:pt(0,v)[1]-2,style:'font-size:10.5px'},svg,v)}
- AX.forEach(i=>{const [x,y]=pt(i,hi);el('line',{x1:cx,y1:cy,x2:x,y2:y,style:`stroke:${css('line')}`},svg);const [lx,ly]=[cx+(R+12)*Math.cos(ang(i)),cy+(R+12)*Math.sin(ang(i))];el('text',{x:lx,y:ly+4,'text-anchor':Math.abs(lx-cx)<8?'middle':lx>cx?'start':'end',class:'ax',style:'font-size:12px'},svg,labels[i])});
+ AX.forEach(i=>{const [x,y]=pt(i,hi);el('line',{x1:cx,y1:cy,x2:x,y2:y,style:`stroke:${css('line')}`},svg);const [lx,ly]=[cx+(R+12)*Math.cos(ang(i)),cy+(R+12)*Math.sin(ang(i))];{const ws=String(labels[i]).split(' '),ln=[];ws.forEach(w=>{const k=ln.length-1;if(k>=0&&(ln[k]+' '+w).length<=13)ln[k]+=' '+w;else ln.push(w)});
+  const tx=el('text',{x:lx,y:ly+4-(ln.length-1)*(Math.sin(ang(i))<-.3?13:Math.sin(ang(i))>.3?0:6.5),'text-anchor':Math.abs(lx-cx)<8?'middle':lx>cx?'start':'end',class:'ax',style:'font-size:12px'},svg);
+  ln.forEach((t,j)=>{const sp=document.createElementNS('http://www.w3.org/2000/svg','tspan');sp.setAttribute('x',lx);if(j)sp.setAttribute('dy',13);sp.textContent=t;tx.appendChild(sp)})}});
  series.forEach(s=>{const ps=AX.map(i=>s.v[i]==null?null:pt(i,s.v[i]));el('polygon',{points:ps.filter(Boolean).map(p=>p.join(',')).join(' '),style:`fill:${css(s.c)};fill-opacity:${s.o??.15};stroke:${css(s.c)};stroke-width:${s.w??2.5}${s.d?';stroke-dasharray:5 4':''}`},svg);
   ps.forEach((p,i)=>{if(!p)return;const c=el('circle',{cx:p[0],cy:p[1],r:4,style:`fill:${css(s.c)};stroke:${css('panel')};stroke-width:1.5`},svg);c.addEventListener('pointerenter',()=>show(p[0],p[1],`<b>${esc(full[i])}</b><br>`+series.map(x=>`${esc(x.n)}: ${f1(x.v[i])}`).join('<br>')));c.addEventListener('pointerleave',hide)})});
 }
@@ -548,7 +550,7 @@ function vRingkasan(){
  {const kx=ITEMS.map((x,i)=>i).filter(itemAda),rs=[];if(QP)rs.push({n:QP,c:'grey',v:kx.map(i=>NAS.i2[i]),o:.06,w:1.5,d:1});rs.push({n:QN,c:'brand',v:kx.map(i=>NAS.i3[i]),o:.35,w:3});
   $('katrad-h').textContent=`Radar skor item nasional`;
   $('leg-katrad').innerHTML=[...rs].reverse().map(x=>`<span><i class="sw" style="background:var(--${x.c})${x.d?';opacity:.5':''}"></i>${x.n}</span>`).join('');
-  const kp=$('c-katrad').closest('.panel'),th=$('tb-kat').closest('.box').offsetHeight;const RLBL={0:'%Ach. UE',1:'Gr. Jml AHASS Ach ≥ 100%'};radar($('c-katrad'),kx.map(i=>RLBL[i]||ITEMS[i][1]),rs,Math.min(560,Math.max(300,th-($('c-katrad').getBoundingClientRect().top-kp.getBoundingClientRect().top)-6)),kx.map(i=>ITEMS[i][0]));}
+  const kp=$('c-katrad').closest('.panel'),th=$('tb-kat').closest('.box').offsetHeight;const RLBL={0:'%Ach. UE',1:'Gr. Jml AHASS Ach ≥ 100%',2:'Akurasi NMS',3:'%Ach. UE KPB',4:'%Ach. Rev Part',5:'%Ach. Rev Oli',6:'Gr. Salesability',7:'Prod. Pit',8:'Prod. Mek'};radar($('c-katrad'),kx.map(i=>RLBL[i]||ITEMS[i][1]),rs,Math.min(560,Math.max(300,th-($('c-katrad').getBoundingClientRect().top-kp.getBoundingClientRect().top)-6)),kx.map(i=>ITEMS[i][0]));}
  const mdBtn=o=>`<button class="pick" data-md="${o.md}"><b>${esc(o.n)}</b></button>`;
  const pool2=M.filter(o=>o.l.length>=2),pl=pool2.length?pool2:M,mTop=pl[0],mBot=pl[pl.length-1];
  const mg=M.filter(o=>o.skor2!=null).map(o=>({o,g:o.skor-o.skor2})),mUp=mg.filter(x=>x.g>=.05).sort((u,v)=>v.g-u.g),mDn=mg.filter(x=>x.g<=-.05).sort((u,v)=>u.g-v.g);
