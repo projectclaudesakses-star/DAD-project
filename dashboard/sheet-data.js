@@ -15,11 +15,24 @@ const REQ={
  a27:['Data_AHASS_2027','A5:JH','select * where A is not null'],
  area:[['AreaSE_Bulanan','Penugasan_Bulanan'],'A5:AA','select * where A is not null'],
  se:['Rekap_SE','A6:BP205','select A,B,C,BP where A is not null'],
- opsi:['Pengaturan','B12:B13'], batas:['Pengaturan','B16:B23'], tabel:['Pengaturan','A45:B97'],
+ opsi:['Pengaturan','B12:B13'], batas:['Pengaturan','B16:B23'],
  metode:['Pengaturan','B103:B103'], bedah:['Pengaturan','B104:B104'], minbln:['Pengaturan','B116:B116'], gmb27:['Pengaturan','B119:B120'],
- hari:['Pengaturan','F7:F30'], blnlbl:['Pengaturan','E7:E30'],
- bkA:['Bobot_KPI','A5:B22'], bkD:['Bobot_KPI','D5:D22'], bkI:['Bobot_KPI','I5:I22'], bkJ:['Bobot_KPI','J5:J22'],
- bkL:['Bobot_KPI','L20:L22'], bkM:['Bobot_KPI','M20:M22'], bkK1:['Bobot_KPI','A27:A34'], bkK2:['Bobot_KPI','I27:I34']};
+ /* Endpoint gviz membuang baris yang kosong seluruhnya. Rentang di bawah dipilih supaya setiap baris punya isi
+    (label bulan, nama item), lalu dipecah lagi; tabel skor dibaca per blok. */
+ hariLbl:['Pengaturan','E7:F30'], bk:['Bobot_KPI','A5:J22'], bkLM:['Bobot_KPI','L20:M22'], bkK:['Bobot_KPI','A27:I34'],
+ t45:['Pengaturan','A45:B50'],t53:['Pengaturan','A53:B56'],t59:['Pengaturan','A59:B62'],t65:['Pengaturan','A65:B68'],t71:['Pengaturan','A71:B74'],
+ t77:['Pengaturan','A77:B80'],t83:['Pengaturan','A83:B86'],t89:['Pengaturan','A89:B92'],t95:['Pengaturan','A95:B97']};
+/* hasil REQ → bentuk masukan bangun() (sama dengan yang dikirim Apps Script) */
+function susun(g){
+ const kol=(m,c)=>m.map(r=>[r[c]]),o={};
+ for(const k of ['ahass','a27','area','se','opsi','batas','metode','bedah','minbln','gmb27'])o[k]=g[k];
+ o.blnlbl=kol(g.hariLbl,0);o.hari=kol(g.hariLbl,1);
+ o.bkA=g.bk.map(r=>[r[0],r[1]]);o.bkD=kol(g.bk,3);o.bkI=kol(g.bk,8);o.bkJ=kol(g.bk,9);
+ o.bkL=kol(g.bkLM,0);o.bkM=kol(g.bkLM,1);o.bkK1=kol(g.bkK,0);o.bkK2=kol(g.bkK,8);
+ o.tabel=Array.from({length:53},()=>['','']);
+ for(const k in g)if(/^t\d+$/.test(k)){const a=+k.slice(1);g[k].forEach((r,i)=>{o.tabel[a-45+i]=[r[0],r[1]]})}
+ return o;
+}
 
 function csv(t){const R=[];let r=[],v='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
  if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=c}
@@ -58,7 +71,7 @@ async function muat(id){
   let best=-1,skor=0;raw[k].forEach((m,i)=>{if(!m)return;let n=0;for(const x of kunci(m))if(kA.has(x))n++;if(n>skor){skor=n;best=i}});
   if(best<0)throw new Error(`Sheet ${sh.join(' / ')} tidak ditemukan atau No AHASS-nya tidak cocok dengan Data_AHASS.`);
   raw[k]=raw[k][best]}
- const d=bangun(raw);
+ const d=bangun(susun(raw));
  if(!d.se.length)throw new Error('Sheet terbaca, tetapi tidak ada SE yang bisa dihitung (cek Rekap_SE kolom A dan sheet AreaSE_Bulanan).');
  return d;
 }
@@ -278,5 +291,5 @@ function bangun(raw,opsiUji){
  out.tanpaSE=bln?A.filter(x=>{const y=bln<=12?0:1,st=x.st[y];return !(st==='Resigned'||st==='Belum aktif'||st==='Tidak diukur')&&diukur(x,bln)&&!x.se[bln-1]}).length:0;
  return out;
 }
-G.DadSheet={muat,bangun,SHEET_ID,REQ};
+G.DadSheet={muat,bangun,susun,SHEET_ID,REQ};
 })(typeof window!=='undefined'?window:globalThis);
