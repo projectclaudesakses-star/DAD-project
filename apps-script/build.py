@@ -10,7 +10,7 @@ def rep(a,b):
 # 1) sheet-data.js ditanam langsung (Apps Script tidak menyajikan file .js terpisah)
 # sheet-data.js digabung ke blok script utama (satu blok saja) + penangkap galat sejak awal
 js_aman=js.replace('</script','<\\/script')
-rep('<script src="sheet-data.js"></script><script>','<script>\n'+js_aman+'\n')
+import re as _re; html=_re.sub(r'<script src="sheet-data\.js(\?v=\d+)?"></script><script>',lambda m:'<script>\n'+js_aman+'\n',html,count=1)
 rep('</head>','<script>window.__galatAwal=[];window.addEventListener("error",function(e){window.__galatAwal.push((e.message||"")+(e.lineno?" (baris "+e.lineno+")":""))});</script>\n</head>')
 # 2) data cadangan tidak dipakai: sheet dibaca langsung oleh script pemilik
 i=html.index('const DATA_CADANGAN=');j=html.index('\n',i)
