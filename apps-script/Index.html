@@ -695,10 +695,10 @@ function fakta(r,i){
  }
 }
 function vProfil(){
- const urut=[...K].sort((u,v)=>u.mdn.localeCompare(v.mdn)||u.se.localeCompare(v.se,'id',{numeric:true}));
- if(!K.some(r=>r.a===S.esSe))S.esSe=([...dalam(K)].filter(r=>r.q==='Prioritas').sort((u,v)=>u.s3-v.s3)[0]||[...dalam(K)].sort((u,v)=>u.s3-v.s3)[0]||K[0]).a;
+ const DK=dalam(K).length?dalam(K):K,urut=[...DK].sort((u,v)=>u.mdn.localeCompare(v.mdn)||u.se.localeCompare(v.se,'id',{numeric:true}));
+ if(!DK.some(r=>r.a===S.esSe))S.esSe=([...dalam(K)].filter(r=>r.q==='Prioritas').sort((u,v)=>u.s3-v.s3)[0]||[...dalam(K)].sort((u,v)=>u.s3-v.s3)[0]||K[0]).a;
  const k=K.find(r=>r.a===S.esSe),mdk=M.find(o=>o.md===k.md);
- $('es-se').innerHTML=urut.map(r=>`<option value="${r.a}">${esc(r.mdn)} · ${esc(r.se)}</option>`).join('');$('es-se').value=k.a;
+ $('es-se').innerHTML=[...new Set(urut.map(r=>r.mdn))].map(m=>`<optgroup label="${esc(m)}">`+urut.filter(r=>r.mdn===m).map(r=>`<option value="${r.a}">${esc(r.se)}</option>`).join('')+'</optgroup>').join('');$('es-se').value=k.a;
  $('es-kat-h').textContent=`Skor tiap kategori ${QN}`;
  $('es-kat-sub').innerHTML=`Batang = <b>${esc(k.se)} (${esc(k.mdn)})</b>, garis tegak = rata-rata ${esc(k.mdn)}. Angka: SE / MD.`;
  $('es-judul').textContent=`Profil SE: ${k.se}`;
