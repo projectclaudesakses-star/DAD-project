@@ -13,7 +13,7 @@ const SHEET_ID='1pMRyKHDFJPqyg6V0Eyv3pTNPzjHQ0GJC9mQPQ6f7oBA';
 const REQ={
  ahass:['Data_AHASS','A5:GL','select * where A is not null'],
  a27:['Data_AHASS_2027','A5:JH','select * where A is not null'],
- area:[['Penugasan_Bulanan','AreaSE_Bulanan'],'A5:AA','select * where A is not null'],
+ area:[['AreaSE_Bulanan','Penugasan_Bulanan'],'A5:AA','select * where A is not null'],
  se:['Rekap_SE','A6:BP205','select A,B,C,BP where A is not null'],
  opsi:['Pengaturan','B12:B13'], batas:['Pengaturan','B16:B23'], tabel:['Pengaturan','A45:B97'],
  metode:['Pengaturan','B103:B103'], bedah:['Pengaturan','B104:B104'], minbln:['Pengaturan','B116:B116'], gmb27:['Pengaturan','B119:B120'],
@@ -30,17 +30,37 @@ const num=s=>{if(s==null)return null;if(typeof s==='number')return isFinite(s)?s
 const N=s=>num(s)||0;
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 
+/* Respons gviz JSON → array nilai mentah (angka tidak dibulatkan seperti di CSV) */
+function gviz(t,sh){
+ const i=t.indexOf('setResponse(');if(i<0)throw new Error('Spreadsheet belum bisa dibaca publik. Bagikan: Siapa saja yang memiliki link → Pelihat.');
+ const j=JSON.parse(t.slice(i+12,t.lastIndexOf(')')));
+ if(j.status==='error')throw new Error(`Gagal membaca sheet ${sh}: `+((j.errors||[]).map(e=>e.detailed_message||e.message).join('; ')||'galat'));
+ const tb=j.table||{rows:[]},nc=(tb.cols||[]).length;
+ return tb.rows.map(r=>{const c=r.c||[],o=[];for(let k=0;k<nc;k++){const x=c[k];let v=x==null||x.v==null?'':x.v;
+  if(typeof v==='string'&&/^Date\(/.test(v)){const d=v.slice(5,-1).split(',').map(Number);v=new Date(d[0],d[1],d[2]||1)}
+  o.push(v)}return o});
+}
 async function muat(id){
  id=id||SHEET_ID;
- const url=(sh,r,q)=>`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(sh)}&range=${r}`+(q?`&tq=${encodeURIComponent(q)}`:'');
+ const url=(sh,r,q)=>`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:json&headers=0&sheet=${encodeURIComponent(sh)}&range=${r}`+(q?`&tq=${encodeURIComponent(q)}`:'');
  const ambil=async(sh,r,q)=>{const res=await fetch(url(sh,r,q),{cache:'no-store'});
   if(!res.ok)throw new Error(`Gagal membaca sheet ${sh} (${res.status}). Pastikan spreadsheet dibagikan "Siapa saja yang memiliki link".`);
-  const t=await res.text();if(/^\s*\x3c/.test(t))throw new Error('Spreadsheet belum bisa dibaca publik. Bagikan: Siapa saja yang memiliki link → Pelihat.');
-  return t};
+  return gviz(await res.text(),sh)};
+ /* Catatan: nama sheet yang tidak ada TIDAK menghasilkan galat di endpoint ini (Google mengirim sheet pertama).
+    Untuk sheet yang namanya bisa berbeda, semua nama dicoba dan dipilih yang No AHASS-nya cocok dengan Data_AHASS. */
  const ent=await Promise.all(Object.entries(REQ).map(async([k,[sh,r,q]])=>{
   if(!Array.isArray(sh))return [k,await ambil(sh,r,q)];
-  let err;for(const s of sh){try{return [k,await ambil(s,r,q)]}catch(e){err=e}}throw err}));
- return bangun(Object.fromEntries(ent));
+  return [k,await Promise.all(sh.map(s=>ambil(s,r,q).catch(()=>null)))]}));
+ const raw=Object.fromEntries(ent);
+ const kunci=m=>new Set(m.map(x=>{const n=num(x[0]);return n!=null?String(n):String(x[0]==null?'':x[0]).trim()}).filter(Boolean));
+ const kA=kunci(raw.ahass);
+ for(const[k,[sh]]of Object.entries(REQ)){if(!Array.isArray(sh))continue;
+  let best=-1,skor=0;raw[k].forEach((m,i)=>{if(!m)return;let n=0;for(const x of kunci(m))if(kA.has(x))n++;if(n>skor){skor=n;best=i}});
+  if(best<0)throw new Error(`Sheet ${sh.join(' / ')} tidak ditemukan atau No AHASS-nya tidak cocok dengan Data_AHASS.`);
+  raw[k]=raw[k][best]}
+ const d=bangun(raw);
+ if(!d.se.length)throw new Error('Sheet terbaca, tetapi tidak ada SE yang bisa dihitung (cek Rekap_SE kolom A dan sheet AreaSE_Bulanan).');
+ return d;
 }
 
 /* tabel: baris dari Pengaturan A45:B97 → tabel skor */
