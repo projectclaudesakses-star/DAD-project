@@ -255,6 +255,7 @@ function csv(t){const R=[];let r=[],v='',q=false;for(let i=0;i<t.length;i++){con
  else if(c==='"')q=true;else if(c===','){r.push(v);v=''}else if(c==='\n'){r.push(v);R.push(r);r=[];v=''}else if(c!=='\r')v+=c}
  if(v!==''||r.length){r.push(v);R.push(r)}return R}
 const num=s=>{if(s==null)return null;if(typeof s==='number')return isFinite(s)?s:null;if(s instanceof Date)return null;s=String(s).trim();if(s==='')return null;let p=1;if(s.endsWith('%')){p=.01;s=s.slice(0,-1)}
+ if(/^-?\d+,\d+$/.test(s)&&!/^-?\d{1,3},\d{3}$/.test(s))s=s.replace(',','.'); /* koma desimal (format Indonesia), mis. "0,5" */
  s=s.replace(/,/g,'');const n=Number(s);return isFinite(n)?n*p:null};
 const N=s=>num(s)||0;
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
@@ -409,9 +410,10 @@ function bangun(raw,opsiUji){
   if(o.gmb==null)o.gmbL=0;
   else if(y===0)o.gmbL=o.gmb>=gmbMax?1:0;
   else{const bt=st==='H23'?g27.H23:g27.H123;o.gmbL=cp!=null&&bt!=null&&cp>=bt?1:0}
-  /* Bedah */
+  /* Bedah: % AHASS = rata-rata 3 bulan nilai bedah per AHASS (aturan 4 Des 2026); skor tier (rumus lama) tetap bln 2-3 */
   const bv=[Vn(x,C.bed,b6+1),Vn(x,C.bed,b6+2)].filter(v=>v!=null);
-  if(!bv.length){o.bedL=0;o.bedS=0}else{const av=bv.reduce((s,v)=>s+v,0)/bv.length;o.bedL=P15(av)>=bedMin?1:0;o.bedS=lookup(av,TB.BED)}
+  o.bedL=[0,1,2].reduce((t,i)=>{const v=Vn(x,C.bed,b6+i);return t+(v==null?0:v)},0)/3;
+  o.bedS=bv.length?lookup(bv.reduce((s,v)=>s+v,0)/bv.length,TB.BED):0;
   /* item baru (hanya bulan 2027) */
   o.baru=[[C.b1p,C.b1a],[C.b2p,C.b2a],[C.b3p,C.b3a]].map(([cp_,ca])=>({p:[0,1,2].map(i=>b6+i<=12?0:V(x,cp_,b6+i)),a:[0,1,2].map(i=>b6+i<=12?0:V(x,ca,b6+i))}));
   return o;
@@ -535,7 +537,7 @@ const ITEMS=[
  ['AHASS Productivity LCR','LCR',15,5,'%AHASS dengan produktivitas LCR ≥ 3 FT-FR per hari (Σ 3 bulan ÷ 75 hari); tag NEW, "Penilaian Individu"; sumber WOS','Skor = % AHASS yang memenuhi × 100 (maks 100)'],
  ['Mech Trained','Training',3,2,'%Untrained dan TTL 2&3 ≥ 50% dari total mekanik','Per AHASS: 50% skor mekanik belum training + 50% skor porsi TTL 2+3'],
  ['GMB','GMB',6,2,'%AHASS dengan rating Google My Business ≥ 4,4','Skor = % AHASS yang memenuhi × 100'],
- ['Bedah AHASS','Bedah',6,2,'%AHASS yang melakukan aktivitas pengecatan atau pembersihan tampak depan; sumber Motion','Skor = % AHASS yang aktif × 100 (aktif bila rata-rata bulan ke-2 dan ke-3 ≥ 0,5)']];
+ ['Bedah AHASS','Bedah',6,2,'%AHASS yang melakukan aktivitas pengecatan atau pembersihan tampak depan; sumber Motion','Skor = rata-rata 3 bulan dari % AHASS yang melakukan bedah × 100']];
 const S={kuota:(()=>{try{return JSON.parse(localStorage.getItem('dad-kuota')||'{}')}catch(x){return {}}})(),reg:'',md:'',th:70,q:'',tab:'ringkasan',esSe:null,cari:''};
 const nf=(v,d=0)=>v==null?'—':v.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
 const f1=v=>nf(v,1);
