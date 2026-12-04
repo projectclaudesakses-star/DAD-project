@@ -57,7 +57,7 @@ const C={uep:8,uea:20,nms:32,kpbp:44,kpba:56,partp:68,parta:80,oilp:92,oila:104,
    UE, Cluster, NMS, KPB, Part, Oli, Sales, Pit, Mek, ICPD, LCR, Training, GMB, Bedah */
 const BK_ROW=[5,8,7,6,9,10,11,15,16,17,18,12,13,14];
 
-function bangun(raw){
+function bangun(raw,opsiUji){
  const T={};for(const k in raw)T[k]=Array.isArray(raw[k])?raw[k].map(r=>r.map(v=>v==null?'':v)):csv(raw[k]); /* teks CSV (GitHub) atau array nilai (Apps Script) */
  const txt=v=>v instanceof Date?v.toISOString():String(v==null?'':v).trim();
  const sel=(k,i=0,j=0)=>((T[k]||[])[i]||[])[j];
@@ -115,7 +115,7 @@ function bangun(raw){
 
  /* bulan yang sudah terisi (nasional UE aktual > 0) */
  let bln=0;for(let m=1;m<=24;m++){let s=0;for(const x of A)s+=V(x,C.uea,m);if(s>0)bln=m;else break}
- const kuartal=[];for(let q=2;q<=8;q++)if(bln>=3*q)kuartal.push(q);
+ const kuartal=[];for(let q=2;q<=8;q++)if(bln>=3*q||(opsiUji&&opsiUji.semua))kuartal.push(q); /* opsiUji.semua: hitung semua kuartal (untuk uji) */
  const qLabel=q=>`Q${(q-1)%4+1}'${q<=4?26:27}`;
 
  function hitungAhass(x,q){
