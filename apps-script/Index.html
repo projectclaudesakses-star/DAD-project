@@ -127,7 +127,8 @@ td.y{color:var(--good);font-weight:700;text-align:center}td.n{color:var(--bad);t
 
 .kat td.bar{min-width:140px;text-align:left}
 .kat .meter{min-width:120px}
-.kat-wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:14px;align-items:stretch}.kat-wrap>.panel{padding:10px 8px 0}.kat-wrap>.panel h3{margin-bottom:2px}.radar-ket{font-size:12.5px;line-height:1.5;color:var(--muted);padding:4px 6px 10px;border-top:1px solid var(--line);margin-top:4px}.radar-ket b{color:var(--ink,inherit)}.radar-ket ul{margin:2px 0 0;padding-left:16px}@media(max-width:900px){.kat-wrap{grid-template-columns:1fr}}
+.kat-wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:14px;align-items:stretch}.kat-wrap>.panel{padding:10px 8px 0}.kat-wrap>.panel h3{margin-bottom:2px}.rek{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.rek{grid-template-columns:1fr}}.rek h4{margin:0 0 6px;font-size:14px}.rek ul{margin:0;padding-left:18px;line-height:1.55;font-size:13.5px}.rek li{margin-bottom:5px}.rek .bx{border:1px solid var(--line);border-radius:8px;padding:10px 12px}.rek .bx.ok{border-left:4px solid var(--good)}.rek .bx.ng{border-left:4px solid var(--bad)}
+.radar-ket{font-size:12.5px;line-height:1.5;color:var(--muted);padding:4px 6px 10px;border-top:1px solid var(--line);margin-top:4px}.radar-ket b{color:var(--ink,inherit)}.radar-ket ul{margin:2px 0 0;padding-left:16px}@media(max-width:900px){.kat-wrap{grid-template-columns:1fr}}
 .kat thead th{background:var(--brand);color:#fff;font-weight:700;font-size:12.5px;padding:9px 8px;border-bottom:0}
 .kat tbody td:first-child{background:color-mix(in srgb,var(--brand) 10%,var(--bg))}
 .kat tbody tr.kr td{background:color-mix(in srgb,var(--brand) 12%,var(--bg));border-top:2px solid color-mix(in srgb,var(--brand) 35%,var(--bg))}
@@ -203,14 +204,13 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
     <div class="panel"><h3 id="es-radi-h"></h3><div class="legend" id="leg-esi"></div><div class="chart" id="c-esi"></div></div></div>
    <div class="panel" style="margin-top:14px"><h3 id="es-kat-h"></h3><p class="sub" id="es-kat-sub"></p><div id="es-kat"></div></div>
    <div class="panel" style="margin-top:14px"><h3>Rincian item</h3><div class="box" id="es-item"></div></div>
+   <div class="panel" style="margin-top:14px"><h3>Rekomendasi pendampingan &amp; apresiasi</h3><p class="sub" style="font-size:13px">Disusun otomatis dari skor item SE (kuartal terpilih), perubahan dari kuartal sebelumnya, dan gap terhadap rata-rata MD.</p><div class="rek" id="es-rek"></div></div>
   </div>
  </section>
 
  <section class="tab" id="t-aturan">
   <div class="panel"><h2>Catatan Kelengkapan Data</h2><div class="banner" id="banner"></div></div>
   <div class="panel"><h2>Bobot dan kategori</h2><p class="sub">Sesuai poster SE MD Competition 2026 dan sheet Bobot_KPI. Project Sarasehan SE dihapus.</p><div class="box" id="tb-bobot"></div></div>
-  <div class="panel"><h2>Aturan skor</h2><div class="box" id="tb-skor"></div></div>
-  <div class="panel"><h2>Catatan data</h2><ul id="catatan"></ul></div>
  </section>
  <footer id="foot"></footer>
 </div><script>
@@ -439,6 +439,21 @@ const kelas=s=>s==null?'na':r1(s)>=S.th?'good':r1(s)>=S.th-10?'warn':'bad';
 const RLBL={0:'%Ach. UE',1:'Gr. Jml AHASS Ach ≥ 100%',2:'Akurasi NMS',3:'%Ach. UE KPB',4:'%Ach. Rev Part',5:'%Ach. Rev Oli',6:'Gr. Salesability',7:'Prod. Pit',8:'Prod. Mek',9:'Cont. ICPD ≥ 10%',10:'%Ach. LCR',11:'Komposisi Training Mek',12:'Google My Business',13:'#Bedah AHASS'}; /* label item di radar */
 const TKET={1:'Gr. Jml AHASS Ach ≥ 100%'}; /* keterangan tambahan nama item di tabel */
 const namaItem=i=>ITEMS[i][0]+(TKET[i]?` <span class="na">(${TKET[i]})</span>`:'');
+const AKSI=[
+ 'Review plan vs aktual UE per AHASS bersama PIC; fokus AHASS < 85% plan: booking servis, reminder servis berkala, aktivasi konsumen yang lama tidak servis.',
+ 'Petakan AHASS yang sudah 85–99% plan dan dorong tembus 100% dengan target mingguan dan pantauan harian.',
+ 'Rekonsiliasi input NMS vs UE aktual tiap minggu; coaching admin AHASS dengan deviasi > 5%.',
+ 'Follow-up konsumen KPB jatuh tempo (data penjualan unit) via telepon/WA; koordinasi dengan dealer H1.',
+ 'Cek ketersediaan part fast-moving dan pastikan SA menawarkan penggantian part saat servis.',
+ 'Pastikan penawaran ganti oli di setiap servis; cek stok oli dan jalankan promo/bundling bila perlu.',
+ 'Coaching SA untuk menaikkan (Part + Oli) per UE ke ≥ Rp 100.000; pantau per AHASS tiap bulan.',
+ 'Atur alokasi pit dan sistem booking agar UE per pit per hari di rentang 8–<10; evaluasi pit idle atau overload.',
+ 'Seimbangkan beban mekanik (UE per mekanik per hari 8–<10); pertimbangkan rotasi atau penambahan mekanik.',
+ 'Jadwalkan kegiatan ICPD rutin (komunitas, fleet, kunjungan) agar kontribusi > 10% dari UE.',
+ 'Pantau produktivitas LCR (FT-FR per hari) per AHASS; coaching kapasitas layanan dan pastikan input WOS lengkap.',
+ 'Jadwalkan training untuk mekanik yang belum terlatih dan dorong sertifikasi TTL 2/3.',
+ 'Dorong konsumen memberi ulasan Google, tanggapi ulasan negatif, dan lengkapi profil GMB AHASS.',
+ 'Jadwalkan pengecatan/pembersihan tampak depan AHASS dan pastikan aktivitasnya tercatat di Motion.'];
 const kItem=s=>s==null?'na':s>=89.95?'good':s>=59.95?'warn':'bad';
 const kAch=v=>v==null?'na':r1(v)>=100?'good':r1(v)>=95?'warn':'bad';
 const WQ={Unggul:'good',Membaik:'s1',Waspada:'warn',Prioritas:'bad'};
@@ -703,6 +718,15 @@ function vProfil(){
  $('es-item').innerHTML=`<table><thead><tr><th class="l">Item</th><th>Kategori</th><th>Bobot</th><th>Skor ${qp()}</th><th>Skor ${QN}</th><th>Rata-rata MD</th><th>Gap vs Rata-rata MD</th><th class="l">Fakta ${QN}</th></tr></thead><tbody>`+ord.map(i=>{const t=ITEMS[i];
   if(!itemAda(i))return `<tr><td class="l">${namaItem(i)}</td><td>${KAT[t[3]].n}</td><td>${t[2]}</td><td colspan="4" class="na-q">Belum ada data</td><td class="w na">—</td></tr>`;
   const v=k.i3[i];return `<tr><td class="l">${namaItem(i)}</td><td>${KAT[t[3]].n}</td><td>${t[2]}</td><td>${nf(k.i2?k.i2[i]:null)}</td><td class="${kItem(v)}"><b>${nf(v)}</b></td><td>${nf(mdk.it[i])}</td><td>${delta(v==null||mdk.it[i]==null?null:v-mdk.it[i])}</td><td class="w">${fakta(k,i)}</td></tr>`}).join('')+'</tbody></table>';
+ {const ada=ITEMS.map((t,i)=>i).filter(i=>itemAda(i)&&k.i3[i]!=null&&!/Belum ada data/.test(fakta(k,i)));
+  const ok=[],ng=[];
+  ada.forEach(i=>{const v=k.i3[i],p=k.i2?k.i2[i]:null,g=mdk.it[i]!=null?v-mdk.it[i]:null,d=p!=null?v-p:null,why=[];
+   if(v>=89.95)why.push(`skor ${nf(v)}`);if(d!=null&&d>=10)why.push(`naik ${sg(d)} dari ${qp()}`);if(g!=null&&g>=10)why.push(`${sg(g)} di atas rata-rata MD`);
+   if(why.length)ok.push({i,s:why.length*100+v,t:`<b>${namaItem(i)}</b>: ${why.join(', ')}.`});
+   if(v<59.95)ng.push({i,s:(100-v)*ITEMS[i][2],t:`<b>${namaItem(i)}</b> (skor ${nf(v)}${g!=null&&g<=-.05?`, <span class="down">${sg(g)}</span> vs MD`:''}${d!=null&&d<=-.05?`, <span class="down">${sg(d)}</span> vs ${qp()}`:''}): ${AKSI[i]}`});});
+  ok.sort((u,v)=>v.s-u.s);ng.sort((u,v)=>v.s-u.s);
+  $('es-rek').innerHTML=`<div class="bx ng"><h4>Perlu pendampingan</h4>${ng.length?`<ul>${ng.slice(0,5).map(o=>`<li>${o.t}</li>`).join('')}</ul>${ng.length>5?`<p class="na" style="font-size:12.5px;margin:4px 0 0">+${ng.length-5} item lain dengan skor < 60.</p>`:''}`:'<p class="na" style="margin:0">Tidak ada item dengan skor di bawah 60.</p>'}</div>`+
+   `<div class="bx ok"><h4>Apresiasi</h4>${ok.length?`<ul>${ok.slice(0,5).map(o=>`<li>${o.t}</li>`).join('')}</ul>`:'<p class="na" style="margin:0">Belum ada item yang menonjol (skor ≥ 90, naik ≥ 10 poin, atau ≥ 10 poin di atas rata-rata MD).</p>'}</div>`;}
 }
 
 /* ---------- Data & Aturan ---------- */
@@ -710,19 +734,6 @@ function vAturan(){
  $('tb-bobot').innerHTML=`<table><thead><tr><th class="l">Kategori</th><th>Bobot kategori</th><th class="l">Item</th><th>Bobot item</th><th class="l">Indikator</th><th>Data di file</th></tr></thead><tbody>`+
   KAT.map((k,ci)=>{const its=ITEMS.map((t,i)=>({t,i})).filter(x=>x.t[3]===ci);return its.map((x,j)=>`<tr>${j===0?`<td class="l" rowspan="${its.length}"><b>${k.n}</b></td><td rowspan="${its.length}">${k.w}</td>`:''}<td class="l">${x.t[0]}</td><td>${x.t[2]}</td><td class="l w">${x.t[4]}</td><td class="${AV[ci]?'y':'n'}">${AV[ci]?'Ada':'Belum'}</td></tr>`).join('')}).join('')+
   `<tr><td class="l"><b>Project Sarasehan SE</b></td><td>0</td><td class="l">Project</td><td>0</td><td class="l w">Dihapus dari penilaian 2026</td><td class="na-q">—</td></tr></tbody><tfoot><tr><td class="l">Total</td><td>100</td><td></td><td>100</td><td></td><td></td></tr></tfoot></table>`;
- $('tb-skor').innerHTML=`<table><thead><tr><th class="l">Item</th><th class="l">Aturan skor</th></tr></thead><tbody>`+ITEMS.map(t=>`<tr><td class="l">${t[0]}</td><td class="l w">${t[5]}</td></tr>`).join('')+'</tbody></table>';
- $('catatan').innerHTML=[
-  "Sumber: spreadsheet \"Data Penilaian TSSC SR\" (dibaca oleh Apps Script) — Data_AHASS (data per AHASS per bulan), Pengaturan (batas, tabel skor, hari kerja, bobot dari Bobot_KPI) dan daftar SE di Rekap_SE kolom A–C. Data dibaca setiap kali dashboard dibuka; spreadsheet tidak perlu dibagikan publik.",
-  "Rekap_SE di spreadsheet hanya menampilkan satu kuartal, jadi dashboard menghitung ulang semua kuartal dengan rumus yang sama seperti sheet Hitung dan Rekap_SE. Hasilnya sudah dicocokkan dengan Rekap_SE Q2 2026: 130 SE, semua skor item dan TOTAL SKOR sama.",
-  "Kuartal muncul otomatis setelah ketiga bulannya terisi (UE aktual nasional > 0). Q1 2026 tidak dinilai karena tidak punya pembanding Q4 2025.",
-  "Overall Score = jumlah (skor item × bobot item) ÷ 100 = TOTAL SKOR Rekap_SE. SE dengan item yang belum bisa dihitung (\"Belum lengkap\" di Rekap_SE) tidak ikut dinilai.",
-  "Growth = Overall Score kuartal yang dipilih dikurangi Overall Score kuartal sebelumnya.",
-  "Pencapaian bulanan (tren) = rata-rata tertimbang %pencapaian UE, KPB, Part dan Oli per bulan dengan bobot item masing-masing.",
-  ...(L.length>K.length?[`${L.length-K.length} SE belum bisa dinilai pada ${esc(QN)} karena belum punya AHASS LCR sehingga skor LCR-nya kosong: ${L.filter(r=>r.s3==null).map(r=>esc(r.se)).join(', ')}.`]:[]),
-  'GMB, Bedah AHASS, dan LCR dinilai dari persentase AHASS yang memenuhi kriteria (sesuai poster). LCR dibatasi 100.',
-  'Produktivitas pit dan mekanik memakai batas 8 sampai di bawah 10 UE per hari.',
-  'Kuadran memakai skor kuartal yang dipilih dan perubahannya dari kuartal sebelumnya: Unggul (≥ batas bawah, naik), Membaik (< batas bawah, naik), Waspada (≥ batas bawah, turun), Prioritas (< batas bawah, turun). Batas bawah overall score bisa diubah di bagian atas.'
- ].map(t=>`<li>${t}</li>`).join('');
 }
 
 /* ---------- kontrol ---------- */
