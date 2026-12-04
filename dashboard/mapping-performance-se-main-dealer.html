@@ -374,13 +374,13 @@ function vRingkasan(){
  const ada=K.filter(r=>r.y!=null).sort((u,v)=>v.y-u.y),naik=K.filter(r=>r.y>0).length;
  const sebut=o=>`<b>${esc(o.n)}</b> (<b>${f1(o.skor)}</b>, ${o.l.length} SE)`;
  const d=skor3-skor2;
- {const kx=ITEMS.map((x,i)=>i).filter(itemAda),rs=[];if(QP)rs.push({n:QP,c:'grey',v:kx.map(i=>NAS.i2[i]),o:.06,w:1.5,d:1});rs.push({n:QN,c:'brand',v:kx.map(i=>NAS.i3[i]),o:.35,w:3});
-  $('katrad-h').textContent=`Radar skor item nasional`;
+ {const kx=ITEMS.map((x,i)=>i).filter(itemAda),rs=[],RL=dalam(K),RI3=rataIt(RL),RI2=rataIt(RL,'i2'),RNM=S.md!==''?esc(D.md[+S.md]):S.reg!==''?'Region '+S.reg:'Nasional';if(QP)rs.push({n:QP,c:'grey',v:kx.map(i=>RI2[i]),o:.06,w:1.5,d:1});rs.push({n:QN,c:'brand',v:kx.map(i=>RI3[i]),o:.35,w:3});
+  $('katrad-h').innerHTML=`Radar Skor Item ${RNM}`;
   $('leg-katrad').innerHTML=[...rs].reverse().map(x=>`<span><i class="sw" style="background:var(--${x.c})${x.d?';opacity:.5':''}"></i>${x.n}</span>`).join('');
-  const kp=$('c-katrad').closest('.panel'),th=$('tb-kat').closest('.box').offsetHeight;{const nm=i=>ITEMS[i][0],sk=kx.map(i=>({i,v:NAS.i3[i],d:QP&&NAS.i3[i]!=null&&NAS.i2[i]!=null?NAS.i3[i]-NAS.i2[i]:null})).filter(o=>o.v!=null);
+  const kp=$('c-katrad').closest('.panel'),th=$('tb-kat').closest('.box').offsetHeight;{const nm=i=>ITEMS[i][0],sk=kx.map(i=>({i,v:RI3[i],d:QP&&RI3[i]!=null&&RI2[i]!=null?RI3[i]-RI2[i]:null})).filter(o=>o.v!=null);
    const kuat=[...sk].sort((u,v)=>v.v-u.v).slice(0,3),lemah=[...sk].sort((u,v)=>u.v-v.v).slice(0,3),gd=sk.filter(o=>o.d!=null&&Math.abs(o.d)>=.05),up=[...gd].filter(o=>o.d>0).sort((u,v)=>v.d-u.d)[0],dn=[...gd].filter(o=>o.d<0).sort((u,v)=>u.d-v.d)[0];
    const ls=a=>a.map(o=>`${nm(o.i)} (${f1(o.v)})`).join(', ');
-   $('katrad-ket').innerHTML=`Skor rata-rata nasional tiap item (0–100); makin ke luar makin baik. Area biru = ${QN}${QP?`, garis putus abu-abu = ${QP}`:''}.<ul><li><b>Terkuat:</b> ${ls(kuat)}</li><li><b>Terlemah:</b> ${ls(lemah)}</li>${QP&&(up||dn)?`<li>${up?`<b>Naik terbesar:</b> ${nm(up.i)} (${sg(up.d)})`:''}${up&&dn?'; ':''}${dn?`<b>Turun terbesar:</b> ${nm(dn.i)} (${sg(dn.d)})`:''}</li>`:''}</ul>`;}
+   $('katrad-ket').innerHTML=`Skor rata-rata tiap item (0–100) untuk ${RNM} (${RL.length} SE); makin ke luar makin baik. Area biru = ${QN}${QP?`, garis putus abu-abu = ${QP}`:''}.<ul><li><b>Terkuat:</b> ${ls(kuat)}</li><li><b>Terlemah:</b> ${ls(lemah)}</li>${QP&&(up||dn)?`<li>${up?`<b>Naik terbesar:</b> ${nm(up.i)} (${sg(up.d)})`:''}${up&&dn?'; ':''}${dn?`<b>Turun terbesar:</b> ${nm(dn.i)} (${sg(dn.d)})`:''}</li>`:''}</ul>`;}
   const RLBL={0:'%Ach. UE',1:'Gr. Jml AHASS Ach ≥ 100%',2:'Akurasi NMS',3:'%Ach. UE KPB',4:'%Ach. Rev Part',5:'%Ach. Rev Oli',6:'Gr. Salesability',7:'Prod. Pit',8:'Prod. Mek',9:'Cont. ICPD ≥ 10%',10:'%Ach. LCR',11:'Komposisi Training Mek',12:'Google My Business',13:'#Bedah AHASS'};radar($('c-katrad'),kx.map(i=>RLBL[i]||ITEMS[i][1]),rs,Math.min(560,Math.round($('c-katrad').clientWidth*.85),Math.max(300,th-($('c-katrad').getBoundingClientRect().top-kp.getBoundingClientRect().top)-$('katrad-ket').offsetHeight-12)),kx.map(i=>ITEMS[i][0]));}
  const mdBtn=o=>`<button class="pick" data-md="${o.md}"><b>${esc(o.n)}</b></button>`;
  const pool2=M.filter(o=>o.l.length>=2),pl=pool2.length?pool2:M,mTop=pl[0],mBot=pl[pl.length-1];
