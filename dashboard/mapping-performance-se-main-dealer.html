@@ -360,13 +360,13 @@ function vRingkasan(){
  const gerak=(f3,f2)=>{if(!QP)return '<span class="na">—</span>';let up=0,dn=0;K.forEach(r=>{const a=f3(r),b=f2(r);if(a==null||b==null)return;if(a-b>=.05)up++;else if(a-b<=-.05)dn++});
   return `<span class="up">▲ ${up}</span> · <span class="down">▼ ${dn}</span>`};
  const sel=(v3,v2)=>`<td class="${kItem(v3)}"><b>${f1(v3)}</b></td><td>${QP?f1(v2):'<span class="na">—</span>'}</td><td>${delta(v3==null||v2==null||!QP?null:v3-v2)}</td>`;
- $('tb-kat').innerHTML=`<table class="kat"><thead><tr><th class="l">Kategori / Item</th><th>Bobot</th><th>Skor ${QN}</th><th>Skor ${QP?qp():'—'}</th><th>Growth</th><th>SE naik · turun</th></tr></thead><tbody>`+
+ $('tb-kat').innerHTML=`<table class="kat"><thead><tr><th class="l">Kategori / Item</th><th>Bobot</th><th>Skor ${QN}</th><th>Skor ${QP?qp():'—'}</th><th>Growth</th><th>Jumlah SE Skor Naik - Turun</th></tr></thead><tbody>`+
   KAT.map((k,ci)=>{const its=ITEMS.map((t,i)=>({t,i})).filter(x=>x.t[3]===ci);
    if(!AV[ci])return `<tr class="kr"><td class="l"><b>${k.n}</b></td><td><b>${k.w}</b></td><td colspan="4" class="na-q">Belum ada data di file (bobot ${k.w} belum ikut dihitung)</td></tr>`;
    return `<tr class="kr"><td class="l"><b>${k.n}</b></td><td><b>${k.w}</b></td>${sel(NAS.c3[ci],NAS.c2[ci])}<td class="sen">${gerak(r=>r.c3&&r.c3[ci],r=>r.c2&&r.c2[ci])}</td></tr>`+
     its.map(x=>`<tr class="ir"><td class="l" title="${esc(x.t[4])}">${x.t[0]}</td><td class="lb">${x.t[2]}</td>${itemAda(x.i)?sel(NAS.i3[x.i],NAS.i2[x.i])+`<td class="sen">${gerak(r=>r.i3&&r.i3[x.i],r=>r.i2&&r.i2[x.i])}</td>`:'<td colspan="4" class="na-q">Belum ada data</td>'}</tr>`).join('')}).join('')+
   `<tr class="tot"><td class="l">Overall Score</td><td>${KAT.reduce((a,k)=>a+k.w,0)}</td><td>${f1(skor3)}</td><td>${QP?f1(skor2):'—'}</td><td>${delta(QP&&skor3!=null&&skor2!=null?skor3-skor2:null)}</td><td class="sen">${gerak(r=>r.s3,r=>r.s2)}</td></tr></tbody></table>`+
-  `<p class="sub" style="font-size:12px;margin:6px 4px 0">Skor = rata-rata SE dinilai (0–100). Bobot item dijumlah = bobot kategori. Growth = skor ${QN} − skor ${QP?qp():'kuartal lalu'} (▲/▼ bila berubah ≥ 0,05). SE naik · turun = jumlah SE yang skornya naik/turun pada baris itu.</p>`;
+  `<p class="sub" style="font-size:12px;margin:6px 4px 0">Skor = rata-rata SE dinilai (0–100). Bobot item dijumlah = bobot kategori. Growth = skor ${QN} − skor ${QP?qp():'kuartal lalu'} (▲/▼ bila berubah ≥ 0,05). Jumlah SE Skor Naik - Turun = jumlah SE yang skornya naik (▲) dan turun (▼) pada baris itu.</p>`;
 
  const besar3=M.filter(o=>o.l.length>=3),top=(besar3.length?besar3:M)[0],bot=(besar3.length?besar3:M).slice(-1)[0],pmax=Math.max(0,...M.map(o=>o.prio)),pm=M.filter(o=>o.prio===pmax).map(o=>o.n).join(', ');
  const ada=K.filter(r=>r.y!=null).sort((u,v)=>v.y-u.y),naik=K.filter(r=>r.y>0).length;
