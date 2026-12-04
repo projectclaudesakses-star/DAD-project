@@ -127,14 +127,14 @@ td.y{color:var(--good);font-weight:700;text-align:center}td.n{color:var(--bad);t
 
 .kat td.bar{min-width:140px;text-align:left}
 .kat .meter{min-width:120px}
-.kat-wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:14px;align-items:stretch}.kat-wrap>.panel{padding:10px 8px 0}.kat-wrap>.panel h3{margin-bottom:2px}@media(max-width:900px){.kat-wrap{grid-template-columns:1fr}}
+.kat-wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:14px;align-items:stretch}.kat-wrap>.panel{padding:10px 8px 0}.kat-wrap>.panel h3{margin-bottom:2px}.radar-ket{font-size:12.5px;line-height:1.5;color:var(--muted);padding:4px 6px 10px;border-top:1px solid var(--line);margin-top:4px}.radar-ket b{color:var(--ink,inherit)}.radar-ket ul{margin:2px 0 0;padding-left:16px}@media(max-width:900px){.kat-wrap{grid-template-columns:1fr}}
 .kat thead th{background:var(--brand);color:#fff;font-weight:700;font-size:12.5px;padding:9px 8px;border-bottom:0}
 .kat tbody td:first-child{background:color-mix(in srgb,var(--brand) 10%,var(--bg))}
 .kat tbody tr.kr td{background:color-mix(in srgb,var(--brand) 12%,var(--bg));border-top:2px solid color-mix(in srgb,var(--brand) 35%,var(--bg))}
 .kat tbody tr.ir td:first-child{background:var(--panel);padding-left:22px;font-size:13px}.kat tbody tr.ir td{font-size:13px}
 .kat tbody tr.ir td.lb{color:var(--muted)}
 .kat tbody tr.tot td{background:var(--brand);color:#fff;font-weight:700;border-top:2px solid var(--brand)}.kat tbody tr.tot td .up,.kat tbody tr.tot td .down,.kat tbody tr.tot td .na{color:#fff}
-.kat td.sen{white-space:nowrap;font-size:12.5px}.kat td.sen .up,.kat td.sen .down{font-weight:700}
+#tb-kat .kat td:not(.l),#tb-kat .kat th:not(.l){text-align:center}.kat td.sen{white-space:nowrap;font-size:12.5px}.kat td.sen .up,.kat td.sen .down{font-weight:700}
 .chipq{display:inline-block;border-radius:4px;padding:1px 8px;font-weight:700;font-size:12px;white-space:nowrap;color:#fff}
 .filters-note{color:var(--muted);font-size:12.5px;margin:0}
 td.na-q{color:var(--muted);text-align:center}
@@ -166,7 +166,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
  <section class="tab" id="t-ringkasan">
   <div class="tiles" id="tiles"></div>
   <div class="panel"><h2>Insight utama</h2><ul class="ins" id="insight"></ul><h2 style="margin-top:16px">Executive Summary</h2><ul class="exsum" id="exsum"></ul></div>
-  <div class="es-sec"><h2>Skor per kategori penilaian</h2><p class="sub">Bobot, skor kuartal terpilih vs kuartal sebelumnya, dan <b>growth</b> untuk tiap <b>kategori</b> beserta <b>item</b> penyusunnya dalam satu tabel. Radar di samping membandingkan skor per item.</p><div class="kat-wrap"><div class="box"><div id="tb-kat"></div></div><div class="panel"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px"><h3 id="katrad-h" style="margin:0"></h3><div class="legend" id="leg-katrad" style="margin:0"></div></div><div class="chart" id="c-katrad"></div></div></div></div>
+  <div class="es-sec"><h2>Skor per kategori penilaian</h2><p class="sub">Bobot, skor kuartal terpilih vs kuartal sebelumnya, dan <b>growth</b> untuk tiap <b>kategori</b> beserta <b>item</b> penyusunnya dalam satu tabel. Radar di samping membandingkan skor per item.</p><div class="kat-wrap"><div class="box"><div id="tb-kat"></div></div><div class="panel"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px"><h3 id="katrad-h" style="margin:0"></h3><div class="legend" id="leg-katrad" style="margin:0"></div></div><div class="chart" id="c-katrad"></div><div class="radar-ket" id="katrad-ket"></div></div></div></div>
   <div class="es-sec"><h2>Trend Pencapaian Per Quartal</h2>
    <p class="sub">Perkembangan Overall Score SE dari kuartal ke kuartal.</p>
    <div class="two" style="margin-top:8px">
@@ -535,7 +535,7 @@ function vRingkasan(){
  const gerak=(f3,f2)=>{if(!QP)return '<span class="na">—</span>';let up=0,dn=0;K.forEach(r=>{const a=f3(r),b=f2(r);if(a==null||b==null)return;if(a-b>=.05)up++;else if(a-b<=-.05)dn++});
   return `<span class="up">▲ ${up}</span> · <span class="down">▼ ${dn}</span>`};
  const sel=(v3,v2)=>`<td class="${kItem(v3)}"><b>${f1(v3)}</b></td><td>${QP?f1(v2):'<span class="na">—</span>'}</td><td>${delta(v3==null||v2==null||!QP?null:v3-v2)}</td>`;
- $('tb-kat').innerHTML=`<table class="kat"><thead><tr><th class="l">Kategori / Item</th><th>Bobot</th><th>Skor ${QN}</th><th>Skor ${QP?qp():'—'}</th><th>Growth</th><th>Jumlah SE Skor Naik - Turun</th></tr></thead><tbody>`+
+ $('tb-kat').innerHTML=`<table class="kat"><thead><tr><th class="l">Kategori / Item</th><th>Bobot</th><th>Skor ${QN}</th><th>Skor ${QP?qp():'—'}</th><th>Growth</th><th class="sen">Jumlah SE Skor Naik - Turun</th></tr></thead><tbody>`+
   KAT.map((k,ci)=>{const its=ITEMS.map((t,i)=>({t,i})).filter(x=>x.t[3]===ci);
    if(!AV[ci])return `<tr class="kr"><td class="l"><b>${k.n}</b></td><td><b>${k.w}</b></td><td colspan="4" class="na-q">Belum ada data di file (bobot ${k.w} belum ikut dihitung)</td></tr>`;
    return `<tr class="kr"><td class="l"><b>${k.n}</b></td><td><b>${k.w}</b></td>${sel(NAS.c3[ci],NAS.c2[ci])}<td class="sen">${gerak(r=>r.c3&&r.c3[ci],r=>r.c2&&r.c2[ci])}</td></tr>`+
@@ -550,7 +550,11 @@ function vRingkasan(){
  {const kx=ITEMS.map((x,i)=>i).filter(itemAda),rs=[];if(QP)rs.push({n:QP,c:'grey',v:kx.map(i=>NAS.i2[i]),o:.06,w:1.5,d:1});rs.push({n:QN,c:'brand',v:kx.map(i=>NAS.i3[i]),o:.35,w:3});
   $('katrad-h').textContent=`Radar skor item nasional`;
   $('leg-katrad').innerHTML=[...rs].reverse().map(x=>`<span><i class="sw" style="background:var(--${x.c})${x.d?';opacity:.5':''}"></i>${x.n}</span>`).join('');
-  const kp=$('c-katrad').closest('.panel'),th=$('tb-kat').closest('.box').offsetHeight;const RLBL={0:'%Ach. UE',1:'Gr. Jml AHASS Ach ≥ 100%',2:'Akurasi NMS',3:'%Ach. UE KPB',4:'%Ach. Rev Part',5:'%Ach. Rev Oli',6:'Gr. Salesability',7:'Prod. Pit',8:'Prod. Mek',9:'Cont. ICPD ≥ 10%',10:'%Ach. LCR',11:'Komposisi Training Mek',12:'Google My Business',13:'#Bedah AHASS'};radar($('c-katrad'),kx.map(i=>RLBL[i]||ITEMS[i][1]),rs,Math.min(560,Math.max(300,th-($('c-katrad').getBoundingClientRect().top-kp.getBoundingClientRect().top)-6)),kx.map(i=>ITEMS[i][0]));}
+  const kp=$('c-katrad').closest('.panel'),th=$('tb-kat').closest('.box').offsetHeight;{const nm=i=>ITEMS[i][0],sk=kx.map(i=>({i,v:NAS.i3[i],d:QP&&NAS.i3[i]!=null&&NAS.i2[i]!=null?NAS.i3[i]-NAS.i2[i]:null})).filter(o=>o.v!=null);
+   const kuat=[...sk].sort((u,v)=>v.v-u.v).slice(0,3),lemah=[...sk].sort((u,v)=>u.v-v.v).slice(0,3),gd=sk.filter(o=>o.d!=null&&Math.abs(o.d)>=.05),up=[...gd].filter(o=>o.d>0).sort((u,v)=>v.d-u.d)[0],dn=[...gd].filter(o=>o.d<0).sort((u,v)=>u.d-v.d)[0];
+   const ls=a=>a.map(o=>`${nm(o.i)} (${f1(o.v)})`).join(', ');
+   $('katrad-ket').innerHTML=`Skor rata-rata nasional tiap item (0–100); makin ke luar makin baik. Area biru = ${QN}${QP?`, garis putus abu-abu = ${QP}`:''}.<ul><li><b>Terkuat:</b> ${ls(kuat)}</li><li><b>Terlemah:</b> ${ls(lemah)}</li>${QP&&(up||dn)?`<li>${up?`<b>Naik terbesar:</b> ${nm(up.i)} (${sg(up.d)})`:''}${up&&dn?'; ':''}${dn?`<b>Turun terbesar:</b> ${nm(dn.i)} (${sg(dn.d)})`:''}</li>`:''}</ul>`;}
+  const RLBL={0:'%Ach. UE',1:'Gr. Jml AHASS Ach ≥ 100%',2:'Akurasi NMS',3:'%Ach. UE KPB',4:'%Ach. Rev Part',5:'%Ach. Rev Oli',6:'Gr. Salesability',7:'Prod. Pit',8:'Prod. Mek',9:'Cont. ICPD ≥ 10%',10:'%Ach. LCR',11:'Komposisi Training Mek',12:'Google My Business',13:'#Bedah AHASS'};radar($('c-katrad'),kx.map(i=>RLBL[i]||ITEMS[i][1]),rs,Math.min(560,Math.round($('c-katrad').clientWidth*.85),Math.max(300,th-($('c-katrad').getBoundingClientRect().top-kp.getBoundingClientRect().top)-$('katrad-ket').offsetHeight-12)),kx.map(i=>ITEMS[i][0]));}
  const mdBtn=o=>`<button class="pick" data-md="${o.md}"><b>${esc(o.n)}</b></button>`;
  const pool2=M.filter(o=>o.l.length>=2),pl=pool2.length?pool2:M,mTop=pl[0],mBot=pl[pl.length-1];
  const mg=M.filter(o=>o.skor2!=null).map(o=>({o,g:o.skor-o.skor2})),mUp=mg.filter(x=>x.g>=.05).sort((u,v)=>v.g-u.g),mDn=mg.filter(x=>x.g<=-.05).sort((u,v)=>u.g-v.g);
