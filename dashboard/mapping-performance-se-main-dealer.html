@@ -527,9 +527,9 @@ function vProfil(){
  const batang=v=>cl(v,0,103)/103*100;
  $('es-kat').innerHTML=KAT.map((t,i)=>{if(!AV[i])return `<div class="item"><span>${t.n} <span class="na">(${t.w})</span></span><span class="na">Belum ada data</span><span></span></div>`;const v=k.c3[i],w=mdk.c3[i];return `<div class="item"><span>${t.n} <span class="na">(${t.w})</span></span><span class="track">${v==null?'':`<i class="isi" style="width:${batang(v)}%;background:var(--${kItem(v)})"></i>`}${w==null?'':`<i class="mk" style="left:calc(${batang(w)}% - 1px)"></i>`}</span><span style="text-align:right">${nf(v)} / ${nf(w)}</span></div>`}).join('');
  const ord=ITEMS.map((t,i)=>i).sort((u,v)=>ITEMS[u][3]-ITEMS[v][3]||u-v);
- $('es-item').innerHTML=`<table><thead><tr><th class="l">Item</th><th>Kategori</th><th>Bobot</th><th>Skor ${qp()}</th><th>Skor ${QN}</th><th>Rata-rata MD</th><th>Poin hilang</th><th class="l">Fakta ${QN}</th></tr></thead><tbody>`+ord.map(i=>{const t=ITEMS[i];
+ $('es-item').innerHTML=`<table><thead><tr><th class="l">Item</th><th>Kategori</th><th>Bobot</th><th>Skor ${qp()}</th><th>Skor ${QN}</th><th>Rata-rata MD</th><th>Gap vs Rata-rata MD</th><th class="l">Fakta ${QN}</th></tr></thead><tbody>`+ord.map(i=>{const t=ITEMS[i];
   if(!itemAda(i))return `<tr><td class="l">${namaItem(i)}</td><td>${KAT[t[3]].n}</td><td>${t[2]}</td><td colspan="4" class="na-q">Belum ada data</td><td class="w na">—</td></tr>`;
-  const v=k.i3[i];return `<tr><td class="l">${namaItem(i)}</td><td>${KAT[t[3]].n}</td><td>${t[2]}</td><td>${nf(k.i2?k.i2[i]:null)}</td><td class="${kItem(v)}"><b>${nf(v)}</b></td><td>${nf(mdk.it[i])}</td><td>${f1(v==null?null:Math.max(0,100-v)*t[2]/100)}</td><td class="w">${fakta(k,i)}</td></tr>`}).join('')+'</tbody></table>';
+  const v=k.i3[i];return `<tr><td class="l">${namaItem(i)}</td><td>${KAT[t[3]].n}</td><td>${t[2]}</td><td>${nf(k.i2?k.i2[i]:null)}</td><td class="${kItem(v)}"><b>${nf(v)}</b></td><td>${nf(mdk.it[i])}</td><td>${delta(v==null||mdk.it[i]==null?null:v-mdk.it[i])}</td><td class="w">${fakta(k,i)}</td></tr>`}).join('')+'</tbody></table>';
 }
 
 /* ---------- Data & Aturan ---------- */
