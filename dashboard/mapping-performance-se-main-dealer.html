@@ -199,7 +199,8 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
   <div class="es-sec" id="es-profil"><h2 id="es-judul"></h2><p id="es-teks"></p>
    <div class="bar"><label for="es-se">Pilih SE<select id="es-se"></select></label></div>
    <div class="two"><div class="panel"><h3 id="es-rad-h">Radar pencapaian bulanan (%)</h3><div class="legend" id="leg-es"></div><div class="chart" id="c-es"></div></div>
-    <div class="panel"><h3 id="es-kat-h"></h3><p class="sub" id="es-kat-sub"></p><div id="es-kat"></div></div></div>
+    <div class="panel"><h3 id="es-radi-h"></h3><div class="legend" id="leg-esi"></div><div class="chart" id="c-esi"></div></div></div>
+   <div class="panel" style="margin-top:14px"><h3 id="es-kat-h"></h3><p class="sub" id="es-kat-sub"></p><div id="es-kat"></div></div>
    <div class="panel" style="margin-top:14px"><h3>Rincian item</h3><div class="box" id="es-item"></div></div>
   </div>
  </section>
@@ -262,6 +263,9 @@ function siapkan(){
 }
 const kuadran=r=>r.s3==null||r.y==null?null:r1(r.s3)>=S.th?(r1(r.y)>=0?'Unggul':'Waspada'):(r1(r.y)>=0?'Membaik':'Prioritas');
 const kelas=s=>s==null?'na':r1(s)>=S.th?'good':r1(s)>=S.th-10?'warn':'bad';
+const RLBL={0:'%Ach. UE',1:'Gr. Jml AHASS Ach ≥ 100%',2:'Akurasi NMS',3:'%Ach. UE KPB',4:'%Ach. Rev Part',5:'%Ach. Rev Oli',6:'Gr. Salesability',7:'Prod. Pit',8:'Prod. Mek',9:'Cont. ICPD ≥ 10%',10:'%Ach. LCR',11:'Komposisi Training Mek',12:'Google My Business',13:'#Bedah AHASS'}; /* label item di radar */
+const TKET={1:'Gr. Jml AHASS Ach ≥ 100%'}; /* keterangan tambahan nama item di tabel */
+const namaItem=i=>ITEMS[i][0]+(TKET[i]?` <span class="na">(${TKET[i]})</span>`:'');
 const kItem=s=>s==null?'na':s>=89.95?'good':s>=59.95?'warn':'bad';
 const kAch=v=>v==null?'na':r1(v)>=100?'good':r1(v)>=95?'warn':'bad';
 const WQ={Unggul:'good',Membaik:'s1',Waspada:'warn',Prioritas:'bad'};
@@ -361,13 +365,12 @@ function vRingkasan(){
  /* tabel kategori + item: bobot, skor kuartal terpilih vs pembanding, growth, jumlah SE naik/turun */
  const gerak=(f3,f2)=>{if(!QP)return '<span class="na">—</span>';let up=0,dn=0;K.forEach(r=>{const a=f3(r),b=f2(r);if(a==null||b==null)return;if(a-b>=.05)up++;else if(a-b<=-.05)dn++});
   return `<span class="up">▲ ${up}</span> · <span class="down">▼ ${dn}</span>`};
- const TKET={1:'Gr. Jml AHASS Ach ≥ 100%'}; /* keterangan tambahan nama item di tabel */
  const sel=(v3,v2)=>`<td class="${kItem(v3)}"><b>${f1(v3)}</b></td><td>${QP?f1(v2):'<span class="na">—</span>'}</td><td>${delta(v3==null||v2==null||!QP?null:v3-v2)}</td>`;
  $('tb-kat').innerHTML=`<table class="kat"><thead><tr><th class="l">Kategori / Item</th><th>Bobot</th><th>Skor ${QN}</th><th>Skor ${QP?qp():'—'}</th><th>Growth</th><th class="sen">Jumlah SE Skor Naik - Turun</th></tr></thead><tbody>`+
   KAT.map((k,ci)=>{const its=ITEMS.map((t,i)=>({t,i})).filter(x=>x.t[3]===ci);
    if(!AV[ci])return `<tr class="kr"><td class="l"><b>${k.n}</b></td><td><b>${k.w}</b></td><td colspan="4" class="na-q">Belum ada data di file (bobot ${k.w} belum ikut dihitung)</td></tr>`;
    return `<tr class="kr"><td class="l"><b>${k.n}</b></td><td><b>${k.w}</b></td>${sel(NAS.c3[ci],NAS.c2[ci])}<td class="sen">${gerak(r=>r.c3&&r.c3[ci],r=>r.c2&&r.c2[ci])}</td></tr>`+
-    its.map(x=>`<tr class="ir"><td class="l" title="${esc(x.t[4])}">${x.t[0]}${TKET[x.i]?` <span class="na">(${TKET[x.i]})</span>`:''}</td><td class="lb">${x.t[2]}</td>${itemAda(x.i)?sel(NAS.i3[x.i],NAS.i2[x.i])+`<td class="sen">${gerak(r=>r.i3&&r.i3[x.i],r=>r.i2&&r.i2[x.i])}</td>`:'<td colspan="4" class="na-q">Belum ada data</td>'}</tr>`).join('')}).join('')+
+    its.map(x=>`<tr class="ir"><td class="l" title="${esc(x.t[4])}">${namaItem(x.i)}</td><td class="lb">${x.t[2]}</td>${itemAda(x.i)?sel(NAS.i3[x.i],NAS.i2[x.i])+`<td class="sen">${gerak(r=>r.i3&&r.i3[x.i],r=>r.i2&&r.i2[x.i])}</td>`:'<td colspan="4" class="na-q">Belum ada data</td>'}</tr>`).join('')}).join('')+
   `<tr class="tot"><td class="l">Overall Score</td><td>${KAT.reduce((a,k)=>a+k.w,0)}</td><td>${f1(skor3)}</td><td>${QP?f1(skor2):'—'}</td><td>${delta(QP&&skor3!=null&&skor2!=null?skor3-skor2:null)}</td><td class="sen">${gerak(r=>r.s3,r=>r.s2)}</td></tr></tbody></table>`+
   `<p class="sub" style="font-size:12px;margin:6px 4px 0">Skor = rata-rata SE dinilai (0–100). Bobot item dijumlah = bobot kategori. Growth = skor ${QN} − skor ${QP?qp():'kuartal lalu'} (▲/▼ bila berubah ≥ 0,05). Jumlah SE Skor Naik - Turun = jumlah SE yang skornya naik (▲) dan turun (▼) pada baris itu.</p>`;
 
@@ -378,7 +381,7 @@ function vRingkasan(){
  {const kx=ITEMS.map((x,i)=>i).filter(itemAda),rs=[],RL=dalam(K),RI3=rataIt(RL),RI2=rataIt(RL,'i2'),RNM=S.md!==''?esc(D.md[+S.md]):S.reg!==''?'Region '+S.reg:'Nasional';if(QP)rs.push({n:QP,c:'grey',v:kx.map(i=>RI2[i]),o:.06,w:1.5,d:1});rs.push({n:QN,c:'brand',v:kx.map(i=>RI3[i]),o:.35,w:3});
   $('katrad-h').innerHTML=`Radar Skor Item ${RNM}`;
   $('leg-katrad').innerHTML=[...rs].reverse().map(x=>`<span><i class="sw" style="background:var(--${x.c})${x.d?';opacity:.5':''}"></i>${x.n}</span>`).join('');
-  const kp=$('c-katrad').closest('.panel'),th=$('tb-kat').closest('.box').offsetHeight;const RLBL={0:'%Ach. UE',1:'Gr. Jml AHASS Ach ≥ 100%',2:'Akurasi NMS',3:'%Ach. UE KPB',4:'%Ach. Rev Part',5:'%Ach. Rev Oli',6:'Gr. Salesability',7:'Prod. Pit',8:'Prod. Mek',9:'Cont. ICPD ≥ 10%',10:'%Ach. LCR',11:'Komposisi Training Mek',12:'Google My Business',13:'#Bedah AHASS'};
+  const kp=$('c-katrad').closest('.panel'),th=$('tb-kat').closest('.box').offsetHeight;
   {const nm=i=>RLBL[i]||ITEMS[i][1],sk=kx.map(i=>({i,v:RI3[i],d:QP&&RI3[i]!=null&&RI2[i]!=null?RI3[i]-RI2[i]:null})).filter(o=>o.v!=null);
    const kuat=[...sk].sort((u,v)=>v.v-u.v).slice(0,3),lemah=[...sk].sort((u,v)=>u.v-v.v).slice(0,3),gd=sk.filter(o=>o.d!=null&&Math.abs(o.d)>=.05),up=[...gd].filter(o=>o.d>0).sort((u,v)=>v.d-u.d)[0],dn=[...gd].filter(o=>o.d<0).sort((u,v)=>u.d-v.d)[0];
    const ls=a=>a.map(o=>`${nm(o.i)} (${f1(o.v)})`).join(', ');
@@ -516,13 +519,17 @@ function vProfil(){
  const sp=[{n:'Average Nasional',c:'s2',v:kx.map(i=>NAS.c3[i])},{n:k.se,c:'s1',v:kx.map(i=>k.c3[i])}];
  $('es-rad-h').textContent=`Radar skor kategori ${QN}: SE vs Average Nasional`;
  $('leg-es').innerHTML=[...sp].reverse().map(x=>`<span><i class="sw" style="background:var(--${x.c})"></i>${esc(x.n)}</span>`).join('');
- radar($('c-es'),kx.map(i=>KAT[i].n),sp);
+ radar($('c-es'),kx.map(i=>KAT[i].n),sp,380);
+ {const ix=ITEMS.map((x,i)=>i).filter(itemAda),si=[{n:'Average Nasional',c:'s2',v:ix.map(i=>NAS.i3[i])},{n:k.se,c:'s1',v:ix.map(i=>k.i3?k.i3[i]:null)}];
+  $('es-radi-h').textContent=`Radar skor item ${QN}: SE vs Average Nasional`;
+  $('leg-esi').innerHTML=$('leg-es').innerHTML;
+  radar($('c-esi'),ix.map(i=>RLBL[i]||ITEMS[i][1]),si,380);}
  const batang=v=>cl(v,0,103)/103*100;
  $('es-kat').innerHTML=KAT.map((t,i)=>{if(!AV[i])return `<div class="item"><span>${t.n} <span class="na">(${t.w})</span></span><span class="na">Belum ada data</span><span></span></div>`;const v=k.c3[i],w=mdk.c3[i];return `<div class="item"><span>${t.n} <span class="na">(${t.w})</span></span><span class="track">${v==null?'':`<i class="isi" style="width:${batang(v)}%;background:var(--${kItem(v)})"></i>`}${w==null?'':`<i class="mk" style="left:calc(${batang(w)}% - 1px)"></i>`}</span><span style="text-align:right">${nf(v)} / ${nf(w)}</span></div>`}).join('');
  const ord=ITEMS.map((t,i)=>i).sort((u,v)=>ITEMS[u][3]-ITEMS[v][3]||u-v);
  $('es-item').innerHTML=`<table><thead><tr><th class="l">Item</th><th>Kategori</th><th>Bobot</th><th>Skor ${qp()}</th><th>Skor ${QN}</th><th>Rata-rata MD</th><th>Poin hilang</th><th class="l">Fakta ${QN}</th></tr></thead><tbody>`+ord.map(i=>{const t=ITEMS[i];
-  if(!itemAda(i))return `<tr><td class="l">${t[0]}</td><td>${KAT[t[3]].n}</td><td>${t[2]}</td><td colspan="4" class="na-q">Belum ada data</td><td class="w na">—</td></tr>`;
-  const v=k.i3[i];return `<tr><td class="l">${t[0]}</td><td>${KAT[t[3]].n}</td><td>${t[2]}</td><td>${nf(k.i2?k.i2[i]:null)}</td><td class="${kItem(v)}"><b>${nf(v)}</b></td><td>${nf(mdk.it[i])}</td><td>${f1(v==null?null:Math.max(0,100-v)*t[2]/100)}</td><td class="w">${fakta(k,i)}</td></tr>`}).join('')+'</tbody></table>';
+  if(!itemAda(i))return `<tr><td class="l">${namaItem(i)}</td><td>${KAT[t[3]].n}</td><td>${t[2]}</td><td colspan="4" class="na-q">Belum ada data</td><td class="w na">—</td></tr>`;
+  const v=k.i3[i];return `<tr><td class="l">${namaItem(i)}</td><td>${KAT[t[3]].n}</td><td>${t[2]}</td><td>${nf(k.i2?k.i2[i]:null)}</td><td class="${kItem(v)}"><b>${nf(v)}</b></td><td>${nf(mdk.it[i])}</td><td>${f1(v==null?null:Math.max(0,100-v)*t[2]/100)}</td><td class="w">${fakta(k,i)}</td></tr>`}).join('')+'</tbody></table>';
 }
 
 /* ---------- Data & Aturan ---------- */
