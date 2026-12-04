@@ -227,9 +227,9 @@ const SHEET_ID='1pMRyKHDFJPqyg6V0Eyv3pTNPzjHQ0GJC9mQPQ6f7oBA';
 /* Rentang yang dibaca. Setiap rentang dipilih supaya satu kolom berisi satu jenis nilai
    (angka atau teks), karena endpoint CSV Google mengosongkan jenis minoritas. */
 const REQ={
- ahass:['Data_AHASS','A5:GL4604','select * where A is not null'],
- a27:['Data_AHASS_2027','A5:JH4604','select * where A is not null'],
- area:[['Penugasan_Bulanan','AreaSE_Bulanan'],'A5:AA4604','select * where A is not null'],
+ ahass:['Data_AHASS','A5:GL','select * where A is not null'],
+ a27:['Data_AHASS_2027','A5:JH','select * where A is not null'],
+ area:[['Penugasan_Bulanan','AreaSE_Bulanan'],'A5:AA','select * where A is not null'],
  se:['Rekap_SE','A6:BP205','select A,B,C,BP where A is not null'],
  opsi:['Pengaturan','B12:B13'], batas:['Pengaturan','B16:B23'], tabel:['Pengaturan','A45:B97'],
  metode:['Pengaturan','B103:B103'], bedah:['Pengaturan','B104:B104'], minbln:['Pengaturan','B116:B116'], gmb27:['Pengaturan','B119:B120'],
@@ -264,7 +264,8 @@ function tabelSkor(rows){
  const blok=(a,b)=>{const o=[];for(let i=a;i<=b;i++){const r=rows[i-45]||[];let x=num(r[0]);const y=num(r[1]);if(y==null)continue;if(x==null)x=-1e99;o.push([x,y])}return o};
  return {ACH:blok(45,50),NMS:blok(53,56),GR:blok(59,62),PCL:blok(65,68),PU:blok(71,74),TRU:blok(77,80),TTL:blok(83,86),GMB:blok(89,92),BED:blok(95,97)};
 }
-const lookup=(x,t)=>{let r=null;for(const[a,b]of t)if(x>=a)r=b;return r}; /* LOOKUP Sheets: batas terbesar ≤ x */
+const P15=v=>typeof v==='number'&&isFinite(v)&&v!==0?+v.toPrecision(15):v; /* spreadsheet membandingkan angka dengan 15 digit */
+const lookup=(x,t)=>{x=P15(x);let r=null;for(const[a,b]of t)if(x>=a)r=b;return r}; /* LOOKUP Sheets: batas terbesar ≤ x */
 
 /* Kolom (indeks 0) blok bulanan di Data_AHASS / Data_AHASS_2027 */
 const C={uep:8,uea:20,nms:32,kpbp:44,kpba:56,partp:68,parta:80,oilp:92,oila:104,icpd:116,lcr:128,pit:140,mek:152,bed:164,
@@ -347,14 +348,14 @@ function bangun(raw,opsiUji){
   o.kpbp=[0,1,2].map(i=>pl(C.kpbp,i));o.kpba=[0,1,2].map(i=>V(x,C.kpba,b6+i));
   o.partp=[0,1,2].map(i=>pl(C.partp,i));o.parta=[0,1,2].map(i=>V(x,C.parta,b6+i));
   o.oilp=[0,1,2].map(i=>pl(C.oilp,i));o.oila=[0,1,2].map(i=>V(x,C.oila,b6+i));
-  const cl=(p,a)=>p===0&&a===0?0:p===0?1:a/p>=1?1:0;
+  const cl=(p,a)=>p===0&&a===0?0:p===0?1:P15(a/p)>=1?1:0;
   o.clP=cl(Gp,H);o.clC=cl(E,F);
-  o.saP=H===0?0:(s3(C.parta,b7)+s3(C.oila,b7))/H>=P.sales?1:0;
-  o.saC=F===0?0:(s3(C.parta,b6)+s3(C.oila,b6))/F>=P.sales?1:0;
-  const prod=(c,i)=>{const m=b6+i,u=V(x,c,m),h=HK[m-1]||0;if(u===0||h===0)return 0;const v=o.uea[i]/u/h;return v>=P.pmin&&v<P.pmax?1:0};
+  o.saP=H===0?0:P15((s3(C.parta,b7)+s3(C.oila,b7))/H)>=P.sales?1:0;
+  o.saC=F===0?0:P15((s3(C.parta,b6)+s3(C.oila,b6))/F)>=P.sales?1:0;
+  const prod=(c,i)=>{const m=b6+i,u=V(x,c,m),h=HK[m-1]||0;if(u===0||h===0)return 0;const v=P15(o.uea[i]/u/h);return v>=P.pmin&&v<P.pmax?1:0};
   o.pit2=prod(C.pit,1);o.pit3=prod(C.pit,2);o.mek2=prod(C.mek,1);o.mek3=prod(C.mek,2);
-  o.icP=H===0?0:s3(C.icpd,b7)/H>=P.icpd?1:0;o.icC=F===0?0:s3(C.icpd,b6)/F>=P.icpd?1:0;
-  o.lcP=s3(C.lcr,b7)/P.lcrHari>=P.lcrMin?1:0;o.lcC=s3(C.lcr,b6)/P.lcrHari>=P.lcrMin?1:0;
+  o.icP=H===0?0:P15(s3(C.icpd,b7)/H)>=P.icpd?1:0;o.icC=F===0?0:P15(s3(C.icpd,b6)/F)>=P.icpd?1:0;
+  o.lcP=P15(s3(C.lcr,b7)/P.lcrHari)>=P.lcrMin?1:0;o.lcC=P15(s3(C.lcr,b6)/P.lcrHari)>=P.lcrMin?1:0;
   o.lcF=x.lcrF[y];o.excl=x.excl[y];
   /* kolom kuartalan (training, GMB) dari sheet tahun dinilai */
   const rowY=y?x.r7:x.r;const kq=c=>{if(!rowY)return '';const v=rowY[c+b8-1];return v==null?'':v};
@@ -377,12 +378,12 @@ function bangun(raw,opsiUji){
   else{const bt=st==='H23'?g27.H23:g27.H123;o.gmbL=cp!=null&&bt!=null&&cp>=bt?1:0}
   /* Bedah */
   const bv=[Vn(x,C.bed,b6+1),Vn(x,C.bed,b6+2)].filter(v=>v!=null);
-  if(!bv.length){o.bedL=0;o.bedS=0}else{const av=bv.reduce((s,v)=>s+v,0)/bv.length;o.bedL=av>=bedMin?1:0;o.bedS=lookup(av,TB.BED)}
+  if(!bv.length){o.bedL=0;o.bedS=0}else{const av=bv.reduce((s,v)=>s+v,0)/bv.length;o.bedL=P15(av)>=bedMin?1:0;o.bedS=lookup(av,TB.BED)}
   /* item baru (hanya bulan 2027) */
   o.baru=[[C.b1p,C.b1a],[C.b2p,C.b2a],[C.b3p,C.b3a]].map(([cp_,ca])=>({p:[0,1,2].map(i=>b6+i<=12?0:V(x,cp_,b6+i)),a:[0,1,2].map(i=>b6+i<=12?0:V(x,ca,b6+i))}));
   return o;
  }
- const gp=(prev,cur,porsi,full,tbl)=>{if(porsi==null)return null;if(prev===0&&cur===0)return 0;if(cur===full)return 100;
+ const gp=(prev,cur,porsi,full,tbl)=>{if(porsi==null)return null;if(prev===0&&cur===0)return 0;if(P15(cur)===P15(full))return 100;
   const g=prev===0?1:cur/prev-1;return .3*(g<=0?0:lookup(g,TB.GR))+.7*(porsi<=0?0:lookup(porsi,tbl))};
 
  /* --- SE --- */
