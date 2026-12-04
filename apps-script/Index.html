@@ -559,7 +559,7 @@ function pakaiTahun(y){const t=D&&D.th&&D.th[y];if(!t)return;
  const g=D.param&&D.param.gmb27;
  ITEMS[12][4]=y&&g?`%AHASS dengan rating Google My Business ≥ ${nf(g.H123,1)} (H123) / ≥ ${nf(g.H23,1)} (H23)`:GMB_DEF;}
 
-let D,L,K,M,NAS;
+let D,L,K,KA,M,NAS;
 function prov(c,y){if(!c)return null;const th=D.th&&D.th[y],w=th?th.kw:KAT.map(k=>k.w);let x=0,t=0;for(let i=0;i<c.length;i++){if(!(w[i]>0))continue;if(c[i]==null)return null;x+=c[i]*w[i];t+=w[i]}return t?x/t:null}
 /* kategori kuartal pembanding diselaraskan dengan nama kategori kuartal dipilih (bisa beda tahun) */
 const katKe=(b,y)=>{if(!b)return null;if(!D.th||b.th==null||b.th===y)return b.cat;const nm=D.th[b.th].kat;return KAT.map(k=>{const j=nm.indexOf(k.n);return j<0?null:b.cat[j]})};
@@ -569,6 +569,7 @@ function siapkan(){
  L=[];D.se.forEach((s,i)=>{const c=s.d[QN];if(!c)return;const b=QP?s.d[QP]:null,s3=prov(c.cat,c.th),s2=b?prov(b.cat,b.th):null;
   L.push({a:i,se:s.n,md:c.md,mdn:D.md[c.md],reg:s.reg,n:c.a,h123:c.h123,h23:c.h23,s3,s2,y:s3!=null&&s2!=null?s3-s2:null,c3:c.cat,c2:katKe(b,YQ),pindah:c.pindah,i3:c.it,i2:b?b.it:null,ach:c.ach,r3:c.raw,r2:b?b.raw:null})});
  K=L.filter(r=>r.s3!=null&&(S.reg===''||r.reg===+S.reg));
+ KA=L.filter(r=>S.reg===''||r.reg===+S.reg); /* rata-rata item: semua SE yang punya skor item (sama seperti AVERAGE kolom skor di Rekap_SE) */
 }
 const kuadran=r=>r.s3==null||r.y==null?null:r1(r.s3)>=S.th?(r1(r.y)>=0?'Unggul':'Waspada'):(r1(r.y)>=0?'Membaik':'Prioritas');
 const kelas=s=>s==null?'na':r1(s)>=S.th?'good':r1(s)>=S.th-10?'warn':'bad';
@@ -673,11 +674,11 @@ function hitungM(){
  K.forEach(r=>r.q=kuadran(r));
  const bl=v=>Math.round(v*10),rank=(r,l)=>1+l.filter(o=>bl(o.s3)>bl(r.s3)).length;
  K.forEach(r=>{const l=K.filter(o=>o.md===r.md);r.rn=rank(r,K);r.dn=K.length;r.rm=rank(r,l);r.dm=l.length});
- M=[...new Set(K.map(r=>r.md))].map(md=>{const l=K.filter(r=>r.md===md),c3=rataKat(l),it=rataIt(l);
+ M=[...new Set(K.map(r=>r.md))].map(md=>{const l=K.filter(r=>r.md===md),la=KA.filter(r=>r.md===md),c3=rataKat(la),it=rataIt(la);
   const lemah=c3.map((v,i)=>({v,i,h:v==null||!AV[i]?null:Math.max(0,100-v)*KAT[i].w/100})).filter(o=>o.h!=null).sort((u,v)=>v.h-u.h)[0];
   return {md,n:D.md[md],l,c3,it,lemah,ach:rataBln(l),skor:mean(l.map(r=>r.s3)),skor2:mean(l.map(r=>r.s2)),mom:mean(l.map(r=>r.y)),bawah:l.filter(r=>r.s3!=null&&r1(r.s3)<S.th).length,prio:l.filter(r=>r.q==='Prioritas').length}}).sort((u,v)=>v.skor-u.skor);
  M.forEach(o=>o.rank=1+M.filter(u=>r1(u.skor)>r1(o.skor)).length);
- NAS={ach:rataBln(K),c3:rataKat(K),c2:rataKat(K,'c2'),i3:rataIt(K),i2:rataIt(K,'i2')};
+ NAS={ach:rataBln(K),c3:rataKat(KA),c2:rataKat(KA,'c2'),i3:rataIt(KA),i2:rataIt(KA,'i2')};
 }
 
 /* ---------- Executive Summary ---------- */
@@ -702,7 +703,7 @@ function vRingkasan(){
  const ada=K.filter(r=>r.y!=null).sort((u,v)=>v.y-u.y),naik=K.filter(r=>r.y>0).length;
  const sebut=o=>`<b>${esc(o.n)}</b> (<b>${f1(o.skor)}</b>, ${o.l.length} SE)`;
  const d=skor3-skor2;
- {const kx=ITEMS.map((x,i)=>i).filter(itemAda),rs=[],RL=dalam(K),RI3=rataIt(RL),RI2=rataIt(RL,'i2'),RNM=S.md!==''?esc(D.md[+S.md]):S.reg!==''?'Region '+S.reg:'Nasional';if(QP)rs.push({n:QP,c:'grey',v:kx.map(i=>RI2[i]),o:.06,w:1.5,d:1});rs.push({n:QN,c:'brand',v:kx.map(i=>RI3[i]),o:.35,w:3});
+ {const kx=ITEMS.map((x,i)=>i).filter(itemAda),rs=[],RL=dalam(KA),RI3=rataIt(RL),RI2=rataIt(RL,'i2'),RNM=S.md!==''?esc(D.md[+S.md]):S.reg!==''?'Region '+S.reg:'Nasional';if(QP)rs.push({n:QP,c:'grey',v:kx.map(i=>RI2[i]),o:.06,w:1.5,d:1});rs.push({n:QN,c:'brand',v:kx.map(i=>RI3[i]),o:.35,w:3});
   $('katrad-h').innerHTML=`Radar Skor Item ${RNM}`;
   $('leg-katrad').innerHTML=[...rs].reverse().map(x=>`<span><i class="sw" style="background:var(--${x.c})${x.d?';opacity:.5':''}"></i>${x.n}</span>`).join('');
   const kp=$('c-katrad').closest('.panel'),th=$('tb-kat').closest('.box').offsetHeight;
