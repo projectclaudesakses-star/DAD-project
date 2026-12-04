@@ -555,7 +555,7 @@ function vRingkasan(){
    const kuat=[...sk].sort((u,v)=>v.v-u.v).slice(0,3),lemah=[...sk].sort((u,v)=>u.v-v.v).slice(0,3),gd=sk.filter(o=>o.d!=null&&Math.abs(o.d)>=.05),up=[...gd].filter(o=>o.d>0).sort((u,v)=>v.d-u.d)[0],dn=[...gd].filter(o=>o.d<0).sort((u,v)=>u.d-v.d)[0];
    const ls=a=>a.map(o=>`${nm(o.i)} (${f1(o.v)})`).join(', ');
    $('katrad-ket').innerHTML=`Skor rata-rata tiap item (0–100) untuk ${RNM} (${RL.length} SE); makin ke luar makin baik. Area biru = ${QN}${QP?`, garis putus abu-abu = ${QP}`:''}.<ul><li><b>Terkuat:</b> ${ls(kuat)}</li><li><b>Terlemah:</b> ${ls(lemah)}</li>${QP&&(up||dn)?`<li>${up?`<b>Naik terbesar:</b> ${nm(up.i)} (${sg(up.d)})`:''}${up&&dn?'; ':''}${dn?`<b>Turun terbesar:</b> ${nm(dn.i)} (${sg(dn.d)})`:''}</li>`:''}</ul>`;}
-  radar($('c-katrad'),kx.map(i=>RLBL[i]||ITEMS[i][1]),rs,Math.min(560,Math.round($('c-katrad').clientWidth*.85),Math.max(300,th-($('c-katrad').getBoundingClientRect().top-kp.getBoundingClientRect().top)-$('katrad-ket').offsetHeight-12)),kx.map(i=>ITEMS[i][0]));}
+  radar($('c-katrad'),kx.map(i=>RLBL[i]||ITEMS[i][1]),rs,Math.min(560,Math.round($('c-katrad').clientWidth*.85),Math.max(300,th-($('c-katrad').getBoundingClientRect().top-kp.getBoundingClientRect().top)-$('katrad-ket').offsetHeight-12)));}
  const mdBtn=o=>`<button class="pick" data-md="${o.md}"><b>${esc(o.n)}</b></button>`;
  const pool2=M.filter(o=>o.l.length>=2),pl=pool2.length?pool2:M,mTop=pl[0],mBot=pl[pl.length-1];
  const mg=M.filter(o=>o.skor2!=null).map(o=>({o,g:o.skor-o.skor2})),mUp=mg.filter(x=>x.g>=.05).sort((u,v)=>v.g-u.g),mDn=mg.filter(x=>x.g<=-.05).sort((u,v)=>u.g-v.g);
