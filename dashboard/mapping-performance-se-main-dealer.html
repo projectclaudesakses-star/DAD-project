@@ -84,8 +84,9 @@ tr.grup td{font-weight:700;border-top:2px solid var(--line);background:var(--dum
 .es-sec{min-width:0}.es-sec>.sub{margin:2px 0 8px}
 .box{border:1px solid var(--line);border-radius:8px;overflow:auto}
 .ck-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin:8px 0}.ck-bar label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}.ck-bar select,.ck-bar input[type=search]{font:inherit;font-size:13.5px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:220px}
-.ck-bar label.ck-cb{flex-direction:row;align-items:center;gap:6px;font-weight:600;color:var(--ink);font-size:13px;padding-bottom:8px}.ck-btn{font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border:1px solid var(--brand);border-radius:6px;background:var(--bg);color:var(--brand);cursor:pointer}
-#ck-tb thead th{position:sticky;top:0;background:var(--panel);z-index:1}#ck-tb thead tr+tr th{top:29px}#ck-tb td.l,#ck-tb th.l{text-align:left}#ck-tb td.ksg{background:var(--warn-bg)}#ck-tb th.g{text-align:center;border-left:1px solid var(--line);color:var(--ink)}#ck-tb td.g1{border-left:1px solid var(--line)}
+.ck-bar label[hidden]{display:none}.ck-bar label.ck-cb{flex-direction:row;align-items:center;gap:6px;font-weight:600;color:var(--ink);font-size:13px;padding-bottom:8px}.ck-btn{font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border:1px solid var(--brand);border-radius:6px;background:var(--bg);color:var(--brand);cursor:pointer}
+#ck-tb thead th{position:sticky;top:0;background:var(--panel);z-index:1}
+#pi-tb thead th{position:sticky;top:0;background:var(--panel);z-index:1;color:var(--ink);font-weight:700;font-size:12px;white-space:normal;min-width:62px;text-align:center}#pi-tb thead tr+tr th{top:46px}#pi-tb th.l{text-align:left}#pi-tb th.pig{background:color-mix(in srgb,var(--brand) 14%,var(--panel));border-left:2px solid var(--line)}#pi-tb th.pis{background:var(--warn-bg)}#pi-tb th.g{border-left:2px solid var(--line)}#pi-tb td{font-size:13px}#pi-tb td.l{text-align:left}
 .ck-hal{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px;font-size:13px}.ck-hal button{font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}.ck-hal button:disabled{opacity:.4;cursor:default}.box.tall{max-height:540px}
 .box th,.box td{white-space:nowrap}.box td.w{white-space:normal;min-width:220px;text-align:left}
 tr.on td{box-shadow:inset 0 2px 0 var(--ink),inset 0 -2px 0 var(--ink)}
@@ -166,7 +167,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
    <label for="f-q">Kuartal<select id="f-q"></select></label>
    <p class="filters-note" id="f-note"></p>
   </div>
-  <span class="hdr-r"><span id="sumber" class="sumber">Memuat data…</span><span class="hdr-links"><a data-tab="aturan" class="infolink" href="#">ⓘ Data, Bobot &amp; Catatan Kelengkapan Data</a><a data-tab="checker" class="infolink" href="#">☑ Checker data per AHASS</a></span></span>
+  <span class="hdr-r"><span id="sumber" class="sumber">Memuat data…</span><span class="hdr-links"><a data-tab="aturan" class="infolink" href="#">ⓘ Data, Bobot &amp; Catatan Kelengkapan Data</a><a data-tab="checker" class="infolink" href="#">☑ Checker data per AHASS</a><a data-tab="penilaian" class="infolink" href="#">📋 Penilaian per Item</a></span></span>
   </div>
  </header>
  <div class="banner" id="galat" hidden></div>
@@ -226,6 +227,16 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
   </div>
  </section>
 
+ <section class="tab" id="t-penilaian">
+  <div class="panel"><h2 id="pi-h">Penilaian per Item</h2>
+   <p class="sub" id="pi-sub"></p>
+   <div class="ck-bar"><label>Tampilan<select id="pi-lv"><option value="md">Per Main Dealer</option><option value="ahass">Per AHASS</option></select></label><label>Main Dealer<select id="pi-md"></select></label><label id="pi-se-l">SE<select id="pi-se"></select></label><label id="pi-cari-l">AHASS<input id="pi-cari" type="search" placeholder="Cari No / nama AHASS"></label><button type="button" id="pi-csv" class="ck-btn">Unduh CSV</button></div>
+   <p class="sub" id="pi-info" style="font-size:13px;margin:6px 0"></p>
+   <div class="box tall" id="pi-tb"></div>
+   <div class="ck-hal" id="pi-hal"></div>
+   <p class="sub" style="font-size:12.5px;margin-top:8px" id="pi-ket"></p>
+  </div>
+ </section>
  <section class="tab" id="t-checker">
   <div class="panel" id="ck-panel"><h2 id="ck-h">Checker data per AHASS</h2>
    <p class="sub" id="ck-sub"></p>
@@ -266,7 +277,7 @@ const ITEMS=[
  ['Mech Trained','Training',3,2,'%Untrained dan TTL 2&3 ≥ 50% dari total mekanik','Per AHASS: 50% skor mekanik belum training + 50% skor porsi TTL 2+3'],
  ['GMB','GMB',6,2,'%AHASS dengan rating Google My Business ≥ 4,4','Skor = % AHASS yang memenuhi × 100'],
  ['Bedah AHASS','Bedah',6,2,'%AHASS yang melakukan aktivitas pengecatan atau pembersihan tampak depan; sumber Motion','Skor = rata-rata 3 bulan dari % AHASS yang melakukan bedah × 100']];
-const S={kuota:(()=>{try{return JSON.parse(localStorage.getItem('dad-kuota')||'{}')}catch(x){return {}}})(),reg:'',md:'',th:70,q:'',tab:'ringkasan',esSe:null,cari:'',ck:{k:'preview',cari:'',md:'',se:'',gmd:null,kosong:false,hal:0}};
+const S={kuota:(()=>{try{return JSON.parse(localStorage.getItem('dad-kuota')||'{}')}catch(x){return {}}})(),reg:'',md:'',th:70,q:'',tab:'ringkasan',esSe:null,cari:'',pi:{lv:'md',md:'',se:'',cari:'',hal:0,gmd:null},ck:{k:'preview',cari:'',md:'',se:'',gmd:null,kosong:false,hal:0}};
 const nf=(v,d=0)=>v==null?'—':v.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
 const f1=v=>nf(v,1);
 const sg=v=>{if(v==null)return '—';const t=f1(Math.round(v*10)/10||0);return (Math.round(v*10)>0?'+':'')+t.replace('-','−')};
@@ -297,7 +308,7 @@ function siapkan(){
  QN=S.q;const p=qSebelum(QN);QP=D.q.indexOf(p)>=0?p:null;const YQ=D.qth?D.qth[QN]:0;pakaiTahun(YQ);
  NBLN=D.bln;BLN=[];for(let i=0;i<NBLN;i++)BLN.push(i);
  L=[];D.se.forEach((s,i)=>{const c=s.d[QN];if(!c)return;const b=QP?s.d[QP]:null,s3=prov(c.cat,c.th),s2=b?prov(b.cat,b.th):null;
-  L.push({a:i,se:s.n,md:c.md,mdn:D.md[c.md],reg:s.reg,n:c.a,h123:c.h123,h23:c.h23,s3,s2,y:s3!=null&&s2!=null?s3-s2:null,c3:c.cat,c2:katKe(b,YQ),pindah:c.pindah,i3:c.it,i2:b?b.it:null,ach:c.ach,r3:c.raw,r2:b?b.raw:null})});
+  L.push({a:i,se:s.n,md:c.md,mdn:D.md[c.md],reg:s.reg,n:c.a,h123:c.h123,h23:c.h23,s3,s2,y:s3!=null&&s2!=null?s3-s2:null,c3:c.cat,c2:katKe(b,YQ),pindah:c.pindah,i3:c.it,i2:b?b.it:null,ach:c.ach,r3:c.raw,r2:b?b.raw:null,det:c.det||null})});
  K=L.filter(r=>r.s3!=null&&(S.reg===''||r.reg===+S.reg));
  KA=L.filter(r=>S.reg===''||r.reg===+S.reg); /* rata-rata item: semua SE yang punya skor item (sama seperti AVERAGE kolom skor di Rekap_SE) */
 }
@@ -671,7 +682,7 @@ function ckBaris(){
   const se=ckSe(iq.se);
   if(cari&&!(a.k+' '+a.n).toLowerCase().includes(cari))continue;
   let sel=[];
-  if(pv)sel=(iq.p||[]).slice();
+  if(pv)sel=(iq.p||[]).slice(0,CKP.length);
   else{for(const k of ks)for(const m of mm)sel.push(m<=D.bln?a.v[k][m-1]:undefined);if(pakaiQ)for(const v of iq.k)sel.push(v)}
   const kosong=sel.filter(v=>v===null).length;
   if(S.ck.kosong&&!kosong)continue;
@@ -711,6 +722,98 @@ function ckCsv(){
  if(CK_DL){CK_DL.save({filename:nama,data:isi}).catch(e=>{if(e&&e.code!=='declined')alert('CSV gagal diunduh di tampilan ini ('+(e&&e.code||e)+').')});return}
  const url=URL.createObjectURL(new Blob([isi],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download=nama;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+/* ---------- Penilaian per Item (rincian perhitungan skor satu SE) ---------- */
+/* ---------- Penilaian per Item: tabel lebar per SE / MD / AHASS (komponen tiap item sampai skor) ---------- */
+const PI_HAL=100;
+const piG=(p,c)=>p==null||c==null?null:p===0?(c>0?1:null):c/p-1;
+const piN=v=>v==null?'':nf(Math.round(v*10)/10,Number.isInteger(Math.round(v*10)/10)?0:1);
+const piFmt={n:v=>v==null?'':nf(v),c:piN,p:v=>v==null?'':pct(v),p2:v=>v==null?'':pct(v,2),g:v=>v==null?'':(v>0?'+':'')+pct(v),s:v=>v==null?'—':f1(v),rp:v=>v==null?'':rp(v),f:v=>v==null?'':v?'✓':'✗',t:v=>v==null?'':String(v)};
+function piSE(r){const d=r.det||{},R=r.r3||{},i3=r.i3||[],A=k=>(R[k]||[]),G=k=>d[k]||{};
+ return {se:r.se,md:r.mdn,a:r.a,nA:r.n,h123:r.h123,h23:r.h23,tot:r.s3,
+  ueP:A('ue')[0],ueA:A('ue')[1],ueS:i3[0],clP:G(1).p,clC:G(1).c,clF:G(1).full,clS:i3[1],nms:A('ak')[0],nmsS:i3[2],
+  kpP:A('kpb')[0],kpA:A('kpb')[1],kpS:i3[3],paP:A('part')[0],paA:A('part')[1],paS:i3[4],oiP:A('oil')[0],oiA:A('oil')[1],oiS:i3[5],
+  saP:G(6).p,saC:G(6).c,saF:G(6).full,saS:i3[6],piP:G(7).p,piC:G(7).c,piF:G(7).full,piS:i3[7],meP:G(8).p,meC:G(8).c,meF:G(8).full,meS:i3[8],
+  icP:G(9).p,icC:G(9).c,icF:G(9).full,icS:i3[9],lcF:G(10).full,lcP:G(10).p,lcC:G(10).c,lcS:i3[10],trS:i3[11],
+  gmO:G(12).ok!=null?G(12).ok/3:null,gmN:G(12).cnt!=null?G(12).cnt/3:null,gmS:i3[12],bdY:G(13).sum!=null?G(13).sum/3:null,bdN:G(13).cnt!=null?G(13).cnt/3:null,bdS:i3[13]}}
+function piMD(l){const o={md:l[0].md,nSE:l.length},sum=k=>l.some(x=>x[k]!=null)?l.reduce((t,x)=>t+(x[k]||0),0):null,avg=k=>mean(l.map(x=>x[k]));
+ for(const k of Object.keys(l[0]))if(!['se','md','a'].includes(k))o[k]=/S$/.test(k)||k==='tot'||k==='nms'?avg(k):sum(k);return o}
+function piKol(lv){
+ const qa=QP?qp():'Q lalu',qb=QN,qn=+QN[1]+(+QN.slice(-2)-26)*4,b6=(qn-1)*3+1,m2=NBY(b6),m3=NBY(b6+1);
+ const sc=k=>['Score',r=>r[k],'s',1];
+ if(lv==='ahass'){const P=(r,i)=>r.p?r.p[i]:null;return [
+  {i:0,t:'UE Total',c:[['Plan',r=>P(r,21),'n'],['Aktual',r=>P(r,22),'n'],['%Ach',r=>P(r,0),'p']]},
+  {i:1,t:'Cluster Ach (UE ≥ plan)',c:[[qa,r=>P(r,14),'f'],[qb,r=>P(r,1),'f']]},
+  {i:2,t:'Akurasi NMS',c:[['Deviasi',r=>P(r,2)==='excl'?'dikecualikan':P(r,2),'p2']]},
+  {i:3,t:'UE KPB',c:[['%Ach',r=>P(r,3),'p']]},{i:4,t:'Revenue Part',c:[['%Ach',r=>P(r,4),'p']]},{i:5,t:'Revenue Oli',c:[['%Ach',r=>P(r,5),'p']]},
+  {i:6,t:'Sales Ability',c:[[qa,r=>P(r,15),'f'],[qb,r=>P(r,6),'f']]},
+  {i:7,t:'Produktivitas Pit 8–<10',c:[[m2,r=>P(r,18),'f'],[m3,r=>P(r,7),'f']]},
+  {i:8,t:'Produktivitas Mekanik 8–<10',c:[[m2,r=>P(r,19),'f'],[m3,r=>P(r,8),'f']]},
+  {i:9,t:'UE ICPD',c:[['Σ ICPD',r=>P(r,23),'n'],['Kontribusi',r=>P(r,22)?P(r,23)/P(r,22):null,'p'],[`≥ ${pct(D.param&&D.param.icpd,0)} ${qa}`,r=>P(r,16),'f'],[`≥ ${pct(D.param&&D.param.icpd,0)} ${qb}`,r=>P(r,9),'f']]},
+  {i:10,t:'LCR',c:[['AHASS LCR',r=>P(r,24)?'Ya':'Bukan','t'],[`Prod ≥ 3 ${qa}`,r=>P(r,24)?P(r,17):null,'f'],[`Prod ≥ 3 ${qb}`,r=>P(r,24)?P(r,10):null,'f']]},
+  {i:11,t:'Mech Trained',c:[['Skor',r=>P(r,11),'s']]},
+  {i:12,t:'GMB',c:[['Skor rating',r=>P(r,12),'s'],['Memenuhi',r=>P(r,20),'f']]},
+  {i:13,t:'Bedah AHASS',c:[['% bulan bedah',r=>P(r,13),'p']]}].filter(g=>itemAda(g.i))}
+ const gp=(i,t,a,b,lb,ub)=>({i,t,c:[[lb||qa,r=>r[a+'P'],'c'],[ub||qb,r=>r[a+'C'],'c'],['Growth',r=>piG(r[a+'P'],r[a+'C']),'g'],['Porsi',r=>r[a+'F']?r[a+'C']/r[a+'F']:null,'p'],sc(a+'S')]});
+ return [
+  {i:0,t:'UE Total',c:[['Plan',r=>r.ueP,'n'],['Aktual',r=>r.ueA,'n'],['%Ach',r=>r.ueP?r.ueA/r.ueP:null,'p'],sc('ueS')]},
+  gp(1,'Cluster Ach AHASS (UE ≥ plan)','cl'),
+  {i:2,t:'Akurasi NMS',c:[['Deviasi',r=>r.nms,'p2'],sc('nmsS')]},
+  {i:3,t:'UE KPB',c:[['%Ach',r=>r.kpP?r.kpA/r.kpP:null,'p'],sc('kpS')]},
+  {i:4,t:'Revenue Part',c:[['%Ach',r=>r.paP?r.paA/r.paP:null,'p'],sc('paS')]},
+  {i:5,t:'Revenue Oli',c:[['%Ach',r=>r.oiP?r.oiA/r.oiP:null,'p'],sc('oiS')]},
+  gp(6,'Sales Ability','sa'),gp(7,'Produktivitas Pit (Cluster Pit)','pi',m2,m3),gp(8,'Produktivitas Mekanik (Cluster Mek)','me',m2,m3),
+  gp(9,'UE ICPD (kontribusi ≥ '+pct(D.param&&D.param.icpd,0)+')','ic'),
+  {i:10,t:'LCR',c:[['#AHASS LCR',r=>r.lcF,'c'],[`Prod ≥ 3 ${qa}`,r=>r.lcP,'c'],[`Prod ≥ 3 ${qb}`,r=>r.lcC,'c'],['Growth',r=>piG(r.lcP,r.lcC),'g'],['%AHASS Prod ≥ 3',r=>r.lcF?r.lcC/r.lcF:null,'p'],sc('lcS')]},
+  {i:11,t:'Mech Trained',c:[sc('trS')]},
+  {i:12,t:'GMB',c:[['#AHASS memenuhi',r=>r.gmO,'c'],['Porsi',r=>r.gmN?r.gmO/r.gmN:null,'p'],sc('gmS')]},
+  {i:13,t:'Bedah AHASS',c:[['% AHASS bedah',r=>r.bdN?r.bdY/r.bdN:null,'p'],sc('bdS')]}].filter(g=>itemAda(g.i))}
+function piData(){
+ const lv=S.pi.lv,pool=L.filter(r=>S.reg===''||r.reg===+S.reg);
+ if(S.pi.gmd!==S.md){S.pi.gmd=S.md;S.pi.md=S.md!==''?D.md[+S.md]:'';S.pi.se=''}
+ const mds=[...new Set(pool.map(r=>r.mdn))].sort((u,v)=>u.localeCompare(v));if(S.pi.md&&!mds.includes(S.pi.md))S.pi.md='';
+ const ses=[...new Set(pool.filter(r=>!S.pi.md||r.mdn===S.pi.md).map(r=>r.se))].sort((u,v)=>u.localeCompare(v));if(S.pi.se&&!ses.includes(S.pi.se))S.pi.se='';
+ const kol=piKol(lv);let fix,rows;
+ if(lv==='ahass'){
+  const cari=S.pi.cari.trim().toLowerCase();
+  rows=(D.ahass||[]).filter(a=>{const iq=a.q[QN];if(!iq)return false;if(S.reg!==''&&a.reg!==+S.reg)return false;if(S.pi.md&&a.md!==S.pi.md)return false;if(S.pi.se&&!iq.se.includes(S.pi.se))return false;return !cari||(a.k+' '+a.n).toLowerCase().includes(cari)})
+   .map(a=>({md:a.md,k:a.k,n:a.n,st:a.q[QN].st,se:ckSe(a.q[QN].se),p:a.q[QN].p}))
+   .sort((u,v)=>u.md.localeCompare(v.md)||u.se.localeCompare(v.se)||String(u.k).localeCompare(String(v.k),undefined,{numeric:true}));
+  fix=[['Main Dealer',r=>r.md],['No AHASS',r=>r.k],['Nama AHASS',r=>r.n],['Status',r=>r.st],['Nama SE',r=>r.se]];
+ }else{
+  const se=pool.filter(r=>(!S.pi.md||r.mdn===S.pi.md)&&(lv!=='md'||true)&&(lv==='md'||!S.pi.se||r.se===S.pi.se)).map(piSE);
+  if(lv==='md'){const by={};se.forEach(x=>(by[x.md]||(by[x.md]=[])).push(x));rows=Object.values(by).map(piMD).sort((u,v)=>u.md.localeCompare(v.md));
+   fix=[['Main Dealer',r=>r.md],['Jml SE',r=>r.nSE,'n'],['Jml AHASS',r=>r.nA,'c'],['H123',r=>r.h123,'c'],['H23',r=>r.h23,'c'],['Skor MD',r=>r.tot,'s',1]]}
+  else{rows=se.sort((u,v)=>u.md.localeCompare(v.md)||u.se.localeCompare(v.se));
+   fix=[['Nama SE',r=>r.se],['Main Dealer',r=>r.md],['Jml AHASS',r=>r.nA,'c'],['H123',r=>r.h123,'c'],['H23',r=>r.h23,'c'],['Overall Score',r=>r.tot,'s',1]]}
+ }
+ return {lv,mds,ses,kol,fix,rows}}
+function vPenilaian(){
+ const {lv,mds,ses,kol,fix,rows}=piData();
+ $('pi-lv').value=lv;$('pi-cari-l').hidden=lv!=='ahass';$('pi-se-l').hidden=lv!=='ahass';
+ $('pi-md').innerHTML=`<option value="">Semua MD (${mds.length})</option>`+mds.map(m=>`<option>${esc(m)}</option>`).join('');$('pi-md').value=S.pi.md;
+ $('pi-se').innerHTML=`<option value="">Semua SE (${ses.length})</option>`+ses.map(m=>`<option>${esc(m)}</option>`).join('');$('pi-se').value=S.pi.se;
+ $('pi-h').textContent=`Penilaian per Item ${QN}`;
+ $('pi-sub').innerHTML=`Komponen penilaian tiap item sampai keluar skornya: data ${QP?qp():'kuartal lalu'} dan ${QN}, growth, porsi/kontribusi, dan score. Tampilan per Main Dealer (gabungan SE di MD) atau per AHASS (✓/✗ tiap AHASS, untuk mengecek apakah penilaian di dashboard sudah benar); mengikuti slicer Region.`;
+ if(lv==='ahass'&&!D.ahass){$('pi-info').textContent='Data per AHASS tidak tersedia pada data cadangan. Tampil saat data dimuat langsung dari Google Sheet.';$('pi-tb').innerHTML='';$('pi-hal').innerHTML='';return}
+ const hal=lv==='ahass'?Math.min(S.pi.hal,Math.max(0,Math.ceil(rows.length/PI_HAL)-1)):0;S.pi.hal=hal;
+ const tampil=lv==='ahass'?rows.slice(hal*PI_HAL,(hal+1)*PI_HAL):rows;
+ $('pi-info').innerHTML=`<b>${nA(rows.length)}</b> ${lv==='ahass'?'AHASS':lv==='md'?'Main Dealer':'SE'} ${S.pi.md?'di '+esc(S.pi.md):''}${S.pi.se?' · SE '+esc(S.pi.se):''}.`;
+ const sel=(v,f,isS)=>{const t=piFmt[f||'t'](v);const c=isS?kItem(v):f==='f'?(v==null?'':v?'good':'bad'):'';return `<td class="${c}">${isS?`<b>${t}</b>`:esc(t)}</td>`};
+ const fx=(r,[h,fn,f,isS],j)=>{const v=fn(r);if(!f)return `<td class="l">${j===0&&lv==='se'?`<button type="button" class="pick" data-es="${r.a}">${esc(v)}</button>`:esc(v)}</td>`;return sel(v,f,isS)};
+ $('pi-tb').innerHTML=`<table class="pi"><thead><tr>${fix.map(([h,,f])=>`<th rowspan="2" class="${f?'':'l'}">${h}</th>`).join('')}${kol.map(g=>`<th class="g pig" colspan="${g.c.length}">${g.t}<br><span class="na" style="font-weight:600">bobot ${ITEMS[g.i][2]}</span></th>`).join('')}</tr><tr>${kol.map(g=>g.c.map(([h,,,isS],j)=>`<th class="${j?'':'g'}${isS?' pis':''}">${h}</th>`).join('')).join('')}</tr></thead><tbody>`+
+  tampil.map(r=>`<tr${lv==='se'?` class="klik" data-es="${r.a}"`:''}>${fix.map((c,j)=>fx(r,c,j)).join('')}${kol.map(g=>g.c.map(([h,fn,f,isS])=>sel(fn(r),f,isS)).join('')).join('')}</tr>`).join('')+
+  (rows.length?'':`<tr><td class="l na" colspan="99">Tidak ada data.</td></tr>`)+'</tbody></table>';
+ const nh=lv==='ahass'?Math.ceil(rows.length/PI_HAL):1;
+ $('pi-hal').innerHTML=nh>1?`<button type="button" data-pi-hal="${hal-1}"${hal?'':' disabled'}>‹ Sebelumnya</button><span>Halaman ${hal+1} dari ${nh}</span><button type="button" data-pi-hal="${hal+1}"${hal<nh-1?'':' disabled'}>Berikutnya ›</button>`:'';
+ $('pi-ket').innerHTML=lv==='ahass'?`✓/✗ = AHASS memenuhi kriteria item di periode itu. Skor dihitung di level SE dari porsi AHASS yang memenuhi.`:`Jumlah AHASS = rata-rata per bulan. Growth = kuartal ini ÷ kuartal lalu − 1 (Pit/Mek: bulan ke-3 ÷ bulan ke-2). Score growth-porsi = 30% × nilai growth + 70% × nilai porsi.${lv==='md'?' Kolom jumlah = total SE di MD; Score = rata-rata skor SE.':''}`;
+}
+function piCsv(){
+ const {lv,kol,fix,rows}=piData();const q=v=>{const t=v==null?'':String(v);return /[";\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+ const head=[...fix.map(c=>c[0]),...kol.flatMap(g=>g.c.map(c=>g.t+' - '+c[0]))];
+ const body=rows.map(r=>[...fix.map(([h,fn,f])=>f?piFmt[f](fn(r)):fn(r)),...kol.flatMap(g=>g.c.map(([h,fn,f])=>piFmt[f||'t'](fn(r))))]);
+ const isi='﻿'+[head,...body].map(l=>l.map(q).join(';')).join('\r\n'),nama=`penilaian-per-item-${lv}-${QN.replace("'",'')}.csv`;
+ if(CK_DL){CK_DL.save({filename:nama,data:isi}).catch(e=>{if(e&&e.code!=='declined')alert('CSV gagal diunduh di tampilan ini ('+(e&&e.code||e)+').')});return}
+ const url=URL.createObjectURL(new Blob([isi],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=nama;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function vChecker(){
  $('ck-h').textContent=`Checker data per AHASS ${QN}`;
  $('ck-sub').innerHTML=`Nilai bulanan dari sheet Data_AHASS${+QN.slice(-2)>26?'_2027':''} untuk AHASS yang ikut dinilai di ${QN}. Saring per Main Dealer, SE, dan AHASS (mengikuti slicer Region). Dipakai untuk mengecek kesalahan pengisian nilai. Pilih <b>Preview nilai</b> untuk melihat hasil hitung per AHASS.`;
@@ -735,7 +838,7 @@ function galat(e){
  b.hidden=false;b.innerHTML='<p><b>Ada bagian yang gagal ditampilkan.</b> Coba pilih tab lain atau muat ulang halaman. Pesan teknis: '+esc(e&&e.message?e.message:e)+'</p>';
 }
 window.addEventListener('error',e=>{try{galat(e.error||e.message)}catch(x){}});
-const VIEW={ringkasan:vRingkasan,mapping:vMapping,ranking:vRanking,rankreg:vRankReg,profilmd:vProfilMd,profil:vProfil,aturan:vAturan,checker:vChecker};
+const VIEW={ringkasan:vRingkasan,mapping:vMapping,ranking:vRanking,rankreg:vRankReg,profilmd:vProfilMd,profil:vProfil,aturan:vAturan,checker:vChecker,penilaian:vPenilaian};
 function banner(){
  const t=[];
  if(D.sumber==='cadangan')t.push(`<p>• <b>Google Sheet gagal dimuat</b> (${esc(SUMBER.pesan||'')}). Ditampilkan data cadangan per ${esc(D.tanggal||'')}.</p>`);
@@ -772,6 +875,12 @@ function mulai(data){
  $('pm-md').addEventListener('change',e=>{S.pmMd=+e.target.value;render()});
  $('ck-k').addEventListener('change',e=>{S.ck.k=e.target.value;S.ck.hal=0;ckRender()});
  {let t;$('ck-cari').addEventListener('input',e=>{clearTimeout(t);t=setTimeout(()=>{S.ck.cari=e.target.value;S.ck.hal=0;ckRender()},200)})}
+ $('pi-lv').addEventListener('change',e=>{S.pi.lv=e.target.value;S.pi.hal=0;render()});
+ $('pi-md').addEventListener('change',e=>{S.pi.md=e.target.value;S.pi.se='';S.pi.hal=0;render()});
+ $('pi-se').addEventListener('change',e=>{S.pi.se=e.target.value;S.pi.hal=0;render()});
+ {let t;$('pi-cari').addEventListener('input',e=>{clearTimeout(t);t=setTimeout(()=>{S.pi.cari=e.target.value;S.pi.hal=0;render()},200)})}
+ $('pi-csv').addEventListener('click',piCsv);
+ $('pi-hal').addEventListener('click',e=>{const b=e.target.closest('[data-pi-hal]');if(!b||b.disabled)return;S.pi.hal=+b.dataset.piHal;render()});
  $('ck-md').addEventListener('change',e=>{S.ck.md=e.target.value;S.ck.se='';S.ck.hal=0;ckRender()});
  $('ck-se').addEventListener('change',e=>{S.ck.se=e.target.value;S.ck.hal=0;ckRender()});
  $('ck-kosong').addEventListener('change',e=>{S.ck.kosong=e.target.checked;S.ck.hal=0;ckRender()});
