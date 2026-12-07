@@ -735,24 +735,19 @@ function piSE(r){const d=r.det||{},R=r.r3||{},i3=r.i3||[],A=k=>(R[k]||[]),G=k=>d
   saP:G(6).p,saC:G(6).c,saF:G(6).full,saS:i3[6],piP:G(7).p,piC:G(7).c,piF:G(7).full,piS:i3[7],meP:G(8).p,meC:G(8).c,meF:G(8).full,meS:i3[8],
   icP:G(9).p,icC:G(9).c,icF:G(9).full,icS:i3[9],lcF:G(10).full,lcP:G(10).p,lcC:G(10).c,lcS:i3[10],trS:i3[11],
   gmO:G(12).ok!=null?G(12).ok/3:null,gmN:G(12).cnt!=null?G(12).cnt/3:null,gmS:i3[12],bdY:G(13).sum!=null?G(13).sum/3:null,bdN:G(13).cnt!=null?G(13).cnt/3:null,bdS:i3[13]}}
+/* satu AHASS → bentuk baris yang sama dengan SE/MD (populasi 1 AHASS) */
+function piAH(a){const iq=a.q[QN],p=iq.p||[],sc=iq.s||{},it=sc.it||[],f=(v)=>v==null?null:(v?1:0),lc=p[24]?1:0;
+ return {md:a.md,k:a.k,n:a.n,st:iq.st,se:ckSe(iq.se),tot:sc.tot,
+  ueP:p[21],ueA:p[22],ueS:it[0],clP:f(p[14]),clC:f(p[1]),clF:1,clS:it[1],nms:sc.dev==='excl'?null:sc.dev,nmsX:sc.dev==='excl',nmsS:it[2],
+  kpP:sc.kp&&sc.kp[0],kpA:sc.kp&&sc.kp[1],kpS:it[3],paP:sc.pa&&sc.pa[0],paA:sc.pa&&sc.pa[1],paS:it[4],oiP:sc.oi&&sc.oi[0],oiA:sc.oi&&sc.oi[1],oiS:it[5],
+  saP:f(p[15]),saC:f(p[6]),saF:1,saS:it[6],piP:f(p[18]),piC:f(p[7]),piF:1,piS:it[7],meP:f(p[19]),meC:f(p[8]),meF:1,meS:it[8],
+  icP:f(p[16]),icC:f(p[9]),icF:1,icS:it[9],lcF:lc,lcP:lc?f(p[17]):null,lcC:lc?f(p[10]):null,lcS:it[10],trS:it[11],
+  gmO:sc.gm==null?null:sc.gm,gmN:sc.gm==null?null:1,gmS:it[12],bdY:typeof p[13]==='number'?p[13]:null,bdN:1,bdS:it[13]}}
 function piMD(l){const o={md:l[0].md,nSE:l.length},sum=k=>l.some(x=>x[k]!=null)?l.reduce((t,x)=>t+(x[k]||0),0):null,avg=k=>mean(l.map(x=>x[k]));
  for(const k of Object.keys(l[0]))if(!['se','md','a'].includes(k))o[k]=/S$/.test(k)||k==='tot'||k==='nms'?avg(k):sum(k);return o}
 function piKol(lv){
  const qa=QP?qp():'Q lalu',qb=QN,qn=+QN[1]+(+QN.slice(-2)-26)*4,b6=(qn-1)*3+1,m2=NBY(b6),m3=NBY(b6+1);
  const sc=k=>['Score',r=>r[k],'s',1];
- if(lv==='ahass'){const P=(r,i)=>r.p?r.p[i]:null;return [
-  {i:0,t:'UE Total',c:[['Plan',r=>P(r,21),'n'],['Aktual',r=>P(r,22),'n'],['%Ach',r=>P(r,0),'p']]},
-  {i:1,t:'Cluster Ach (UE ≥ plan)',c:[[qa,r=>P(r,14),'f'],[qb,r=>P(r,1),'f']]},
-  {i:2,t:'Akurasi NMS',c:[['Deviasi',r=>P(r,2)==='excl'?'dikecualikan':P(r,2),'p2']]},
-  {i:3,t:'UE KPB',c:[['%Ach',r=>P(r,3),'p']]},{i:4,t:'Revenue Part',c:[['%Ach',r=>P(r,4),'p']]},{i:5,t:'Revenue Oli',c:[['%Ach',r=>P(r,5),'p']]},
-  {i:6,t:'Sales Ability',c:[[qa,r=>P(r,15),'f'],[qb,r=>P(r,6),'f']]},
-  {i:7,t:'Produktivitas Pit 8–<10',c:[[m2,r=>P(r,18),'f'],[m3,r=>P(r,7),'f']]},
-  {i:8,t:'Produktivitas Mekanik 8–<10',c:[[m2,r=>P(r,19),'f'],[m3,r=>P(r,8),'f']]},
-  {i:9,t:'UE ICPD',c:[['Σ ICPD',r=>P(r,23),'n'],['Kontribusi',r=>P(r,22)?P(r,23)/P(r,22):null,'p'],[`≥ ${pct(D.param&&D.param.icpd,0)} ${qa}`,r=>P(r,16),'f'],[`≥ ${pct(D.param&&D.param.icpd,0)} ${qb}`,r=>P(r,9),'f']]},
-  {i:10,t:'LCR',c:[['AHASS LCR',r=>P(r,24)?'Ya':'Bukan','t'],[`Prod ≥ 3 ${qa}`,r=>P(r,24)?P(r,17):null,'f'],[`Prod ≥ 3 ${qb}`,r=>P(r,24)?P(r,10):null,'f']]},
-  {i:11,t:'Mech Trained',c:[['Skor',r=>P(r,11),'s']]},
-  {i:12,t:'GMB',c:[['Skor rating',r=>P(r,12),'s'],['Memenuhi',r=>P(r,20),'f']]},
-  {i:13,t:'Bedah AHASS',c:[['% bulan bedah',r=>P(r,13),'p']]}].filter(g=>itemAda(g.i))}
  const gp=(i,t,a,b,lb,ub)=>({i,t,c:[[lb||qa,r=>r[a+'P'],'c'],[ub||qb,r=>r[a+'C'],'c'],['Growth',r=>piG(r[a+'P'],r[a+'C']),'g'],['Porsi',r=>r[a+'F']?r[a+'C']/r[a+'F']:null,'p'],sc(a+'S')]});
  return [
   {i:0,t:'UE Total',c:[['Plan',r=>r.ueP,'n'],['Aktual',r=>r.ueA,'n'],['%Ach',r=>r.ueP?r.ueA/r.ueP:null,'p'],sc('ueS')]},
@@ -761,7 +756,7 @@ function piKol(lv){
   {i:3,t:'UE KPB',c:[['%Ach',r=>r.kpP?r.kpA/r.kpP:null,'p'],sc('kpS')]},
   {i:4,t:'Revenue Part',c:[['%Ach',r=>r.paP?r.paA/r.paP:null,'p'],sc('paS')]},
   {i:5,t:'Revenue Oli',c:[['%Ach',r=>r.oiP?r.oiA/r.oiP:null,'p'],sc('oiS')]},
-  gp(6,'Sales Ability','sa'),gp(7,'Produktivitas Pit (Cluster Pit)','pi',m2,m3),gp(8,'Produktivitas Mekanik (Cluster Mek)','me',m2,m3),
+  gp(6,'Sales Ability','sa'),gp(7,'Produktivitas Pit (Cluster Pit)','pi',0,m2,m3),gp(8,'Produktivitas Mekanik (Cluster Mek)','me',0,m2,m3),
   gp(9,'UE ICPD (kontribusi ≥ '+pct(D.param&&D.param.icpd,0)+')','ic'),
   {i:10,t:'LCR',c:[['#AHASS LCR',r=>r.lcF,'c'],[`Prod ≥ 3 ${qa}`,r=>r.lcP,'c'],[`Prod ≥ 3 ${qb}`,r=>r.lcC,'c'],['Growth',r=>piG(r.lcP,r.lcC),'g'],['%AHASS Prod ≥ 3',r=>r.lcF?r.lcC/r.lcF:null,'p'],sc('lcS')]},
   {i:11,t:'Mech Trained',c:[sc('trS')]},
@@ -776,9 +771,9 @@ function piData(){
  if(lv==='ahass'){
   const cari=S.pi.cari.trim().toLowerCase();
   rows=(D.ahass||[]).filter(a=>{const iq=a.q[QN];if(!iq)return false;if(S.reg!==''&&a.reg!==+S.reg)return false;if(S.pi.md&&a.md!==S.pi.md)return false;if(S.pi.se&&!iq.se.includes(S.pi.se))return false;return !cari||(a.k+' '+a.n).toLowerCase().includes(cari)})
-   .map(a=>({md:a.md,k:a.k,n:a.n,st:a.q[QN].st,se:ckSe(a.q[QN].se),p:a.q[QN].p}))
+   .map(a=>piAH(a))
    .sort((u,v)=>u.md.localeCompare(v.md)||u.se.localeCompare(v.se)||String(u.k).localeCompare(String(v.k),undefined,{numeric:true}));
-  fix=[['Main Dealer',r=>r.md],['No AHASS',r=>r.k],['Nama AHASS',r=>r.n],['Status',r=>r.st],['Nama SE',r=>r.se]];
+  fix=[['Main Dealer',r=>r.md],['No AHASS',r=>r.k],['Nama AHASS',r=>r.n],['Status',r=>r.st],['Nama SE',r=>r.se],['Skor AHASS',r=>r.tot,'s',1]];
  }else{
   const se=pool.filter(r=>(!S.pi.md||r.mdn===S.pi.md)&&(lv!=='md'||true)&&(lv==='md'||!S.pi.se||r.se===S.pi.se)).map(piSE);
   if(lv==='md'){const by={};se.forEach(x=>(by[x.md]||(by[x.md]=[])).push(x));rows=Object.values(by).map(piMD).sort((u,v)=>u.md.localeCompare(v.md));
@@ -793,7 +788,7 @@ function vPenilaian(){
  $('pi-md').innerHTML=`<option value="">Semua MD (${mds.length})</option>`+mds.map(m=>`<option>${esc(m)}</option>`).join('');$('pi-md').value=S.pi.md;
  $('pi-se').innerHTML=`<option value="">Semua SE (${ses.length})</option>`+ses.map(m=>`<option>${esc(m)}</option>`).join('');$('pi-se').value=S.pi.se;
  $('pi-h').textContent=`Penilaian per Item ${QN}`;
- $('pi-sub').innerHTML=`Komponen penilaian tiap item sampai keluar skornya: data ${QP?qp():'kuartal lalu'} dan ${QN}, growth, porsi/kontribusi, dan score. Tampilan per Main Dealer (gabungan SE di MD) atau per AHASS (✓/✗ tiap AHASS, untuk mengecek apakah penilaian di dashboard sudah benar); mengikuti slicer Region.`;
+ $('pi-sub').innerHTML=`Komponen penilaian tiap item sampai keluar skornya: data ${QP?qp():'kuartal lalu'} dan ${QN}, growth, porsi/kontribusi, dan score. Tampilan per Main Dealer (gabungan SE di MD) atau per AHASS (komponen yang sama untuk tiap AHASS, untuk mengecek apakah penilaian di dashboard sudah benar); mengikuti slicer Region.`;
  if(lv==='ahass'&&!D.ahass){$('pi-info').textContent='Data per AHASS tidak tersedia pada data cadangan. Tampil saat data dimuat langsung dari Google Sheet.';$('pi-tb').innerHTML='';$('pi-hal').innerHTML='';return}
  const hal=lv==='ahass'?Math.min(S.pi.hal,Math.max(0,Math.ceil(rows.length/PI_HAL)-1)):0;S.pi.hal=hal;
  const tampil=lv==='ahass'?rows.slice(hal*PI_HAL,(hal+1)*PI_HAL):rows;
@@ -805,7 +800,7 @@ function vPenilaian(){
   (rows.length?'':`<tr><td class="l na" colspan="99">Tidak ada data.</td></tr>`)+'</tbody></table>';
  const nh=lv==='ahass'?Math.ceil(rows.length/PI_HAL):1;
  $('pi-hal').innerHTML=nh>1?`<button type="button" data-pi-hal="${hal-1}"${hal?'':' disabled'}>‹ Sebelumnya</button><span>Halaman ${hal+1} dari ${nh}</span><button type="button" data-pi-hal="${hal+1}"${hal<nh-1?'':' disabled'}>Berikutnya ›</button>`:'';
- $('pi-ket').innerHTML=lv==='ahass'?`✓/✗ = AHASS memenuhi kriteria item di periode itu. Skor dihitung di level SE dari porsi AHASS yang memenuhi.`:`Jumlah AHASS = rata-rata per bulan. Growth = kuartal ini ÷ kuartal lalu − 1 (Pit/Mek: bulan ke-3 ÷ bulan ke-2). Score growth-porsi = 30% × nilai growth + 70% × nilai porsi.${lv==='md'?' Kolom jumlah = total SE di MD; Score = rata-rata skor SE.':''}`;
+ $('pi-ket').innerHTML=lv==='ahass'?`Per AHASS: kolom kuartal lalu/ini = 1 bila AHASS memenuhi kriteria, 0 bila tidak; porsi = dari 1 AHASS. Rumus skor sama dengan level SE/MD (Score growth-porsi = 30% × nilai growth + 70% × nilai porsi). Skor AHASS = Σ skor item × bobot ÷ 100 (item tanpa data dihitung 0), indikatif untuk pengecekan.`:`Jumlah AHASS = rata-rata per bulan. Growth = kuartal ini ÷ kuartal lalu − 1 (Pit/Mek: bulan ke-3 ÷ bulan ke-2). Score growth-porsi = 30% × nilai growth + 70% × nilai porsi.${lv==='md'?' Kolom jumlah = total SE di MD; Score = rata-rata skor SE.':''}`;
 }
 function piCsv(){
  const {lv,kol,fix,rows}=piData();const q=v=>{const t=v==null?'':String(v);return /[";\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
