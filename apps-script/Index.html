@@ -145,15 +145,77 @@ td.na-q{color:var(--muted);text-align:center}
 html{overflow-y:scroll}
 nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hdr-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.sumber{font-size:12px;color:var(--muted)}.sumber.cad{color:#b45309;font-weight:600}
+/* ===== Versi Apps Script: login & tab Pemakaian ===== */
+body.terkunci{overflow:hidden}
+.login[hidden],#lg-form[hidden],#lg-keluar[hidden],.akun[hidden]{display:none}
+.login{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.login-box{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--brand);border-radius:12px;padding:24px 24px 18px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.login-box h2{margin:0 0 2px;font-size:19px}
+.login-box .sub{margin:0 0 18px}
+.login-box label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--brand);margin-bottom:12px}
+.login-box input{font:inherit;font-size:15px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.login-box input:focus{outline:none;border-color:var(--brand)}
+.login-box .pw{display:flex;gap:6px}
+.login-box .pw button{font:inherit;font-size:12.5px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--muted);cursor:pointer;white-space:nowrap}
+.login-box .utama{width:100%;font:inherit;font-weight:700;font-size:15px;padding:11px;border:0;border-radius:8px;background:var(--brand);color:#fff;cursor:pointer;margin-top:4px;text-align:center;text-decoration:none;display:block;box-sizing:border-box}
+.login-box .utama:disabled{opacity:.6;cursor:wait}
+.lg-err{color:var(--bad);font-size:13px;font-weight:600;min-height:18px;margin:0 0 6px}
+.lg-note{color:var(--muted);font-size:11.5px;margin:14px 0 0;text-align:center}
+.akun{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink)}
+.akun button{font:inherit;font-size:12.5px;font-weight:600;padding:4px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--muted);cursor:pointer}
+.akun button:hover{color:var(--bad);border-color:var(--bad)}
+.pk-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.pk-pil{display:flex;gap:6px;flex-wrap:wrap}
+.pk-pil button{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);cursor:pointer}
+.pk-pil button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.pk-sec{margin-top:14px;padding:14px}
+.pk-sec td,.pk-sec th{text-align:left;color:var(--ink)}
+.pk-sec td.pk-n,.pk-sec th.pk-n{text-align:right;font-variant-numeric:tabular-nums}
+header .bar[hidden]{display:none}
+.pk-sec td small{color:var(--muted)}
+.pk-sec .pk-non td{color:var(--muted)}
+.pk-belum{color:var(--warn);font-weight:600}
+.pk-svg{width:100%;height:auto;display:block}
+.pk-leg{display:flex;gap:16px;font-size:12.5px;color:var(--muted);margin-top:4px}
+.pk-leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.pk-leg i.ln{height:3px;width:14px;vertical-align:3px}
+.pk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 14px}
+.pk-bar{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.pk-bar .na{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-bar .tr{height:10px;background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:5px;overflow:hidden}
+.pk-bar .tr i{display:block;height:100%;background:var(--brand);border-radius:5px}
+.pk-bar .v{font-variant-numeric:tabular-nums;font-weight:600;min-width:28px;text-align:right}
+.pk-bar .v small{color:var(--muted);font-weight:400}
+.pk-jam{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;height:120px;align-items:end;padding-bottom:16px;position:relative}
+.pk-jam span{height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.pk-jam i{display:block;background:var(--brand);border-radius:2px 2px 0 0}
+.pk-jam b{position:absolute;bottom:-16px;left:0;font-size:10.5px;font-weight:400;color:var(--muted)}
 </style>
 <script>window.__galatAwal=[];window.addEventListener("error",function(e){window.__galatAwal.push((e.message||"")+(e.lineno?" (baris "+e.lineno+")":""))});</script>
 </head>
 <body>
+<div id="login" class="login" hidden>
+ <div class="login-box">
+  <h2>Mapping Performance SE</h2>
+  <form id="lg-form" autocomplete="on" novalidate>
+   <p class="sub">Masuk untuk melihat dashboard.</p>
+   <label for="lg-u">Username<input id="lg-u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+   <label for="lg-p">Password<span class="pw"><input id="lg-p" type="password" name="password" autocomplete="current-password"><button type="button" id="lg-lihat">Lihat</button></span></label>
+   <p id="lg-err" class="lg-err" role="alert"></p>
+   <button id="lg-btn" class="utama" type="submit">Masuk</button>
+   <p class="lg-note">Penggunaan dashboard dicatat untuk keperluan internal.</p>
+  </form>
+  <div id="lg-keluar" hidden>
+   <p class="sub">Anda sudah keluar.</p>
+   <a id="lg-lagi" class="utama" href="#" target="_top">Masuk lagi</a>
+  </div>
+ </div>
+</div>
 <div class="wrap">
  <header>
-  <div class="hdr"><h1>Mapping Performance SE Main Dealer</h1><span class="hdr-r"><span id="sumber" class="sumber">Memuat data…</span><a data-tab="aturan" class="infolink" href="#">ⓘ Data, Bobot &amp; Catatan Kelengkapan Data</a></span></div>
+  <div class="hdr"><h1>Mapping Performance SE Main Dealer</h1><span class="hdr-r"><span id="akun" class="akun" hidden><span id="akun-n"></span><button type="button" id="keluar">Keluar</button></span><span id="sumber" class="sumber">Memuat data…</span><a data-tab="aturan" class="infolink" href="#">ⓘ Data, Bobot &amp; Catatan Kelengkapan Data</a></span></div>
   <nav id="nav">
-   <a data-tab="ringkasan">Executive Summary</a><a data-tab="mapping">Mapping SE</a><a data-tab="ranking">Ranking SE Nasional</a><a data-tab="rankreg">Ranking per Region</a><a data-tab="profil">Profil SE</a>
+   <a data-tab="ringkasan">Executive Summary</a><a data-tab="mapping">Mapping SE</a><a data-tab="ranking">Ranking SE Nasional</a><a data-tab="rankreg">Ranking per Region</a><a data-tab="profil">Profil SE</a><a data-tab="pemakaian" id="nav-pakai" hidden>Pemakaian</a>
   </nav>
   <div class="bar">
    <label for="f-reg">Region<select id="f-reg"></select></label>
@@ -209,6 +271,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
   </div>
  </section>
 
+ <section class="tab" id="t-pemakaian"><div id="pk"></div></section>
  <section class="tab" id="t-aturan">
   <div class="panel"><h2>Catatan Kelengkapan Data</h2><div class="banner" id="banner"></div></div>
   <div class="panel"><h2>Bobot dan kategori</h2><p class="sub" id="bobot-sub">Sesuai poster SE MD Competition 2026 dan sheet Bobot_KPI. Project Sarasehan SE dihapus.</p><div class="box" id="tb-bobot"></div></div>
@@ -939,28 +1002,172 @@ function jalankan(d){try{mulai(d)}catch(x){galat(x);try{console.error(x)}catch(y
 const SUMBER={waktu:'',pesan:''};
 function terapkan(d){if(d.bobot&&d.bobot.length===14){d.bobot.forEach((w,i)=>{ITEMS[i][2]=w});KAT.forEach((k,ci)=>{k.w=ITEMS.filter(t=>t[3]===ci).reduce((s,t)=>s+t[2],0)})}
  const el=$('sumber');if(el){el.textContent=d.sumber==='cadangan'?`Data cadangan (${d.tanggal})`:`Spreadsheet · ${SUMBER.waktu}`;el.classList.toggle('cad',d.sumber==='cadangan')}}
+/* ===== Versi Apps Script: login, pemuat data, pencatatan aktivitas, tab Pemakaian (admin) ===== */
 (function(){
+ const VERSI='v6';
  const tanda=(t,merah)=>{const el=$('sumber');if(el){el.textContent=t;el.classList.toggle('cad',!!merah)}};
- const gagal=x=>{const m=String(x&&x.message||x);SUMBER.pesan=m;tanda('Gagal memuat data [v5]: '+m,true);
-   const g=$('galat');if(g){g.hidden=false;g.innerHTML='<p><b>Data spreadsheet gagal dimuat (versi halaman: v5).</b> Pesan: '+esc(m)+'</p><p>Cek: Deploy → Manage deployments → Edit → Version: New version; Execute as: Me; jalankan fungsi cekData di editor Apps Script lalu lihat Execution log.</p>'}};
- if(!window.DadSheet){gagal('kode perhitungan tidak termuat'+((window.__galatAwal||[]).length?': '+window.__galatAwal.join(' | '):''));return}
- if(!(window.google&&google.script&&google.script.run)){gagal('halaman ini harus dibuka dari link Web App Apps Script (/exec)');return}
- const panggil=(fn,...a)=>new Promise((ok,ng)=>{google.script.run.withSuccessHandler(t=>{try{const d=JSON.parse(t);if(d&&d.error)ng(new Error(d.error));else ok(d)}catch(x){ng(x)}}).withFailureHandler(e=>ng(e instanceof Error?e:new Error(String(e&&e.message||e||'tanpa pesan')))) [fn](...a)});
- (async()=>{try{
-  tanda('Memuat pengaturan… [v5]');
-  const info=await panggil('ambilInfo');
+ const gagal=x=>{const m=String(x&&x.message||x);SUMBER.pesan=m;tanda(`Gagal memuat data [${VERSI}]: `+m,true);
+   const g=$('galat');if(g){g.hidden=false;g.innerHTML='<p><b>Data spreadsheet gagal dimuat (versi halaman: '+VERSI+').</b> Pesan: '+esc(m)+'</p><p>Cek: Deploy → Manage deployments → Edit → Version: New version; Execute as: Me; Who has access: Anyone. Di spreadsheet jalankan menu Dashboard → Cek data dashboard.</p>'}};
+ const run=(fn,...a)=>new Promise((ok,ng)=>{google.script.run.withSuccessHandler(t=>{try{const d=JSON.parse(t);if(d&&d.error)ng(new Error(d.error));else ok(d)}catch(x){ng(x)}}).withFailureHandler(e=>ng(e instanceof Error?e:new Error(String(e&&e.message||e||'tanpa pesan')))) [fn](...a)});
+ const simpan={get(){try{return localStorage.getItem('dad-token')}catch(x){return null}},set(t){try{localStorage.setItem('dad-token',t)}catch(x){}},hapus(){try{localStorage.removeItem('dad-token')}catch(x){}}};
+ const alat=(()=>{const u=navigator.userAgent||'';return /iPad|Tablet/i.test(u)||(/Android/i.test(u)&&!/Mobile/i.test(u))?'Tablet':/Mobi|iPhone|Android/i.test(u)?'HP':'Laptop/PC'})();
+ const habis=e=>/SESI_HABIS/.test(String(e&&e.message||e));
+ let AK=null,dataSiap=false,dihapus=false;
+
+ /* ---------- login ---------- */
+ function tampilLogin(pesan){
+  $('login').hidden=false;document.body.classList.add('terkunci');
+  $('lg-form').hidden=dihapus;$('lg-keluar').hidden=!dihapus;
+  $('lg-err').textContent=pesan||'';$('lg-btn').disabled=false;$('lg-btn').textContent='Masuk';
+  if(!dihapus)setTimeout(()=>{try{($('lg-u').value?$('lg-p'):$('lg-u')).focus()}catch(x){}},60)}
+ function tutupLogin(){$('login').hidden=true;document.body.classList.remove('terkunci');$('lg-p').value=''}
+ function pasangAkun(){
+  $('akun').hidden=false;$('akun-n').textContent=AK.nama+(AK.peran==='admin'?' (admin)':'');
+  $('nav-pakai').hidden=AK.peran!=='admin';
+  if(AK.url){$('lg-lagi').href=AK.url}}
+ $('lg-lihat').addEventListener('click',()=>{const p=$('lg-p');p.type=p.type==='password'?'text':'password';$('lg-lihat').textContent=p.type==='password'?'Lihat':'Sembunyikan'});
+ $('lg-form').addEventListener('submit',async e=>{
+  e.preventDefault();const u=$('lg-u').value.trim(),p=$('lg-p').value;
+  if(!u||!p){$('lg-err').textContent='Isi username dan password.';return}
+  $('lg-btn').disabled=true;$('lg-btn').textContent='Memeriksa…';$('lg-err').textContent='';
+  try{const r=await run('masuk',u,p,alat);AK=r;simpan.set(r.token);tutupLogin();lanjut()}
+  catch(x){$('lg-err').textContent=String(x.message||x);$('lg-btn').disabled=false;$('lg-btn').textContent='Masuk';$('lg-p').select()}});
+ $('lg-lagi').addEventListener('click',e=>{if($('lg-lagi').getAttribute('href')==='#'){e.preventDefault();location.reload()}});
+ $('keluar').addEventListener('click',async()=>{
+  const t=AK&&AK.token;kirim();AK=null;simpan.hapus();
+  /* hapus data dari halaman supaya tidak terbaca setelah keluar */
+  dihapus=true;try{D=null}catch(x){}document.querySelectorAll('section.tab').forEach(s=>{s.innerHTML=''});
+  $('akun').hidden=true;$('nav-pakai').hidden=true;tanda('Sudah keluar');tampilLogin('');
+  if(t){try{await run('keluar',t,alat)}catch(x){}}});
+
+ /* ---------- data ---------- */
+ async function muatData(){
+  tanda(`Memuat pengaturan… [${VERSI}]`);
+  const info=await run('ambilInfo',AK.token);
   const parts=[];for(const k of ['ahass','a27','area'])for(let i=0;i<info.baris[k];i+=info.bagian)parts.push([k,i]);
   let selesai=0;tanda(`Memuat data AHASS… 0/${parts.length}`);
   const hasil={ahass:[],a27:[],area:[]};
   for(let i=0;i<parts.length;i+=3){ /* maks. 3 panggilan bersamaan */
-   const grup=await Promise.all(parts.slice(i,i+3).map(([k,m])=>panggil('ambilBaris',k,m,info.bagian).then(r=>{selesai++;tanda(`Memuat data AHASS… ${selesai}/${parts.length}`);return [k,r]})));
+   const grup=await Promise.all(parts.slice(i,i+3).map(([k,m])=>run('ambilBaris',AK.token,k,m,info.bagian).then(r=>{selesai++;tanda(`Memuat data AHASS… ${selesai}/${parts.length}`);return [k,r]})));
    grup.forEach(([k,r])=>hasil[k].push(...r))}
   const raw={...info,...hasil};delete raw.baris;delete raw.bagian;
   const d=DadSheet.bangun(raw);d.sumber='apps-script';
   if(!d.se.length)throw new Error('Tidak ada SE yang bisa dihitung (cek Rekap_SE kolom A, Data_AHASS dan Penugasan/AreaSE_Bulanan).');
   SUMBER.waktu=new Date().toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-  terapkan(d);jalankan(d)}catch(x){gagal(x)}})();
+  terapkan(d);jalankan(d);dataSiap=true;catat('buka tab',NAMA_TAB[S.tab]||S.tab)}
+ async function lanjut(){
+  pasangAkun();
+  if(dataSiap){render();return}
+  try{await muatData()}catch(x){if(habis(x)){AK=null;simpan.hapus();tampilLogin('Sesi berakhir, silakan masuk lagi.')}else gagal(x)}}
+
+ /* ---------- pencatatan aktivitas ---------- */
+ const NAMA_TAB={ringkasan:'Executive Summary',mapping:'Mapping SE',ranking:'Ranking SE Nasional',rankreg:'Ranking per Region',profil:'Profil SE',aturan:'Data & Bobot',pemakaian:'Pemakaian'};
+ const antre=[];let gerak=Date.now();
+ function catat(akt,detail){if(!AK)return;antre.push([Date.now(),akt,String(detail||'').slice(0,200)]);if(antre.length>=20)kirim()}
+ function kirim(){if(!AK||!antre.length)return;const b=antre.splice(0,60);
+  run('catat',AK.token,b,alat).catch(e=>{if(habis(e)&&AK){AK=null;simpan.hapus();tampilLogin('Sesi berakhir, silakan masuk lagi.')}})}
+ setInterval(kirim,10000);window.addEventListener('pagehide',kirim);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')kirim()});
+ ['pointerdown','keydown','scroll','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{gerak=Date.now()},{passive:true,capture:true}));
+ setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-gerak<10*60000)catat('aktif','')},10*60000);
+ const seDipilih=()=>{const o=$('es-se');return o&&o.selectedOptions&&o.selectedOptions[0]?o.selectedOptions[0].text:''};
+ document.addEventListener('click',e=>{if(!dataSiap)return;
+  const a=e.target.closest('a[data-tab]');if(a)catat('buka tab',NAMA_TAB[a.dataset.tab]||a.dataset.tab);
+  if(e.target.closest('[data-es]'))setTimeout(()=>catat('lihat SE',seDipilih()),80)},true);
+ const tunda={};const LABEL={'f-reg':'Region','f-md':'Main Dealer','f-q':'Kuartal','f-th':'Batas bawah','es-se':'SE'};
+ document.addEventListener('change',e=>{const id=e.target&&e.target.id;if(!dataSiap||!LABEL[id])return;
+  clearTimeout(tunda[id]);tunda[id]=setTimeout(()=>{const o=e.target.selectedOptions&&e.target.selectedOptions[0];const v=o?o.text:e.target.value;
+   if(id==='es-se')catat('lihat SE',v);else catat('filter',LABEL[id]+': '+v)},1500)},true);
+
+ /* ---------- tab Pemakaian (admin) ---------- */
+ const PK={hari:30,d:null,muat:false,err:'',waktu:''};
+ const TGL=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+ const durasi=ms=>{const m=Math.round(ms/60000);return m<60?m+' mnt':Math.floor(m/60)+' j '+(m%60)+' mnt'};
+ const hariKey=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+ function muatPakai(){PK.muat=true;PK.err='';
+  run('ambilPemakaian',AK.token,365).then(d=>{PK.d=d;PK.waktu=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})})
+   .catch(e=>{PK.err=String(e.message||e);if(habis(e)){AK=null;simpan.hapus();tampilLogin('Sesi berakhir, silakan masuk lagi.')}})
+   .finally(()=>{PK.muat=false;if(S.tab==='pemakaian')vPakai()})}
+ function grafik(buk){ /* buk: [{l,login,user}] — batang = jumlah login, garis = user unik */
+  const W=760,H=230,pl=34,pr=10,pt=14,pb=34,n=buk.length,mx=Math.max(1,...buk.map(b=>Math.max(b.login,b.user)));
+  const sx=i=>pl+(W-pl-pr)*(i+.5)/n,bw=Math.max(3,Math.min(34,(W-pl-pr)/n*.62)),sy=v=>pt+(H-pt-pb)*(1-v/mx);
+  const tk=[0,Math.round(mx/2),mx].filter((v,i,a)=>a.indexOf(v)===i);
+  const lw=Math.ceil(n/12);
+  let g=tk.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${sy(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`).join('');
+  g+=buk.map((b,i)=>`<rect x="${sx(i)-bw/2}" y="${sy(b.login)}" width="${bw}" height="${Math.max(0,H-pb-sy(b.login))}" rx="2" fill="var(--brand)"><title>${esc(b.l)}: ${b.login} login, ${b.user} user</title></rect>`+(i%lw===0?`<text x="${sx(i)}" y="${H-pb+15}" text-anchor="middle" font-size="11" fill="var(--muted)">${esc(b.s||b.l)}</text>`:'')).join('');
+  g+=`<polyline fill="none" stroke="var(--s2)" stroke-width="2" points="${buk.map((b,i)=>sx(i)+','+sy(b.user)).join(' ')}"/>`+buk.map((b,i)=>`<circle cx="${sx(i)}" cy="${sy(b.user)}" r="3" fill="var(--s2)"><title>${esc(b.l)}: ${b.user} user</title></circle>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="pk-svg" role="img" aria-label="Tren login dan user aktif">${g}</svg>
+   <div class="pk-leg"><span><i style="background:var(--brand)"></i>Jumlah login</span><span><i class="ln" style="background:var(--s2)"></i>User unik yang aktif</span></div>`}
+ function batang(rows,maks){return rows.map(([l,v,ket])=>`<div class="pk-bar"><span class="na" title="${esc(l)}">${esc(l)}</span><span class="tr"><i style="width:${maks?Math.max(2,100*v/maks):0}%"></i></span><span class="v">${v}${ket?` <small>${esc(ket)}</small>`:''}</span></div>`).join('')}
+ function vPakai(){
+  const el=$('pk');if(!el)return;
+  if(!AK||AK.peran!=='admin'){el.innerHTML='<p class="sub">Tab ini khusus admin.</p>';return}
+  if(!PK.d){if(!PK.muat)muatPakai();el.innerHTML=PK.err?`<div class="banner"><p>Gagal memuat catatan pemakaian: ${esc(PK.err)}</p></div>`:'<p class="sub">Memuat catatan pemakaian…</p>';return}
+  const now=PK.d.sekarang||Date.now(),dari=now-PK.hari*864e5;
+  const L=PK.d.log.filter(r=>r[0]>=dari),U=PK.d.users;
+  const login=L.filter(r=>r[3]==='login'),gagalL=L.filter(r=>r[3]==='login gagal'||r[3]==='login diblokir');
+  const nyata=L.filter(r=>r[6]); /* aktivitas user yang berhasil login */
+  /* sesi */
+  const SS={};nyata.forEach(r=>{const s=SS[r[6]]||(SS[r[6]]={u:r[1],a:r[0],b:r[0],alat:r[5]});s.a=Math.min(s.a,r[0]);s.b=Math.max(s.b,r[0])});
+  const sesi=Object.values(SS),durS=s=>Math.max(60000,s.b-s.a+60000);
+  const totDur=sesi.reduce((t,s)=>t+durS(s),0);
+  const uAktif=new Set(nyata.map(r=>r[1].toLowerCase()));
+  const terdaftar=U.filter(u=>u[3]);
+  /* tren */
+  const buk=[];const satuan=PK.hari<=31?'hari':PK.hari<=120?'minggu':'bulan';
+  const awalHari=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d};
+  if(satuan==='hari'){for(let i=PK.hari-1;i>=0;i--){const d=awalHari(now-i*864e5);buk.push({a:+d,b:+d+864e5,l:d.toLocaleDateString('id-ID',{day:'numeric',month:'short'}),s:d.getDate()+''})}}
+  else if(satuan==='minggu'){let d=awalHari(now);d.setDate(d.getDate()-((d.getDay()+6)%7));const w=[];while(+d>dari-7*864e5){w.unshift(+d);d=new Date(+d-7*864e5)}
+   w.forEach(a=>{const x=new Date(a);buk.push({a,b:a+7*864e5,l:'Minggu '+x.toLocaleDateString('id-ID',{day:'numeric',month:'short'}),s:x.toLocaleDateString('id-ID',{day:'numeric',month:'short'})})})}
+  else{const d=new Date(now);d.setDate(1);d.setHours(0,0,0,0);for(let i=11;i>=0;i--){const a=new Date(d.getFullYear(),d.getMonth()-i,1),b=new Date(d.getFullYear(),d.getMonth()-i+1,1);buk.push({a:+a,b:+b,l:a.toLocaleDateString('id-ID',{month:'long',year:'numeric'}),s:a.toLocaleDateString('id-ID',{month:'short'})})}}
+  buk.forEach(b=>{const r=nyata.filter(x=>x[0]>=b.a&&x[0]<b.b);b.login=r.filter(x=>x[3]==='login').length;b.user=new Set(r.map(x=>x[1].toLowerCase())).size});
+  /* per user */
+  const per={};U.forEach(u=>{per[u[0].toLowerCase()]={u:u[0],n:u[1],p:u[2],akt:u[3],last:u[4],login:0,hari:new Set(),dur:0,tab:{}}});
+  nyata.forEach(r=>{const k=r[1].toLowerCase();const o=per[k]||(per[k]={u:r[1],n:r[2],p:'-',akt:0,last:null,login:0,hari:new Set(),dur:0,tab:{}});
+   if(r[3]==='login'){o.login++;o.last=Math.max(o.last||0,r[0])}o.hari.add(hariKey(r[0]));if(r[3]==='buka tab')o.tab[r[4]]=(o.tab[r[4]]||0)+1});
+  sesi.forEach(s=>{const o=per[s.u.toLowerCase()];if(o)o.dur+=durS(s)});
+  const daftar=Object.values(per).sort((a,b)=>b.login-a.login||b.dur-a.dur||(b.last||0)-(a.last||0));
+  const favorit=o=>{const e=Object.entries(o.tab).sort((a,b)=>b[1]-a[1])[0];return e?e[0]:'–'};
+  /* tab & SE */
+  const hitung=(arr,f)=>{const m={};arr.forEach(r=>{const k=f(r);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const tabs=hitung(nyata.filter(r=>r[3]==='buka tab'),r=>r[4]);
+  const seLihat=hitung(nyata.filter(r=>r[3]==='lihat SE'),r=>r[4]).slice(0,10);
+  const flt=hitung(nyata.filter(r=>r[3]==='filter'),r=>r[4].split(':')[0]);
+  const jam=new Array(24).fill(0);nyata.forEach(r=>{if(r[3]!=='aktif')jam[new Date(r[0]).getHours()]++});
+  const HARI=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],hr=new Array(7).fill(0);login.forEach(r=>{hr[new Date(r[0]).getDay()]++});
+  const alatS=hitung(sesi,s=>s.alat);
+  const mxJ=Math.max(1,...jam);
+  const pil=[[7,'7 hari'],[30,'30 hari'],[90,'90 hari'],[365,'12 bulan']].map(([v,t])=>`<button type="button" data-pk-hari="${v}" class="${PK.hari===v?'on':''}">${t}</button>`).join('');
+  el.innerHTML=`<div class="pk-top"><div><h2>Pemakaian dashboard</h2><p class="sub">Dicatat dari setiap login. Waktu sesuai jam perangkat Anda. Diperbarui ${esc(PK.waktu)}.</p></div>
+   <div class="pk-pil" role="group" aria-label="Periode">${pil}<button type="button" data-pk-ulang>Muat ulang</button></div></div>
+  <div class="tiles">${tile('User aktif',uAktif.size,`dari ${terdaftar.length} user terdaftar aktif`)}${tile('Jumlah login',login.length,`${PK.hari} hari terakhir`)}${tile('Rata-rata lama sesi',sesi.length?durasi(totDur/sesi.length):'–',`${sesi.length} sesi`)}${tile('Login gagal',gagalL.length,gagalL.length?'lihat rincian di bawah':'tidak ada')}</div>
+  <div class="panel pk-sec"><h2>Tren per ${satuan}</h2>${buk.some(b=>b.login||b.user)?grafik(buk):'<p class="sub">Belum ada aktivitas pada periode ini.</p>'}</div>
+  <div class="panel pk-sec"><h2>Aktivitas per user</h2><p class="sub">Lama pemakaian = dari login sampai aktivitas terakhir di sesi itu (perkiraan).</p><div class="box"><table><thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th class="pk-n">Login</th><th class="pk-n">Hari aktif</th><th class="pk-n">Total lama</th><th>Tab paling sering</th><th>Login terakhir</th></tr></thead><tbody>
+   ${daftar.map(o=>`<tr${o.akt?'':' class="pk-non"'}><td>${esc(o.n||o.u)}${o.akt?'':' <small>(nonaktif)</small>'}</td><td>${esc(o.u)}</td><td>${esc(o.p)}</td><td class="pk-n">${o.login}</td><td class="pk-n">${o.hari.size}</td><td class="pk-n">${o.dur?durasi(o.dur):'–'}</td><td>${esc(favorit(o))}</td><td>${o.last?esc(TGL(o.last)):'<span class="pk-belum">Belum pernah login</span>'}</td></tr>`).join('')}
+  </tbody></table></div></div>
+  <div class="pk-grid">
+   <div class="panel pk-sec"><h2>Tab yang dibuka</h2>${tabs.length?batang(tabs.map(([k,v])=>[k,v]),tabs[0][1]):'<p class="sub">Belum ada.</p>'}</div>
+   <div class="panel pk-sec"><h2>SE yang paling sering dilihat</h2>${seLihat.length?batang(seLihat,seLihat[0][1]):'<p class="sub">Belum ada.</p>'}</div>
+   <div class="panel pk-sec"><h2>Filter yang dipakai</h2>${flt.length?batang(flt,flt[0][1]):'<p class="sub">Belum ada.</p>'}</div>
+   <div class="panel pk-sec"><h2>Perangkat (per sesi)</h2>${alatS.length?batang(alatS.map(([k,v])=>[k,v,Math.round(100*v/sesi.length)+'%']),alatS[0][1]):'<p class="sub">Belum ada.</p>'}</div>
+   <div class="panel pk-sec"><h2>Jam tersibuk</h2><div class="pk-jam">${jam.map((v,h)=>`<span title="Pukul ${h}.00–${h}.59: ${v} aktivitas"><i style="height:${v?Math.max(4,100*v/mxJ):0}%"></i><b>${h%3===0?h:''}</b></span>`).join('')}</div></div>
+   <div class="panel pk-sec"><h2>Login per hari</h2>${batang(HARI.map((h,i)=>[h,hr[i]]).slice(1).concat([[HARI[0],hr[0]]]),Math.max(...hr))}</div>
+  </div>
+  <div class="panel pk-sec"><h2>Login gagal</h2>${gagalL.length?`<div class="box"><table><thead><tr><th>Waktu</th><th>Username dicoba</th><th>Keterangan</th><th>Perangkat</th></tr></thead><tbody>${gagalL.slice(-30).reverse().map(r=>`<tr><td>${esc(TGL(r[0]))}</td><td>${esc(r[1])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td></tr>`).join('')}</tbody></table></div><p class="sub">Menampilkan maksimal 30 terakhir. Banyak percobaan pada username yang sama bisa berarti ada yang mencoba menebak password.</p>`:'<p class="sub">Tidak ada login gagal pada periode ini.</p>'}</div>`}
+ VIEW.pemakaian=vPakai;
+ document.addEventListener('click',e=>{const a=e.target.closest('a[data-tab]');if(a){const b=document.querySelector('header .bar');if(b)b.hidden=a.dataset.tab==='pemakaian'}},true);
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-pk-hari]');if(b){PK.hari=+b.dataset.pkHari;vPakai();return}
+  if(e.target.closest('[data-pk-ulang]')){PK.d=null;vPakai()}});
+
+ /* ---------- mulai ---------- */
+ (async()=>{
+  if(!window.DadSheet){gagal('kode perhitungan tidak termuat'+((window.__galatAwal||[]).length?': '+window.__galatAwal.join(' | '):''));return}
+  if(!(window.google&&google.script&&google.script.run)){gagal('halaman ini harus dibuka dari link Web App Apps Script (/exec)');return}
+  const t=simpan.get();
+  if(t){tanda('Memeriksa sesi…');try{const r=await run('cekSesi',t);AK={...r,token:t};lanjut();return}catch(x){simpan.hapus()}}
+  tanda('Silakan masuk');tampilLogin('')})();
 })();
+
 </script>
 </body>
 </html>
