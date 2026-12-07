@@ -293,7 +293,7 @@ function bangun(raw,opsiUji){
   out.se.push({n:s.kode,reg,d});
  }
  const yAkhir=kuartal.length?(kuartal[kuartal.length-1]<=4?0:1):0;
- out.bobot=TH[yAkhir].w;out.param={...P,planM3,pct,bedMin,minBln,gmb27:g27};
+ out.bobot=TH[yAkhir].w;out.param={...P,planM3,pct,bedMin,minBln,gmb27:g27};out.tb=TB; /* tabel skor (Pengaturan) untuk keterangan rumus */
  /* data mentah per AHASS untuk checker (hanya AHASS yang dinilai di salah satu kuartal) */
  const KOL=['uep','uea','nms','kpbp','kpba','partp','parta','oilp','oila','icpd','lcr','pit','mek','bed'];
  const mentah=(x,c,m)=>{const v=m<=12?x.r[c+m-1]:x.r7?x.r7[c+m-13]:'';if(v==null||txt(v)==='')return null;return typeof v==='number'?v:(num(v)!=null?num(v):txt(v))};
@@ -306,7 +306,17 @@ function bangun(raw,opsiUji){
     o.saC,o.pit3,o.mek3,o.icC,o.lcF?o.lcC:'nonlcr',o.tr,o.gmb,o.bedL];
    const b6=(q-1)*3+1,icS=[0,1,2].reduce((t,i)=>t+V(x,C.icpd,b6+i),0);
    pv.push(o.clP,o.saP,o.icP,o.lcP,o.pit2,o.mek2,o.gmbL,sm(o.uep),ua,icS,x.lcrF[y]); /* 14..24: flag kuartal lalu/bln-2, GMB memenuhi, Σ plan/aktual UE, Σ ICPD, AHASS LCR */
-   qv[qLabel(q)]={st:o.st,se:o.hold,p:pv,k:['ut','t2','t3','gmb'].map(c=>{const z=row?row[C[c]+b8-1]:'';return z==null||txt(z)===''?null:(typeof z==='number'?z:txt(z))})}}
+   /* skor item per AHASS (rumus sama dengan level SE, dengan 1 AHASS = populasi 1) */
+   const sk=r=>r==null?null:lookup(r,TB.ACH),rr=(a_,p_)=>p_>0?a_/p_:null;
+   const dv=[0,1,2].map(j=>o.excl!==0||o.uea[j]===0||o.nms[j]===0?null:Math.abs(1-o.nms[j]/o.uea[j])).filter(v=>v!=null),nD=dv.length?dv.reduce((t,v)=>t+v,0)/dv.length:null;
+   const g1=(a_,b_,tb)=>gp(a_,b_,b_,1,tb),pctA=pct;
+   const ai=[sk(rr(ua,sm(o.uep))),g1(o.clP,o.clC,TB.PCL),nD==null?null:lookup(nD,TB.NMS),sk(rr(sm(o.kpba),sm(o.kpbp))),sk(rr(sm(o.parta),sm(o.partp))),sk(rr(sm(o.oila),sm(o.oilp))),
+    g1(o.saP,o.saC,TB.PU),g1(o.pit2,o.pit3,TB.PU),g1(o.mek2,o.mek3,TB.PU),g1(o.icP,o.icC,TB.PU),
+    !o.lcF?null:(pctA?Math.min(100,100*o.lcC):g1(o.lcP,o.lcC,TB.PU)),o.tr!=null&&o.tr>=0?o.tr:null,
+    o.gmb==null?null:(pctA?100*o.gmbL:o.gmb),pctA?100*o.bedL:o.bedS];
+   const W=TH[y].w,tot=r6(ai.reduce((t,v,i2)=>t+(v||0)*W[i2],0)/100);
+   const sc={it:ai,tot,dev:o.excl!==0?'excl':nD,kp:[sm(o.kpbp),sm(o.kpba)],pa:[sm(o.partp),sm(o.parta)],oi:[sm(o.oilp),sm(o.oila)],gm:o.gmb==null?null:o.gmbL};
+   qv[qLabel(q)]={st:o.st,se:o.hold,p:pv,s:sc,k:['ut','t2','t3','gmb'].map(c=>{const z=row?row[C[c]+b8-1]:'';return z==null||txt(z)===''?null:(typeof z==='number'?z:txt(z))})}}
   out.ahass.push({k:x.k,n:txt(x.r[1]),md:x.md,reg:x.reg,v,q:qv})});
  /* AHASS aktif tanpa SE pada bulan terakhir data */
  out.tanpaSE=bln?A.filter(x=>{const y=bln<=12?0:1,st=x.st[y];return !(st==='Resigned'||st==='Belum aktif'||st==='Tidak diukur')&&diukur(x,bln)&&!x.se[bln-1]}).length:0;

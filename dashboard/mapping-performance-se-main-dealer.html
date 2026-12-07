@@ -86,7 +86,8 @@ tr.grup td{font-weight:700;border-top:2px solid var(--line);background:var(--dum
 .ck-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin:8px 0}.ck-bar label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}.ck-bar select,.ck-bar input[type=search]{font:inherit;font-size:13.5px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:220px}
 .ck-bar label[hidden]{display:none}.ck-bar label.ck-cb{flex-direction:row;align-items:center;gap:6px;font-weight:600;color:var(--ink);font-size:13px;padding-bottom:8px}.ck-btn{font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border:1px solid var(--brand);border-radius:6px;background:var(--bg);color:var(--brand);cursor:pointer}
 #ck-tb thead th{position:sticky;top:0;background:var(--panel);z-index:1}
-#pi-tb thead th{position:sticky;top:0;background:var(--panel);z-index:1;color:var(--ink);font-weight:700;font-size:12px;white-space:normal;min-width:62px;text-align:center}#pi-tb thead tr+tr th{top:46px}#pi-tb th.l{text-align:left}#pi-tb th.pig{background:color-mix(in srgb,var(--brand) 14%,var(--panel));border-left:2px solid var(--line)}#pi-tb th.pis{background:var(--warn-bg)}#pi-tb th.g{border-left:2px solid var(--line)}#pi-tb td{font-size:13px}#pi-tb td.l{text-align:left}
+#pi-tb thead th{position:sticky;top:0;background:var(--panel);z-index:1;color:var(--ink);font-weight:700;font-size:12px;white-space:normal;min-width:62px;text-align:center}#pi-tb thead tr+tr th{top:46px}#pi-tb th.l{text-align:left}#pi-tb th.pig{background:color-mix(in srgb,var(--brand) 14%,var(--panel));border-left:2px solid var(--line)}#pi-tb th.pis{background:var(--warn-bg)}#pi-tb th.g{border-left:2px solid var(--line)}#pi-tb td{font-size:13px}#pi-tb th[data-pi-i]{cursor:pointer}#pi-tb th[data-pi-i]:hover{text-decoration:underline;color:var(--brand)}#pi-tb th .ii{font-size:11px;color:var(--brand);margin-left:3px}
+.pi-pop{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px;overflow:auto}.pi-pop[hidden]{display:none}.pi-pop-in{position:relative;background:var(--bg);color:var(--ink);border-radius:12px;max-width:680px;width:100%;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.25);font-size:14px;line-height:1.5}.pi-pop-in h3{margin:0 30px 4px 0}.pi-pop-in h4{margin:14px 0 4px;font-size:13.5px}.pi-pop-in ul{margin:4px 0;padding-left:20px}.pi-pop-in li.on{background:var(--warn-bg);border-radius:4px}.pi-pop-in table{width:auto;font-size:13px;margin:4px 0}.pi-pop-in td,.pi-pop-in th{padding:3px 10px;text-align:right}.pi-pop-in .f{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--dummy);padding:2px 6px;border-radius:4px}.pi-x{position:absolute;top:8px;right:10px;border:0;background:none;font-size:24px;cursor:pointer;color:var(--muted)}#pi-tb td.l{text-align:left}
 .ck-hal{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px;font-size:13px}.ck-hal button{font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}.ck-hal button:disabled{opacity:.4;cursor:default}.box.tall{max-height:540px}
 .box th,.box td{white-space:nowrap}.box td.w{white-space:normal;min-width:220px;text-align:left}
 tr.on td{box-shadow:inset 0 2px 0 var(--ink),inset 0 -2px 0 var(--ink)}
@@ -236,6 +237,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
    <div class="ck-hal" id="pi-hal"></div>
    <p class="sub" style="font-size:12.5px;margin-top:8px" id="pi-ket"></p>
   </div>
+  <div class="pi-pop" id="pi-pop" hidden role="dialog" aria-modal="true" aria-labelledby="pi-pop-h"><div class="pi-pop-in"><button type="button" class="pi-x" id="pi-x" aria-label="Tutup">×</button><div id="pi-pop-isi"></div></div></div>
  </section>
  <section class="tab" id="t-checker">
   <div class="panel" id="ck-panel"><h2 id="ck-h">Checker data per AHASS</h2>
@@ -735,24 +737,19 @@ function piSE(r){const d=r.det||{},R=r.r3||{},i3=r.i3||[],A=k=>(R[k]||[]),G=k=>d
   saP:G(6).p,saC:G(6).c,saF:G(6).full,saS:i3[6],piP:G(7).p,piC:G(7).c,piF:G(7).full,piS:i3[7],meP:G(8).p,meC:G(8).c,meF:G(8).full,meS:i3[8],
   icP:G(9).p,icC:G(9).c,icF:G(9).full,icS:i3[9],lcF:G(10).full,lcP:G(10).p,lcC:G(10).c,lcS:i3[10],trS:i3[11],
   gmO:G(12).ok!=null?G(12).ok/3:null,gmN:G(12).cnt!=null?G(12).cnt/3:null,gmS:i3[12],bdY:G(13).sum!=null?G(13).sum/3:null,bdN:G(13).cnt!=null?G(13).cnt/3:null,bdS:i3[13]}}
+/* satu AHASS → bentuk baris yang sama dengan SE/MD (populasi 1 AHASS) */
+function piAH(a){const iq=a.q[QN],p=iq.p||[],sc=iq.s||{},it=sc.it||[],f=(v)=>v==null?null:(v?1:0),lc=p[24]?1:0;
+ return {md:a.md,k:a.k,n:a.n,st:iq.st,se:ckSe(iq.se),tot:sc.tot,
+  ueP:p[21],ueA:p[22],ueS:it[0],clP:f(p[14]),clC:f(p[1]),clF:1,clS:it[1],nms:sc.dev==='excl'?null:sc.dev,nmsX:sc.dev==='excl',nmsS:it[2],
+  kpP:sc.kp&&sc.kp[0],kpA:sc.kp&&sc.kp[1],kpS:it[3],paP:sc.pa&&sc.pa[0],paA:sc.pa&&sc.pa[1],paS:it[4],oiP:sc.oi&&sc.oi[0],oiA:sc.oi&&sc.oi[1],oiS:it[5],
+  saP:f(p[15]),saC:f(p[6]),saF:1,saS:it[6],piP:f(p[18]),piC:f(p[7]),piF:1,piS:it[7],meP:f(p[19]),meC:f(p[8]),meF:1,meS:it[8],
+  icP:f(p[16]),icC:f(p[9]),icF:1,icS:it[9],lcF:lc,lcP:lc?f(p[17]):null,lcC:lc?f(p[10]):null,lcS:it[10],trS:it[11],
+  gmO:sc.gm==null?null:sc.gm,gmN:sc.gm==null?null:1,gmS:it[12],bdY:typeof p[13]==='number'?p[13]:null,bdN:1,bdS:it[13]}}
 function piMD(l){const o={md:l[0].md,nSE:l.length},sum=k=>l.some(x=>x[k]!=null)?l.reduce((t,x)=>t+(x[k]||0),0):null,avg=k=>mean(l.map(x=>x[k]));
  for(const k of Object.keys(l[0]))if(!['se','md','a'].includes(k))o[k]=/S$/.test(k)||k==='tot'||k==='nms'?avg(k):sum(k);return o}
 function piKol(lv){
  const qa=QP?qp():'Q lalu',qb=QN,qn=+QN[1]+(+QN.slice(-2)-26)*4,b6=(qn-1)*3+1,m2=NBY(b6),m3=NBY(b6+1);
  const sc=k=>['Score',r=>r[k],'s',1];
- if(lv==='ahass'){const P=(r,i)=>r.p?r.p[i]:null;return [
-  {i:0,t:'UE Total',c:[['Plan',r=>P(r,21),'n'],['Aktual',r=>P(r,22),'n'],['%Ach',r=>P(r,0),'p']]},
-  {i:1,t:'Cluster Ach (UE ≥ plan)',c:[[qa,r=>P(r,14),'f'],[qb,r=>P(r,1),'f']]},
-  {i:2,t:'Akurasi NMS',c:[['Deviasi',r=>P(r,2)==='excl'?'dikecualikan':P(r,2),'p2']]},
-  {i:3,t:'UE KPB',c:[['%Ach',r=>P(r,3),'p']]},{i:4,t:'Revenue Part',c:[['%Ach',r=>P(r,4),'p']]},{i:5,t:'Revenue Oli',c:[['%Ach',r=>P(r,5),'p']]},
-  {i:6,t:'Sales Ability',c:[[qa,r=>P(r,15),'f'],[qb,r=>P(r,6),'f']]},
-  {i:7,t:'Produktivitas Pit 8–<10',c:[[m2,r=>P(r,18),'f'],[m3,r=>P(r,7),'f']]},
-  {i:8,t:'Produktivitas Mekanik 8–<10',c:[[m2,r=>P(r,19),'f'],[m3,r=>P(r,8),'f']]},
-  {i:9,t:'UE ICPD',c:[['Σ ICPD',r=>P(r,23),'n'],['Kontribusi',r=>P(r,22)?P(r,23)/P(r,22):null,'p'],[`≥ ${pct(D.param&&D.param.icpd,0)} ${qa}`,r=>P(r,16),'f'],[`≥ ${pct(D.param&&D.param.icpd,0)} ${qb}`,r=>P(r,9),'f']]},
-  {i:10,t:'LCR',c:[['AHASS LCR',r=>P(r,24)?'Ya':'Bukan','t'],[`Prod ≥ 3 ${qa}`,r=>P(r,24)?P(r,17):null,'f'],[`Prod ≥ 3 ${qb}`,r=>P(r,24)?P(r,10):null,'f']]},
-  {i:11,t:'Mech Trained',c:[['Skor',r=>P(r,11),'s']]},
-  {i:12,t:'GMB',c:[['Skor rating',r=>P(r,12),'s'],['Memenuhi',r=>P(r,20),'f']]},
-  {i:13,t:'Bedah AHASS',c:[['% bulan bedah',r=>P(r,13),'p']]}].filter(g=>itemAda(g.i))}
  const gp=(i,t,a,b,lb,ub)=>({i,t,c:[[lb||qa,r=>r[a+'P'],'c'],[ub||qb,r=>r[a+'C'],'c'],['Growth',r=>piG(r[a+'P'],r[a+'C']),'g'],['Porsi',r=>r[a+'F']?r[a+'C']/r[a+'F']:null,'p'],sc(a+'S')]});
  return [
   {i:0,t:'UE Total',c:[['Plan',r=>r.ueP,'n'],['Aktual',r=>r.ueA,'n'],['%Ach',r=>r.ueP?r.ueA/r.ueP:null,'p'],sc('ueS')]},
@@ -761,7 +758,7 @@ function piKol(lv){
   {i:3,t:'UE KPB',c:[['%Ach',r=>r.kpP?r.kpA/r.kpP:null,'p'],sc('kpS')]},
   {i:4,t:'Revenue Part',c:[['%Ach',r=>r.paP?r.paA/r.paP:null,'p'],sc('paS')]},
   {i:5,t:'Revenue Oli',c:[['%Ach',r=>r.oiP?r.oiA/r.oiP:null,'p'],sc('oiS')]},
-  gp(6,'Sales Ability','sa'),gp(7,'Produktivitas Pit (Cluster Pit)','pi',m2,m3),gp(8,'Produktivitas Mekanik (Cluster Mek)','me',m2,m3),
+  gp(6,'Sales Ability','sa'),gp(7,'Produktivitas Pit (Cluster Pit)','pi',0,m2,m3),gp(8,'Produktivitas Mekanik (Cluster Mek)','me',0,m2,m3),
   gp(9,'UE ICPD (kontribusi ≥ '+pct(D.param&&D.param.icpd,0)+')','ic'),
   {i:10,t:'LCR',c:[['#AHASS LCR',r=>r.lcF,'c'],[`Prod ≥ 3 ${qa}`,r=>r.lcP,'c'],[`Prod ≥ 3 ${qb}`,r=>r.lcC,'c'],['Growth',r=>piG(r.lcP,r.lcC),'g'],['%AHASS Prod ≥ 3',r=>r.lcF?r.lcC/r.lcF:null,'p'],sc('lcS')]},
   {i:11,t:'Mech Trained',c:[sc('trS')]},
@@ -776,9 +773,9 @@ function piData(){
  if(lv==='ahass'){
   const cari=S.pi.cari.trim().toLowerCase();
   rows=(D.ahass||[]).filter(a=>{const iq=a.q[QN];if(!iq)return false;if(S.reg!==''&&a.reg!==+S.reg)return false;if(S.pi.md&&a.md!==S.pi.md)return false;if(S.pi.se&&!iq.se.includes(S.pi.se))return false;return !cari||(a.k+' '+a.n).toLowerCase().includes(cari)})
-   .map(a=>({md:a.md,k:a.k,n:a.n,st:a.q[QN].st,se:ckSe(a.q[QN].se),p:a.q[QN].p}))
+   .map(a=>piAH(a))
    .sort((u,v)=>u.md.localeCompare(v.md)||u.se.localeCompare(v.se)||String(u.k).localeCompare(String(v.k),undefined,{numeric:true}));
-  fix=[['Main Dealer',r=>r.md],['No AHASS',r=>r.k],['Nama AHASS',r=>r.n],['Status',r=>r.st],['Nama SE',r=>r.se]];
+  fix=[['Main Dealer',r=>r.md],['No AHASS',r=>r.k],['Nama AHASS',r=>r.n],['Status',r=>r.st],['Nama SE',r=>r.se],['Skor AHASS',r=>r.tot,'s',1]];
  }else{
   const se=pool.filter(r=>(!S.pi.md||r.mdn===S.pi.md)&&(lv!=='md'||true)&&(lv==='md'||!S.pi.se||r.se===S.pi.se)).map(piSE);
   if(lv==='md'){const by={};se.forEach(x=>(by[x.md]||(by[x.md]=[])).push(x));rows=Object.values(by).map(piMD).sort((u,v)=>u.md.localeCompare(v.md));
@@ -793,20 +790,56 @@ function vPenilaian(){
  $('pi-md').innerHTML=`<option value="">Semua MD (${mds.length})</option>`+mds.map(m=>`<option>${esc(m)}</option>`).join('');$('pi-md').value=S.pi.md;
  $('pi-se').innerHTML=`<option value="">Semua SE (${ses.length})</option>`+ses.map(m=>`<option>${esc(m)}</option>`).join('');$('pi-se').value=S.pi.se;
  $('pi-h').textContent=`Penilaian per Item ${QN}`;
- $('pi-sub').innerHTML=`Komponen penilaian tiap item sampai keluar skornya: data ${QP?qp():'kuartal lalu'} dan ${QN}, growth, porsi/kontribusi, dan score. Tampilan per Main Dealer (gabungan SE di MD) atau per AHASS (✓/✗ tiap AHASS, untuk mengecek apakah penilaian di dashboard sudah benar); mengikuti slicer Region.`;
+ $('pi-sub').innerHTML=`Komponen penilaian tiap item sampai keluar skornya: data ${QP?qp():'kuartal lalu'} dan ${QN}, growth, porsi/kontribusi, dan score. Tampilan per Main Dealer (gabungan SE di MD) atau per AHASS (komponen yang sama untuk tiap AHASS, untuk mengecek apakah penilaian di dashboard sudah benar); mengikuti slicer Region.`;
  if(lv==='ahass'&&!D.ahass){$('pi-info').textContent='Data per AHASS tidak tersedia pada data cadangan. Tampil saat data dimuat langsung dari Google Sheet.';$('pi-tb').innerHTML='';$('pi-hal').innerHTML='';return}
  const hal=lv==='ahass'?Math.min(S.pi.hal,Math.max(0,Math.ceil(rows.length/PI_HAL)-1)):0;S.pi.hal=hal;
  const tampil=lv==='ahass'?rows.slice(hal*PI_HAL,(hal+1)*PI_HAL):rows;
  $('pi-info').innerHTML=`<b>${nA(rows.length)}</b> ${lv==='ahass'?'AHASS':lv==='md'?'Main Dealer':'SE'} ${S.pi.md?'di '+esc(S.pi.md):''}${S.pi.se?' · SE '+esc(S.pi.se):''}.`;
  const sel=(v,f,isS)=>{const t=piFmt[f||'t'](v);const c=isS?kItem(v):f==='f'?(v==null?'':v?'good':'bad'):'';return `<td class="${c}">${isS?`<b>${t}</b>`:esc(t)}</td>`};
  const fx=(r,[h,fn,f,isS],j)=>{const v=fn(r);if(!f)return `<td class="l">${j===0&&lv==='se'?`<button type="button" class="pick" data-es="${r.a}">${esc(v)}</button>`:esc(v)}</td>`;return sel(v,f,isS)};
- $('pi-tb').innerHTML=`<table class="pi"><thead><tr>${fix.map(([h,,f])=>`<th rowspan="2" class="${f?'':'l'}">${h}</th>`).join('')}${kol.map(g=>`<th class="g pig" colspan="${g.c.length}">${g.t}<br><span class="na" style="font-weight:600">bobot ${ITEMS[g.i][2]}</span></th>`).join('')}</tr><tr>${kol.map(g=>g.c.map(([h,,,isS],j)=>`<th class="${j?'':'g'}${isS?' pis':''}">${h}</th>`).join('')).join('')}</tr></thead><tbody>`+
+ $('pi-tb').innerHTML=`<table class="pi"><thead><tr>${fix.map(([h,,f])=>`<th rowspan="2" class="${f?'':'l'}">${h}</th>`).join('')}${kol.map(g=>`<th class="g pig" colspan="${g.c.length}" data-pi-i="${g.i}" title="Klik untuk melihat rumus">${g.t}<span class="ii">ⓘ</span><br><span class="na" style="font-weight:600">bobot ${ITEMS[g.i][2]}</span></th>`).join('')}</tr><tr>${kol.map(g=>g.c.map(([h,,,isS],j)=>`<th class="${j?'':'g'}${isS?' pis':''}" data-pi-i="${g.i}" data-pi-c="${j}" title="Klik untuk melihat rumus">${h}</th>`).join('')).join('')}</tr></thead><tbody>`+
   tampil.map(r=>`<tr${lv==='se'?` class="klik" data-es="${r.a}"`:''}>${fix.map((c,j)=>fx(r,c,j)).join('')}${kol.map(g=>g.c.map(([h,fn,f,isS])=>sel(fn(r),f,isS)).join('')).join('')}</tr>`).join('')+
   (rows.length?'':`<tr><td class="l na" colspan="99">Tidak ada data.</td></tr>`)+'</tbody></table>';
  const nh=lv==='ahass'?Math.ceil(rows.length/PI_HAL):1;
  $('pi-hal').innerHTML=nh>1?`<button type="button" data-pi-hal="${hal-1}"${hal?'':' disabled'}>‹ Sebelumnya</button><span>Halaman ${hal+1} dari ${nh}</span><button type="button" data-pi-hal="${hal+1}"${hal<nh-1?'':' disabled'}>Berikutnya ›</button>`:'';
- $('pi-ket').innerHTML=lv==='ahass'?`✓/✗ = AHASS memenuhi kriteria item di periode itu. Skor dihitung di level SE dari porsi AHASS yang memenuhi.`:`Jumlah AHASS = rata-rata per bulan. Growth = kuartal ini ÷ kuartal lalu − 1 (Pit/Mek: bulan ke-3 ÷ bulan ke-2). Score growth-porsi = 30% × nilai growth + 70% × nilai porsi.${lv==='md'?' Kolom jumlah = total SE di MD; Score = rata-rata skor SE.':''}`;
+ $('pi-ket').innerHTML=lv==='ahass'?`Per AHASS: kolom kuartal lalu/ini = 1 bila AHASS memenuhi kriteria, 0 bila tidak; porsi = dari 1 AHASS. Rumus skor sama dengan level SE/MD (Score growth-porsi = 30% × nilai growth + 70% × nilai porsi). Skor AHASS = Σ skor item × bobot ÷ 100 (item tanpa data dihitung 0), indikatif untuk pengecekan.`:`Jumlah AHASS = rata-rata per bulan. Growth = kuartal ini ÷ kuartal lalu − 1 (Pit/Mek: bulan ke-3 ÷ bulan ke-2). Score growth-porsi = 30% × nilai growth + 70% × nilai porsi.${lv==='md'?' Kolom jumlah = total SE di MD; Score = rata-rata skor SE.':''}`;
 }
+/* keterangan rumus saat header diklik */
+function piRumus(i,cj){
+ const lv=S.pi.lv,T=D.tb||{},prm=D.param||{},pctM=!!prm.pct,t=ITEMS[i],g=piKol(lv).find(x=>x.i===i),kol=g?g.c.map(c=>c[0]):[];
+ const pc=v=>nf(v*100,v*100%1?1:0)+'%';
+ const tabel=(tb,fmt,judul,ket)=>tb&&tb.length?`<h4>${judul}</h4>${ket?`<div class="na" style="font-size:12.5px">${ket}</div>`:''}<table><thead><tr><th>Nilai ≥</th><th>Skor</th></tr></thead><tbody>${tb.map(([a,b])=>`<tr><td>${fmt(a)}</td><td><b>${nf(b)}</b></td></tr>`).join('')}</tbody></table>`:'';
+ const ach=tabel(T.ACH,pc,'Tabel skor %Ach','Skor = nilai pada baris terbesar yang ≤ %Ach.');
+ const gr=tabel(T.GR,pc,'Tabel nilai growth','Growth ≤ 0% → nilai 0.');
+ const por=tb=>tabel(tb,pc,'Tabel nilai porsi','Porsi 0% → nilai 0.');
+ const lvl=lv==='ahass'?'AHASS ini':'SE di MD ini';
+ const def={
+  'Plan':`Σ plan 3 bulan kuartal ${QN} dari ${lv==='ahass'?'AHASS ini':'semua AHASS SE di MD'}.`,
+  'Aktual':`Σ aktual 3 bulan kuartal ${QN}.`,
+  '%Ach':`<span class="f">%Ach = Aktual ÷ Plan</span>`,
+  'Deviasi':`<span class="f">Deviasi = rata-rata per bulan |1 − Σ UE Sistem (NMS) ÷ Σ UE aktual|</span>; bulan tanpa data dan AHASS yang dikecualikan tidak ikut.`,
+  'Growth':`<span class="f">Growth = ${kol[1]||'kuartal ini'} ÷ ${kol[0]||'kuartal lalu'} − 1</span>; bila ${kol[0]||'kuartal lalu'} = 0 dan ${kol[1]||'kuartal ini'} > 0, growth = 100%.`,
+  'Porsi':`<span class="f">Porsi = ${kol[1]||'kuartal ini'} ÷ jumlah AHASS${lv==='ahass'?' (= 1)':''}</span>`};
+ let skor='',tb='',cnt='';
+ if([0,3,4,5].includes(i)){skor=`<span class="f">Score = tier %Ach</span>`;tb=ach}
+ else if(i===2){skor=`<span class="f">Score = tier deviasi</span> (makin kecil deviasi makin tinggi skor)`;tb=tabel(T.NMS,v=>pct(v,2),'Tabel skor deviasi NMS','Skor = nilai pada baris terbesar yang ≤ deviasi.')}
+ else if([1,6,7,8,9].includes(i)||(i===10&&!pctM)){cnt=i===7||i===8?`Kolom ${kol[0]} dan ${kol[1]} = jumlah AHASS yang memenuhi kriteria di bulan ke-2 dan ke-3 kuartal.`:`Kolom ${kol[0]} dan ${kol[1]} = jumlah AHASS yang memenuhi kriteria di kuartal lalu dan kuartal ini${lv==='ahass'?' (1 = memenuhi, 0 = tidak)':' (rata-rata per bulan)'}.`;
+  skor=`<span class="f">Score = 30% × nilai growth + 70% × nilai porsi</span><br>Khusus: ${kol[0]} = ${kol[1]} = 0 → Score 0; semua AHASS memenuhi (porsi 100%) → Score 100.`;tb=gr+por(i===1?T.PCL:T.PU)}
+ else if(i===10){cnt=`#AHASS LCR = AHASS yang ditandai LCR. Prod ≥ 3 = AHASS LCR dengan produktivitas ≥ ${prm.lcrMin||3} FT-FR per hari (Σ 3 bulan ÷ ${prm.lcrHari||75} hari).`;skor=`<span class="f">%AHASS Prod ≥ 3 = Prod ≥ 3 ${QN} ÷ #AHASS LCR</span><br><span class="f">Score = %AHASS Prod ≥ 3 × 100</span> (maks 100)`}
+ else if(i===11){skor=`Per AHASS: <span class="f">50% × skor mekanik belum training + 50% × skor porsi TTL 2+3</span>; Score ${lv==='ahass'?'AHASS':'SE'} = rata-rata AHASS yang datanya lengkap.`;
+  tb=tabel(T.TRU,v=>pc(v),'Skor porsi mekanik belum training','Skor = baris pertama yang porsi belum training ≤ nilai.')+tabel(T.TTL,pc,'Skor porsi TTL 2+3','')}
+ else if(i===12){skor=pctM?`<span class="f">Porsi = #AHASS memenuhi ÷ jumlah AHASS</span><br><span class="f">Score = Porsi × 100</span>. Memenuhi = rating GMB ≥ batas (2027: H123 ${prm.gmb27&&prm.gmb27.H123!=null?nf(prm.gmb27.H123,1):'—'}, H23 ${prm.gmb27&&prm.gmb27.H23!=null?nf(prm.gmb27.H23,1):'—'}; 2026: tier tertinggi tabel GMB).`:`Score = rata-rata skor tier rating GMB.`;tb=tabel(T.GMB,v=>nf(v,1),'Tabel skor rating GMB','')}
+ else if(i===13){skor=pctM?`<span class="f">% AHASS bedah = rata-rata 3 bulan dari nilai bedah per AHASS</span><br><span class="f">Score = % AHASS bedah × 100</span>`:`Score = rata-rata skor tier bedah.`;if(!pctM)tb=tabel(T.BED,v=>nf(v,2),'Tabel skor bedah','')}
+ const def2=k=>/^Score$/.test(k)?'lihat Rumus Score di bawah.':k==='#AHASS LCR'?'jumlah AHASS yang ditandai LCR.':/^Prod ≥ 3/.test(k)?'jumlah AHASS LCR dengan produktivitas LCR ≥ '+(prm.lcrMin||3)+' per hari pada kuartal itu.':k==='%AHASS Prod ≥ 3'?'<span class="f">Prod ≥ 3 '+QN+' ÷ #AHASS LCR</span>':k==='#AHASS memenuhi'?'jumlah AHASS dengan rating GMB memenuhi batas.':k==='% AHASS bedah'?'<span class="f">rata-rata 3 bulan nilai bedah ÷ jumlah AHASS</span>':'';
+ const lst=kol.map((k,j)=>{const d=def[k]||def2(k);return `<li class="${j===cj?'on':''}"><b>${k}</b>${d?': '+d:''}</li>`}).join('');
+ $('pi-pop-isi').innerHTML=`<h3 id="pi-pop-h">${t[0]} <span class="na" style="font-size:13px;font-weight:600">· bobot ${t[2]} · ${katN(i)}</span></h3>
+  <div class="na" style="font-size:13px">${t[4]}</div>
+  <h4>Kolom di tabel</h4>${cnt?`<div style="font-size:13.5px;margin-bottom:4px">${cnt}</div>`:''}<ul>${lst}</ul>
+  <h4>Rumus Score</h4><div>${skor}</div><div class="na" style="font-size:12.5px;margin-top:4px">Aturan: ${t[5]}</div>
+  ${lv==='md'?'<div class="na" style="font-size:12.5px;margin-top:6px">Tampilan per MD: kolom jumlah = total dari SE di MD; Score MD = rata-rata Score SE (bukan dihitung ulang dari total).</div>':''}
+  ${lv==='ahass'?'<div class="na" style="font-size:12.5px;margin-top:6px">Tampilan per AHASS: rumus yang sama dengan populasi 1 AHASS, untuk mengecek hasil di level SE.</div>':''}
+  ${tb}`;
+ $('pi-pop').hidden=false;$('pi-x').focus()}
 function piCsv(){
  const {lv,kol,fix,rows}=piData();const q=v=>{const t=v==null?'':String(v);return /[";\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
  const head=[...fix.map(c=>c[0]),...kol.flatMap(g=>g.c.map(c=>g.t+' - '+c[0]))];
@@ -880,6 +913,10 @@ function mulai(data){
  $('pi-se').addEventListener('change',e=>{S.pi.se=e.target.value;S.pi.hal=0;render()});
  {let t;$('pi-cari').addEventListener('input',e=>{clearTimeout(t);t=setTimeout(()=>{S.pi.cari=e.target.value;S.pi.hal=0;render()},200)})}
  $('pi-csv').addEventListener('click',piCsv);
+ $('pi-tb').addEventListener('click',e=>{const h=e.target.closest('th[data-pi-i]');if(!h)return;piRumus(+h.dataset.piI,h.dataset.piC==null?-1:+h.dataset.piC)});
+ $('pi-x').addEventListener('click',()=>{$('pi-pop').hidden=true});
+ $('pi-pop').addEventListener('click',e=>{if(e.target.id==='pi-pop')$('pi-pop').hidden=true});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pi-pop').hidden)$('pi-pop').hidden=true});
  $('pi-hal').addEventListener('click',e=>{const b=e.target.closest('[data-pi-hal]');if(!b||b.disabled)return;S.pi.hal=+b.dataset.piHal;render()});
  $('ck-md').addEventListener('change',e=>{S.ck.md=e.target.value;S.ck.se='';S.ck.hal=0;ckRender()});
  $('ck-se').addEventListener('change',e=>{S.ck.se=e.target.value;S.ck.hal=0;ckRender()});
