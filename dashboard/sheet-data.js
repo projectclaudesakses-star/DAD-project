@@ -289,6 +289,18 @@ function bangun(raw,opsiUji){
  }
  const yAkhir=kuartal.length?(kuartal[kuartal.length-1]<=4?0:1):0;
  out.bobot=TH[yAkhir].w;out.param={...P,planM3,pct,bedMin,minBln,gmb27:g27};
+ /* data mentah per AHASS untuk checker (hanya AHASS yang dinilai di salah satu kuartal) */
+ const KOL=['uep','uea','nms','kpbp','kpba','partp','parta','oilp','oila','icpd','lcr','pit','mek','bed'];
+ const mentah=(x,c,m)=>{const v=m<=12?x.r[c+m-1]:x.r7?x.r7[c+m-13]:'';if(v==null||txt(v)==='')return null;return typeof v==='number'?v:(num(v)!=null?num(v):txt(v))};
+ out.ahass=[];
+ A.forEach((x,i)=>{const qs=kuartal.filter(q=>perQ[q].H[i]);if(!qs.length)return;
+  const v={};for(const k of KOL)v[k]=Array.from({length:bln},(_,m)=>mentah(x,C[k],m+1));
+  const qv={};for(const q of qs){const y=q<=4?0:1,b8=(q-1)%4+1,row=y?x.r7:x.r,o=perQ[q].H[i];
+   const sm=f=>f.reduce((t,v)=>t+v,0),rasio=(a_,p_)=>p_>0?a_/p_:null,ua=sm(o.uea);
+   const pv=[rasio(ua,sm(o.uep)),o.clC,o.excl!==0?'excl':(ua>0&&sm(o.nms)>0?Math.abs(1-sm(o.nms)/ua):null),rasio(sm(o.kpba),sm(o.kpbp)),rasio(sm(o.parta),sm(o.partp)),rasio(sm(o.oila),sm(o.oilp)),
+    o.saC,o.pit3,o.mek3,o.icC,o.lcF?o.lcC:'nonlcr',o.tr,o.gmb,o.bedL];
+   qv[qLabel(q)]={st:o.st,se:o.hold,p:pv,k:['ut','t2','t3','gmb'].map(c=>{const z=row?row[C[c]+b8-1]:'';return z==null||txt(z)===''?null:(typeof z==='number'?z:txt(z))})}}
+  out.ahass.push({k:x.k,n:txt(x.r[1]),md:x.md,reg:x.reg,v,q:qv})});
  /* AHASS aktif tanpa SE pada bulan terakhir data */
  out.tanpaSE=bln?A.filter(x=>{const y=bln<=12?0:1,st=x.st[y];return !(st==='Resigned'||st==='Belum aktif'||st==='Tidak diukur')&&diukur(x,bln)&&!x.se[bln-1]}).length:0;
  return out;
