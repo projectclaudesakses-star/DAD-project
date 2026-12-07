@@ -9,16 +9,16 @@
 /* Layout: sticky filter bar + tabs, then summary-first panels */
 :root{color-scheme:light;
  --bg:#ffffff;--panel:#faf9f5;--ink:#141413;--muted:#66655f;--line:#e1dfd8;--accent:#2a78d6;--grey:#a5a39c;
- --s1:#2a78d6;--brand:#3c6e8f;--s2:#e8722c;--good:#2e8b57;--warn:#d99a00;--bad:#d03b3b;
+ --s1:#2a78d6;--brand:#3c6e8f;--s2:#e8722c;--nas:#6b6a64;--teal:#159a94;--good:#2e8b57;--warn:#d99a00;--bad:#d03b3b;
  --good-bg:#d5e8dd;--warn-bg:#f7e9c0;--bad-bg:#f6d6d6;--dummy:#efede7;
  --disp:'Source Serif 4',Georgia,serif;--body:'Source Sans 3',system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
  --bg:#1f1e1d;--panel:#282725;--ink:#eeece6;--muted:#aaa89f;--line:#444340;--accent:#5b9be6;--grey:#85837c;
- --s1:#4a90e2;--brand:#4f7f9e;--s2:#e8722c;--good:#4aae77;--warn:#e0a81c;--bad:#e56060;
+ --s1:#4a90e2;--brand:#4f7f9e;--s2:#e8722c;--nas:#b3b1a9;--teal:#3dbdb6;--good:#4aae77;--warn:#e0a81c;--bad:#e56060;
  --good-bg:#24432f;--warn-bg:#4a3b12;--bad-bg:#4d2626;--dummy:#353431}}
 :root[data-theme="dark"]{color-scheme:dark;
  --bg:#1f1e1d;--panel:#282725;--ink:#eeece6;--muted:#aaa89f;--line:#444340;--accent:#5b9be6;--grey:#85837c;
- --s1:#4a90e2;--brand:#4f7f9e;--s2:#e8722c;--good:#4aae77;--warn:#e0a81c;--bad:#e56060;
+ --s1:#4a90e2;--brand:#4f7f9e;--s2:#e8722c;--nas:#b3b1a9;--teal:#3dbdb6;--good:#4aae77;--warn:#e0a81c;--bad:#e56060;
  --good-bg:#24432f;--warn-bg:#4a3b12;--bad-bg:#4d2626;--dummy:#353431}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);font-variant-numeric:tabular-nums}
@@ -140,7 +140,7 @@ td.y{color:var(--good);font-weight:700;text-align:center}td.n{color:var(--bad);t
 .chipq{display:inline-block;border-radius:4px;padding:1px 8px;font-weight:700;font-size:12px;white-space:nowrap;color:#fff}
 .filters-note{color:var(--muted);font-size:12.5px;margin:0}
 td.na-q{color:var(--muted);text-align:center}
-.s1bg{background:var(--s1)}.goodbg{background:var(--good)}.warnbg{background:var(--warn);color:#141413}.badbg{background:var(--bad)}
+.s1bg{background:var(--s1)}.tealbg{background:var(--teal)}.goodbg{background:var(--good)}.warnbg{background:var(--warn);color:#141413}.badbg{background:var(--bad)}
 .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;border:1px solid var(--line);color:var(--muted);margin-left:4px}
 html{overflow-y:scroll}
 nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -179,7 +179,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
 
  <section class="tab" id="t-mapping">
   <div class="es-sec"><h2 id="peta-h">Mapping SE (Growth vs Skor Q3'26)</h2>
-   <div class="legend"><span><i class="sw" style="background:var(--good)"></i>Unggul: pertahankan</span><span><i class="sw" style="background:var(--s1)"></i>Membaik: dorong terus</span><span><i class="sw" style="background:var(--warn)"></i>Waspada: cegah turun</span><span><i class="sw" style="background:var(--bad)"></i>Prioritas: dampingi</span></div>
+   <div class="legend"><span><i class="sw" style="background:var(--good)"></i>Unggul: pertahankan</span><span><i class="sw" style="background:var(--teal)"></i>Membaik: dorong terus</span><span><i class="sw" style="background:var(--warn)"></i>Waspada: cegah turun</span><span><i class="sw" style="background:var(--bad)"></i>Prioritas: dampingi</span></div>
    <div class="panel"><div class="chart" id="c-peta"></div></div></div>
   <div class="tiles" id="tiles-kuadran"></div>
   <div class="es-sec"><h2 style="font-weight:800;font-size:19px">SE Perlu Pendampingan</h2><p class="sub">SE kuadran Prioritas, diurutkan dari skor terendah.</p><div id="tb-prio"></div></div>
@@ -307,7 +307,7 @@ const AKSI=[
  'Jadwalkan pengecatan/pembersihan tampak depan AHASS dan pastikan aktivitasnya tercatat di Motion.'];
 const kItem=s=>s==null?'na':s>=89.95?'good':s>=59.95?'warn':'bad';
 const kAch=v=>v==null?'na':r1(v)>=100?'good':r1(v)>=95?'warn':'bad';
-const WQ={Unggul:'good',Membaik:'s1',Waspada:'warn',Prioritas:'bad'};
+const WQ={Unggul:'good',Membaik:'teal',Waspada:'warn',Prioritas:'bad'};
 const delta=d=>d==null?'<span class="na">—</span>':`<span class="${d>=.05?'up':d<=-.05?'down':''}">${d>=.05?'▲ ':d<=-.05?'▼ ':''}${sg(d)}</span>`;
 const tile=(a,b,c,txt)=>`<div class="tile"><small>${a}</small><b class="${txt?'txt':''}">${b}</b><span>${c}</span></div>`;
 const ITEM_RAW={1:'cl',6:'sa',7:'pit',8:'mek',9:'icpd',10:'lcr'};
@@ -488,7 +488,7 @@ function vMapping(){
  $('apr-sub').textContent=`Hingga 5 SE dengan kenaikan skor terbesar dibanding ${qp()}.`;
  const cnt=k=>lingkup.filter(r=>r.q===k).length;
  if(!QP){$('tiles-kuadran').innerHTML='';const t=`<p>Butuh kuartal pembanding (${esc(qSebelum(QN))}), yang belum bisa dihitung.</p>`;$('tb-prio').innerHTML=t;$('tb-apr').innerHTML=t}
- else $('tiles-kuadran').innerHTML=[['Unggul','good',`Overall Score ≥ ${S.th} dan naik`],['Membaik','s1',`Overall Score < ${S.th} tetapi naik`],['Waspada','warn',`Overall Score ≥ ${S.th} tetapi turun`],['Prioritas','bad',`Overall Score < ${S.th} dan turun`]].map(([k,c,t])=>`<div class="tile" style="border-color:color-mix(in srgb,var(--${c}) 45%,var(--bg))"><small style="background:color-mix(in srgb,var(--${c}) 22%,var(--bg));color:color-mix(in srgb,var(--${c}) 75%,var(--ink));border-bottom:1px solid color-mix(in srgb,var(--${c}) 35%,var(--bg))">${k}</small><b style="color:var(--${c})">${cnt(k)}<span style="font-size:16px;font-weight:600;margin-left:5px;color:var(--muted)">SE</span></b><span>${t}</span></div>`).join('');
+ else $('tiles-kuadran').innerHTML=[['Unggul','good',`Overall Score ≥ ${S.th} dan naik`],['Membaik','teal',`Overall Score < ${S.th} tetapi naik`],['Waspada','warn',`Overall Score ≥ ${S.th} tetapi turun`],['Prioritas','bad',`Overall Score < ${S.th} dan turun`]].map(([k,c,t])=>`<div class="tile" style="border-color:color-mix(in srgb,var(--${c}) 45%,var(--bg))"><small style="background:color-mix(in srgb,var(--${c}) 22%,var(--bg));color:color-mix(in srgb,var(--${c}) 75%,var(--ink));border-bottom:1px solid color-mix(in srgb,var(--${c}) 35%,var(--bg))">${k}</small><b style="color:var(--${c})">${cnt(k)}<span style="font-size:16px;font-weight:600;margin-left:5px;color:var(--muted)">SE</span></b><span>${t}</span></div>`).join('');
  const nm=r=>`<button type="button" class="pick" data-es="${r.a}">${esc(r.se)}</button>`;
  const daftar=(head,rows,kosong)=>rows.length?`<div class="box tall"><table><thead><tr>${head.map((h,i)=>`<th class="${i===0||i===head.length-1?'l':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="klik" data-es="${r.a}">${r.c}</tr>`).join('')}</tbody></table></div>`:`<p>${kosong}</p>`;
  if(QP)$('tb-prio').innerHTML=daftar(['SE','MD',`Skor ${QN}`,`Skor ${QP}`,'Growth',`Pencapaian UE ${QN}`,'AHASS yang Dibina','2 Kategori Penggerak Growth Minus'],pr.map(r=>({a:r.a,c:`<td class="l">${nm(r)}</td><td>${esc(r.mdn)}</td><td class="${kelas(r.s3)}">${f1(r.s3)}</td><td>${f1(r.s2)}</td><td>${delta(r.y)}</td><td>${pct(r.r3.ue[2])}</td><td>${nA(r.n)}</td><td class="w">${turunItem(r)}</td>`})),'Tidak ada SE di kuadran Prioritas untuk pilihan ini.');
@@ -555,11 +555,11 @@ function vProfil(){
  $('es-judul').textContent=`Profil SE: ${k.se}`;
  $('es-teks').innerHTML=`${esc(k.mdn)}. Skor ${QN} <b>${f1(k.s3)}</b> ${QP?`(${QP} ${f1(k.s2)}, ${sg(k.y)} poin)`:'(tanpa pembanding)'}. Peringkat nasional <b>${k.rn}</b> dari <b>${k.dn}</b>, di MD-nya <b>${k.rm}</b> dari <b>${k.dm}</b>. Kuadran <b>${k.q||'—'}</b>. Binaan <b>${nA(k.n)}</b> AHASS aktif (${nA(k.h123)} H123, ${nA(k.h23)} H23).`;
  const kx=KAT.map((x,i)=>i).filter(i=>AV[i]);
- const sp=[{n:'Average Nasional',c:'s2',v:kx.map(i=>NAS.c3[i])},{n:k.se,c:'s1',v:kx.map(i=>k.c3[i])}];
+ const sp=[{n:'Average Nasional',c:'nas',d:1,o:.06,v:kx.map(i=>NAS.c3[i])},{n:k.se,c:'s1',v:kx.map(i=>k.c3[i])}];
  $('es-rad-h').textContent=`Radar skor kategori ${QN}: SE vs Average Nasional`;
  $('leg-es').innerHTML=[...sp].reverse().map(x=>`<span><i class="sw" style="background:var(--${x.c})"></i>${esc(x.n)}</span>`).join('');
  radar($('c-es'),kx.map(i=>KAT[i].n),sp,380);
- {const ix=ITEMS.map((x,i)=>i).filter(itemAda),si=[{n:'Average Nasional',c:'s2',v:ix.map(i=>NAS.i3[i])},{n:k.se,c:'s1',v:ix.map(i=>k.i3?k.i3[i]:null)}];
+ {const ix=ITEMS.map((x,i)=>i).filter(itemAda),si=[{n:'Average Nasional',c:'nas',d:1,o:.06,v:ix.map(i=>NAS.i3[i])},{n:k.se,c:'s1',v:ix.map(i=>k.i3?k.i3[i]:null)}];
   $('es-radi-h').textContent=`Radar skor item ${QN}: SE vs Average Nasional`;
   $('leg-esi').innerHTML=$('leg-es').innerHTML;
   radar($('c-esi'),ix.map(i=>RLBL[i]||ITEMS[i][1]),si,380);}
@@ -591,11 +591,11 @@ function vProfilMd(){
  const sehat=o.l.filter(r=>r.s3!=null&&r1(r.s3)>=S.th).length,dif=o.skor!=null&&o.skor2!=null?o.skor-o.skor2:null;
  $('pm-teks').innerHTML=`<b>${o.l.length}</b> SE dinilai. Skor rata-rata ${QN} <b>${f1(o.skor)}</b> ${QP?`(${QP} ${f1(o.skor2)}, ${sg(dif)} poin)`:'(tanpa pembanding)'}. Peringkat MD ${lingkup} <b>${o.rank}</b> dari <b>${M.length}</b>. SE dengan skor ≥ ${S.th}: <b>${sehat}</b> dari ${o.l.length}; kuadran Prioritas: <b>${o.prio}</b>. Binaan <b>${nA(jum('n'))}</b> AHASS aktif (${nA(jum('h123'))} H123, ${nA(jum('h23'))} H23).`;
  const kx=KAT.map((x,i)=>i).filter(i=>AV[i]);
- const sp=[{n:'Average Nasional',c:'s2',v:kx.map(i=>NAS.c3[i])},{n:o.n,c:'s1',v:kx.map(i=>o.c3[i])}];
+ const sp=[{n:'Average Nasional',c:'nas',d:1,o:.06,v:kx.map(i=>NAS.c3[i])},{n:o.n,c:'s1',v:kx.map(i=>o.c3[i])}];
  $('pm-rad-h').textContent=`Radar skor kategori ${QN}: MD vs Average Nasional`;
  $('leg-pm').innerHTML=[...sp].reverse().map(x=>`<span><i class="sw" style="background:var(--${x.c})"></i>${esc(x.n)}</span>`).join('');
  radar($('c-pm'),kx.map(i=>KAT[i].n),sp,380);
- {const ix=ITEMS.map((x,i)=>i).filter(itemAda),si=[{n:'Average Nasional',c:'s2',v:ix.map(i=>NAS.i3[i])},{n:o.n,c:'s1',v:ix.map(i=>o.it[i])}];
+ {const ix=ITEMS.map((x,i)=>i).filter(itemAda),si=[{n:'Average Nasional',c:'nas',d:1,o:.06,v:ix.map(i=>NAS.i3[i])},{n:o.n,c:'s1',v:ix.map(i=>o.it[i])}];
   $('pm-radi-h').textContent=`Radar skor item ${QN}: MD vs Average Nasional`;
   $('leg-pmi').innerHTML=$('leg-pm').innerHTML;
   radar($('c-pmi'),ix.map(i=>RLBL[i]||ITEMS[i][1]),si,380);}
