@@ -293,7 +293,7 @@ function bangun(raw,opsiUji){
   out.se.push({n:s.kode,reg,d});
  }
  const yAkhir=kuartal.length?(kuartal[kuartal.length-1]<=4?0:1):0;
- out.bobot=TH[yAkhir].w;out.param={...P,planM3,pct,bedMin,minBln,gmb27:g27};
+ out.bobot=TH[yAkhir].w;out.param={...P,planM3,pct,bedMin,minBln,gmb27:g27};out.tb=TB; /* tabel skor (Pengaturan) untuk keterangan rumus */
  /* data mentah per AHASS untuk checker (hanya AHASS yang dinilai di salah satu kuartal) */
  const KOL=['uep','uea','nms','kpbp','kpba','partp','parta','oilp','oila','icpd','lcr','pit','mek','bed'];
  const mentah=(x,c,m)=>{const v=m<=12?x.r[c+m-1]:x.r7?x.r7[c+m-13]:'';if(v==null||txt(v)==='')return null;return typeof v==='number'?v:(num(v)!=null?num(v):txt(v))};
