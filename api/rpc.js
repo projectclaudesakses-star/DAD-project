@@ -12,7 +12,7 @@ let waitUntil = p => p.catch(() => {});
 try { waitUntil = require('@vercel/functions').waitUntil; } catch (e) { /* lokal / tanpa paket */ }
 
 const SHEET_USER = 'Users', SHEET_LOG = 'Log_Akses';
-const KOLOM_USER = ['Username', 'Nama', 'Peran (admin/user)', 'Aktif (Y/N)', 'Password (ketik password baru di sini; otomatis dienkripsi)', 'Dibuat', 'Login terakhir', 'Jumlah login', 'Gagal berturut', 'Dikunci sampai'];
+const KOLOM_USER = ['Username', 'Nama', 'Peran (admin/user)', 'Aktif (Y/N)', 'Password (terenkripsi, jangan diubah)', 'Dibuat', 'Login terakhir', 'Jumlah login', 'Gagal berturut', 'Dikunci sampai'];
 const KOLOM_LOG = ['Waktu', 'Username', 'Nama', 'Aktivitas', 'Detail', 'Perangkat', 'Sesi'];
 const SESI_MS = 12 * 3600e3, MAKS_GAGAL = 5, KUNCI_MS = 15 * 60e3, SIMPAN_LOG_HARI = 365, MIN_PASSWORD = 8;
 const DATA_SEGAR_MS = 10 * 60e3, DATA_BASI_MS = 24 * 3600e3, USER_CACHE_MS = 60e3;
@@ -261,4 +261,4 @@ module.exports = async (req, res) => {
     res.end(JSON.stringify({ error: m }));
   }
 };
-module.exports._uji = { FN, hashPw, cocokPw, buatHash, bacaToken, buatToken, keSeri, dariSeri, gToken, ambilNilai, tulisNilai, meta, users, aktifV, peranV, norm, teks, reset: () => { TOKEN = null; META = null; USERS = null; DATA = null; GAGAL_LOKAL.clear(); } };
+module.exports._uji = { FN, hashPw, cocokPw, bacaToken, buatToken, keSeri, dariSeri, reset: () => { TOKEN = null; META = null; USERS = null; DATA = null; GAGAL_LOKAL.clear(); } };
