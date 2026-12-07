@@ -6,7 +6,7 @@
  * Semua data hanya dikirim ke browser setelah login (token sesi). Aktivitas dicatat di sheet Log_Akses.
  * Perhitungan skor dijalankan di server (kode DadSheet di bagian bawah file ini) dan hasilnya disimpan
  * di cache, sehingga browser hanya menerima hasil akhir (±200 KB), bukan seluruh data mentah.
- * FILE INI DIBUAT OTOMATIS oleh apps-script/build.py dari tambahan/server.gs + dashboard/sheet-data.js.
+ * FILE INI DIBUAT OTOMATIS oleh build.py dari tambahan/server.gs + dashboard/sheet-data.js.
  */
 var RENTANG = {
   opsi:   ['Pengaturan', 'B12:B13'],
@@ -411,10 +411,10 @@ function gviz(t,sh){
   if(typeof v==='string'&&/^Date\(/.test(v)){const d=v.slice(5,-1).split(',').map(Number);v=new Date(d[0],d[1],d[2]||1)}
   o.push(v)}return o});
 }
-async function muat(id){
- id=id||SHEET_ID;
+async function muat(id,opsi){ /* opsi.fetch: fetch pengganti (mis. server dengan token Google) */
+ id=id||SHEET_ID;const ff=(opsi&&opsi.fetch)||fetch;
  const url=(sh,r,q)=>`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:json&headers=0&sheet=${encodeURIComponent(sh)}&range=${r}`+(q?`&tq=${encodeURIComponent(q)}`:'');
- const ambil=async(sh,r,q)=>{const res=await fetch(url(sh,r,q),{cache:'no-store'});
+ const ambil=async(sh,r,q)=>{const res=await ff(url(sh,r,q),{cache:'no-store'});
   if(!res.ok)throw new Error(`Gagal membaca sheet ${sh} (${res.status}). Pastikan spreadsheet dibagikan "Siapa saja yang memiliki link".`);
   return gviz(await res.text(),sh)};
  /* Catatan: nama sheet yang tidak ada TIDAK menghasilkan galat di endpoint ini (Google mengirim sheet pertama).

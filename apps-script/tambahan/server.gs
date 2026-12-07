@@ -6,7 +6,7 @@
  * Semua data hanya dikirim ke browser setelah login (token sesi). Aktivitas dicatat di sheet Log_Akses.
  * Perhitungan skor dijalankan di server (kode DadSheet di bagian bawah file ini) dan hasilnya disimpan
  * di cache, sehingga browser hanya menerima hasil akhir (±200 KB), bukan seluruh data mentah.
- * FILE INI DIBUAT OTOMATIS oleh apps-script/build.py dari tambahan/server.gs + dashboard/sheet-data.js.
+ * FILE INI DIBUAT OTOMATIS oleh build.py dari tambahan/server.gs + dashboard/sheet-data.js.
  */
 var RENTANG = {
   opsi:   ['Pengaturan', 'B12:B13'],

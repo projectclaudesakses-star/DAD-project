@@ -1,0 +1,6 @@
+{
+  "name": "dad-dashboard",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "dependencies": { "@vercel/functions": "^3.1.0" }
+}

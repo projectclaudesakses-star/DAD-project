@@ -1,10 +1,12 @@
-/* ===== Versi Apps Script: login, pemuat data, pencatatan aktivitas, tab Pemakaian (admin) ===== */
+/* ===== Versi login (Vercel / Apps Script): login, pemuat data, pencatatan aktivitas, tab Pemakaian (admin) =====
+   Transport: window.__RPC(fn,args) → Promise<teks JSON> (Vercel), atau google.script.run (Apps Script). */
 (function(){
  const VERSI='v7';
  const tanda=(t,merah)=>{const el=$('sumber');if(el){el.textContent=t;el.classList.toggle('cad',!!merah)}};
  const gagal=x=>{const m=String(x&&x.message||x);SUMBER.pesan=m;tanda(`Gagal memuat data [${VERSI}]: `+m,true);
-   const g=$('galat');if(g){g.hidden=false;g.innerHTML='<p><b>Data spreadsheet gagal dimuat (versi halaman: '+VERSI+').</b> Pesan: '+esc(m)+'</p><p>Cek: Deploy → Manage deployments → Edit → Version: New version; Execute as: Me; Who has access: Anyone. Di spreadsheet jalankan menu Dashboard → Cek data dashboard.</p>'}};
- const run=(fn,...a)=>new Promise((ok,ng)=>{google.script.run.withSuccessHandler(t=>{try{const d=JSON.parse(t);if(d&&d.error)ng(new Error(d.error));else ok(d)}catch(x){ng(x)}}).withFailureHandler(e=>ng(e instanceof Error?e:new Error(String(e&&e.message||e||'tanpa pesan')))) [fn](...a)});
+   const g=$('galat');if(g){g.hidden=false;g.innerHTML='<p><b>Data spreadsheet gagal dimuat (versi halaman: '+VERSI+').</b> Pesan: '+esc(m)+'</p>'+(window.__PETUNJUK||'<p>Cek: Deploy → Manage deployments → Edit → Version: New version; Execute as: Me; Who has access: Anyone. Di spreadsheet jalankan menu Dashboard → Cek data dashboard.</p>')}};
+ const rpc=window.__RPC||((fn,a)=>new Promise((ok,ng)=>{google.script.run.withSuccessHandler(ok).withFailureHandler(e=>ng(e instanceof Error?e:new Error(String(e&&e.message||e||'tanpa pesan')))) [fn](...a)}));
+ const run=(fn,...a)=>rpc(fn,a).then(t=>{const d=typeof t==='string'?JSON.parse(t):t;if(d&&d.error)throw new Error(d.error);return d});
  const simpan={get(){try{return localStorage.getItem('dad-token')}catch(x){return null}},set(t){try{localStorage.setItem('dad-token',t)}catch(x){}},hapus(){try{localStorage.removeItem('dad-token')}catch(x){}}};
  const alat=(()=>{const u=navigator.userAgent||'';return /iPad|Tablet/i.test(u)||(/Android/i.test(u)&&!/Mobile/i.test(u))?'Tablet':/Mobi|iPhone|Android/i.test(u)?'HP':'Laptop/PC'})();
  const habis=e=>/SESI_HABIS/.test(String(e&&e.message||e));
@@ -126,7 +128,7 @@
   const mxJ=Math.max(1,...jam);
   const pil=[[7,'7 hari'],[30,'30 hari'],[90,'90 hari'],[365,'12 bulan']].map(([v,t])=>`<button type="button" data-pk-hari="${v}" class="${PK.hari===v?'on':''}">${t}</button>`).join('');
   el.innerHTML=`<div class="pk-top"><div><h2>Pemakaian dashboard</h2><p class="sub">Dicatat dari setiap login. Waktu sesuai jam perangkat Anda. Diperbarui ${esc(PK.waktu)}.</p></div>
-   <div class="pk-pil" role="group" aria-label="Periode">${pil}<button type="button" data-pk-ulang>Muat ulang</button></div></div>
+   <div class="pk-pil" role="group" aria-label="Periode">${pil}<button type="button" data-pk-ulang>Muat ulang</button>${window.__KELOLA?'<button type="button" data-pk-data title="Hitung ulang dashboard dari Google Sheet sekarang">Perbarui data dashboard</button>':''}</div></div>
   <div class="tiles">${tile('User aktif',uAktif.size,`dari ${terdaftar.length} user terdaftar aktif`)}${tile('Jumlah login',login.length,`${PK.hari} hari terakhir`)}${tile('Rata-rata lama sesi',sesi.length?durasi(totDur/sesi.length):'–',`${sesi.length} sesi`)}${tile('Login gagal',gagalL.length,gagalL.length?'lihat rincian di bawah':'tidak ada')}</div>
   <div class="panel pk-sec"><h2>Tren per ${satuan}</h2>${buk.some(b=>b.login||b.user)?grafik(buk):'<p class="sub">Belum ada aktivitas pada periode ini.</p>'}</div>
   <div class="panel pk-sec"><h2>Aktivitas per user</h2><p class="sub">Lama pemakaian = dari login sampai aktivitas terakhir di sesi itu (perkiraan).</p><div class="box"><table><thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th class="pk-n">Login</th><th class="pk-n">Hari aktif</th><th class="pk-n">Total lama</th><th>Tab paling sering</th><th>Login terakhir</th></tr></thead><tbody>
@@ -140,7 +142,27 @@
    <div class="panel pk-sec"><h2>Jam tersibuk</h2><div class="pk-jam">${jam.map((v,h)=>`<span title="Pukul ${h}.00–${h}.59: ${v} aktivitas"><i style="height:${v?Math.max(4,100*v/mxJ):0}%"></i><b>${h%3===0?h:''}</b></span>`).join('')}</div></div>
    <div class="panel pk-sec"><h2>Login per hari</h2>${batang(HARI.map((h,i)=>[h,hr[i]]).slice(1).concat([[HARI[0],hr[0]]]),Math.max(...hr))}</div>
   </div>
-  <div class="panel pk-sec"><h2>Login gagal</h2>${gagalL.length?`<div class="box"><table><thead><tr><th>Waktu</th><th>Username dicoba</th><th>Keterangan</th><th>Perangkat</th></tr></thead><tbody>${gagalL.slice(-30).reverse().map(r=>`<tr><td>${esc(TGL(r[0]))}</td><td>${esc(r[1])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td></tr>`).join('')}</tbody></table></div><p class="sub">Menampilkan maksimal 30 terakhir. Banyak percobaan pada username yang sama bisa berarti ada yang mencoba menebak password.</p>`:'<p class="sub">Tidak ada login gagal pada periode ini.</p>'}</div>`}
+  <div class="panel pk-sec"><h2>Login gagal</h2>${gagalL.length?`<div class="box"><table><thead><tr><th>Waktu</th><th>Username dicoba</th><th>Keterangan</th><th>Perangkat</th></tr></thead><tbody>${gagalL.slice(-30).reverse().map(r=>`<tr><td>${esc(TGL(r[0]))}</td><td>${esc(r[1])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td></tr>`).join('')}</tbody></table></div><p class="sub">Menampilkan maksimal 30 terakhir. Banyak percobaan pada username yang sama bisa berarti ada yang mencoba menebak password.</p>`:'<p class="sub">Tidak ada login gagal pada periode ini.</p>'}</div>${window.__KELOLA?kelolaHtml(U):''}`}
+ function kelolaHtml(U){
+  return `<div class="panel pk-sec" id="pk-kelola"><h2>Kelola user</h2><p class="sub">Tambah user, reset password, ubah peran, atau nonaktifkan. Perubahan berlaku paling lambat 1 menit. Sampaikan password ke user secara pribadi.</p>
+   <form id="pk-baru" class="pk-form" autocomplete="off"><input name="u" placeholder="username (mis. budi.s)" required><input name="n" placeholder="Nama lengkap" required><select name="p"><option value="user">user</option><option value="admin">admin</option></select><input name="pw" type="text" placeholder="Password (min. 8 karakter)" required><button type="submit">Tambah user</button></form>
+   <p id="pk-kmsg" class="pk-kmsg" role="status"></p>
+   <div class="box"><table><thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+   ${U.map(u=>`<tr${u[3]?'':' class="pk-non"'}><td>${esc(u[1])}</td><td>${esc(u[0])}</td><td>${esc(u[2])}</td><td>${u[3]?'Aktif':'Nonaktif'}</td><td class="pk-aksi"><button type="button" data-ku="${esc(u[0])}" data-aksi="reset">Reset password</button><button type="button" data-ku="${esc(u[0])}" data-aksi="peran" data-nilai="${u[2]==='admin'?'user':'admin'}">Jadikan ${u[2]==='admin'?'user':'admin'}</button><button type="button" data-ku="${esc(u[0])}" data-aksi="aktif" data-nilai="${u[3]?0:1}">${u[3]?'Nonaktifkan':'Aktifkan'}</button></td></tr>`).join('')}
+   </tbody></table></div></div>`}
+ const pesanK=(t,ok)=>{const m=$('pk-kmsg');if(m){m.textContent=t;m.classList.toggle('ok',!!ok)}};
+ async function simpanU(o,ket){try{await run('simpanUser',AK.token,o);PK.d=null;vPakai();setTimeout(()=>pesanK(ket,true),900)}catch(x){pesanK('Gagal: '+(x.message||x))}}
+ document.addEventListener('submit',e=>{if(e.target.id!=='pk-baru')return;e.preventDefault();const f=e.target;
+  simpanU({username:f.u.value.trim(),nama:f.n.value.trim(),peran:f.p.value,password:f.pw.value,aktif:1,baru:1},`User "${f.u.value.trim()}" dibuat.`)});
+ document.addEventListener('click',async e=>{
+  const k=e.target.closest('[data-aksi]');
+  if(k){const u=k.dataset.ku,a=k.dataset.aksi;
+   if(a==='reset'){const pw=prompt(`Password baru untuk "${u}" (minimal 8 karakter):`);if(pw==null)return;simpanU({username:u,password:pw},`Password "${u}" direset.`)}
+   else if(a==='peran')simpanU({username:u,peran:k.dataset.nilai},`Peran "${u}" diubah.`);
+   else if(a==='aktif'){if(k.dataset.nilai==='0'&&!confirm(`Nonaktifkan "${u}"? User ini tidak bisa login lagi.`))return;simpanU({username:u,aktif:+k.dataset.nilai},`Status "${u}" diubah.`)}
+   return}
+  const b=e.target.closest('[data-pk-data]');
+  if(b){b.disabled=true;b.textContent='Menghitung ulang…';try{await run('ambilData',AK.token,true);location.reload()}catch(x){b.disabled=false;b.textContent='Perbarui data dashboard';alert('Gagal: '+(x.message||x))}}});
  VIEW.pemakaian=vPakai;
  document.addEventListener('click',e=>{const a=e.target.closest('a[data-tab]');if(a){const b=document.querySelector('header .bar');if(b)b.hidden=a.dataset.tab==='pemakaian'}},true);
  document.addEventListener('click',e=>{const b=e.target.closest('[data-pk-hari]');if(b){PK.hari=+b.dataset.pkHari;vPakai();return}
@@ -149,7 +171,7 @@
  /* ---------- mulai ---------- */
  (async()=>{
   if((window.__galatAwal||[]).length){gagal('kode halaman error: '+window.__galatAwal.join(' | '));return}
-  if(!(window.google&&google.script&&google.script.run)){gagal('halaman ini harus dibuka dari link Web App Apps Script (/exec)');return}
+  if(!window.__RPC&&!(window.google&&google.script&&google.script.run)){gagal('halaman ini harus dibuka dari link Web App Apps Script (/exec)');return}
   const t=simpan.get();
   if(t){tanda('Memeriksa sesi…');try{const r=await run('cekSesi',t);AK={...r,token:t};lanjut();return}catch(x){simpan.hapus()}}
   tanda('Silakan masuk');tampilLogin('')})();
