@@ -148,22 +148,25 @@ td.na-q{color:var(--muted);text-align:center}
 .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;border:1px solid var(--line);color:var(--muted);margin-left:4px}
 html{overflow-y:scroll}
 nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.hdr-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.hdr-links{display:flex;flex-direction:column;align-items:stretch;gap:6px}.hdr-links .infolink{text-align:left}.sumber{font-size:12px;color:var(--muted)}.sumber.cad{color:#b45309;font-weight:600}
+.bar-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}.hdr-r{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:280px}.hdr-r .sumber{padding:0 0 2px}@media(max-width:640px){.bar-row{flex-direction:column;align-items:stretch}.hdr-r{width:auto}}.hdr-links{display:flex;flex-direction:column;align-items:stretch;gap:6px}.hdr-links .infolink{text-align:left}.sumber{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);padding:6px 0;line-height:1.2}.sumber b{font-weight:800;color:var(--ink)}.sumber .ico{font-size:15px}.sumber.cad{color:#b45309}.sumber{flex-wrap:wrap}.sumber .cad-t{font-weight:700;color:#b45309;flex-basis:100%;font-size:13px}
 </style>
 </head>
 <body>
 <div class="wrap">
  <header>
-  <div class="hdr"><h1>Mapping Performance SE Main Dealer</h1><span class="hdr-r"><span id="sumber" class="sumber">Memuat data…</span><span class="hdr-links"><a data-tab="aturan" class="infolink" href="#">ⓘ Data, Bobot &amp; Catatan Kelengkapan Data</a><a data-tab="checker" class="infolink" href="#">☑ Checker data per AHASS</a></span></span></div>
+  <div class="hdr"><h1>Mapping Performance SE Main Dealer</h1></div>
   <nav id="nav">
    <a data-tab="ringkasan">Executive Summary</a><a data-tab="mapping">Mapping SE</a><a data-tab="ranking">Ranking SE Nasional</a><a data-tab="rankreg">Ranking per Region</a><a data-tab="profilmd">Profil MD</a><a data-tab="profil">Profil SE</a>
   </nav>
+  <div class="bar-row">
   <div class="bar">
    <label for="f-reg">Region<select id="f-reg"></select></label>
    <label for="f-md">Main Dealer<select id="f-md"></select></label>
    <label for="f-th">Batas bawah overall score<select id="f-th"><option value="60">60</option><option value="65">65</option><option value="70" selected>70</option><option value="75">75</option></select></label>
    <label for="f-q">Kuartal<select id="f-q"></select></label>
    <p class="filters-note" id="f-note"></p>
+  </div>
+  <span class="hdr-r"><span id="sumber" class="sumber">Memuat data…</span><span class="hdr-links"><a data-tab="aturan" class="infolink" href="#">ⓘ Data, Bobot &amp; Catatan Kelengkapan Data</a><a data-tab="checker" class="infolink" href="#">☑ Checker data per AHASS</a></span></span>
   </div>
  </header>
  <div class="banner" id="galat" hidden></div>
@@ -788,9 +791,12 @@ function jalankan(d){try{mulai(d)}catch(x){galat(x);try{console.error(x)}catch(y
 
 const SUMBER={waktu:'',pesan:''};
 function terapkan(d){if(d.bobot&&d.bobot.length===14){d.bobot.forEach((w,i)=>{ITEMS[i][2]=w});KAT.forEach((k,ci)=>{k.w=ITEMS.filter(t=>t[3]===ci).reduce((s,t)=>s+t[2],0)})}
- const el=$('sumber');if(el){el.textContent=d.sumber==='cadangan'?`Data cadangan (${d.tanggal})`:`Google Sheet · ${SUMBER.waktu}`;el.classList.toggle('cad',d.sumber==='cadangan')}}
+ const el=$('sumber');if(el){const p2=n=>String(n).padStart(2,'0');let tx;
+  if(d.sumber==='cadangan'){const m=String(d.tanggal||'').match(/^(\d{1,2})\s+(\S+)\s+(\d{4})/);tx=m?`${p2(m[1])}-${m[2]}-${m[3]}`:String(d.tanggal||'')}
+  else{const t=SUMBER.tgl||new Date();tx=`${p2(t.getDate())}-${NB[t.getMonth()]}-${t.getFullYear()} (${p2(t.getHours())}.${p2(t.getMinutes())})`}
+  el.innerHTML=`<span class="ico" aria-hidden="true">🕒</span><span>Data Update :</span> <b>${esc(tx)}</b>${d.sumber==='cadangan'?'<span class="cad-t">⚠ Data cadangan, bukan data terbaru</span>':''}`;el.title=d.sumber==='cadangan'?'Data cadangan: Google Sheet gagal dimuat':'Data langsung dari Google Sheet';el.classList.toggle('cad',d.sumber==='cadangan')}}
 (async()=>{let d;
- try{if(!window.DadSheet)throw new Error('sheet-data.js tidak termuat');d=await DadSheet.muat();SUMBER.waktu=new Date().toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+ try{if(!window.DadSheet)throw new Error('sheet-data.js tidak termuat');d=await DadSheet.muat();SUMBER.tgl=new Date();SUMBER.waktu=new Date().toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
  catch(x){SUMBER.pesan=String(x&&x.message||x);d=DATA_CADANGAN;try{console.warn(x)}catch(y){}}
  if(!d){const g=$('galat');if(g){g.hidden=false;g.innerHTML='<p><b>Data belum bisa dimuat.</b> '+esc(SUMBER.pesan||'')+'</p>'}const el=$('sumber');if(el){el.textContent='Data tidak tersedia';el.classList.add('cad')}return}
  terapkan(d);jalankan(d)})();
