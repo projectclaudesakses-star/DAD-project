@@ -1,6 +1,6 @@
 /* ===== Versi Apps Script: login, pemuat data, pencatatan aktivitas, tab Pemakaian (admin) ===== */
 (function(){
- const VERSI='v6';
+ const VERSI='v7';
  const tanda=(t,merah)=>{const el=$('sumber');if(el){el.textContent=t;el.classList.toggle('cad',!!merah)}};
  const gagal=x=>{const m=String(x&&x.message||x);SUMBER.pesan=m;tanda(`Gagal memuat data [${VERSI}]: `+m,true);
    const g=$('galat');if(g){g.hidden=false;g.innerHTML='<p><b>Data spreadsheet gagal dimuat (versi halaman: '+VERSI+').</b> Pesan: '+esc(m)+'</p><p>Cek: Deploy → Manage deployments → Edit → Version: New version; Execute as: Me; Who has access: Anyone. Di spreadsheet jalankan menu Dashboard → Cek data dashboard.</p>'}};
@@ -38,18 +38,9 @@
 
  /* ---------- data ---------- */
  async function muatData(){
-  tanda(`Memuat pengaturan… [${VERSI}]`);
-  const info=await run('ambilInfo',AK.token);
-  const parts=[];for(const k of ['ahass','a27','area'])for(let i=0;i<info.baris[k];i+=info.bagian)parts.push([k,i]);
-  let selesai=0;tanda(`Memuat data AHASS… 0/${parts.length}`);
-  const hasil={ahass:[],a27:[],area:[]};
-  for(let i=0;i<parts.length;i+=3){ /* maks. 3 panggilan bersamaan */
-   const grup=await Promise.all(parts.slice(i,i+3).map(([k,m])=>run('ambilBaris',AK.token,k,m,info.bagian).then(r=>{selesai++;tanda(`Memuat data AHASS… ${selesai}/${parts.length}`);return [k,r]})));
-   grup.forEach(([k,r])=>hasil[k].push(...r))}
-  const raw={...info,...hasil};delete raw.baris;delete raw.bagian;
-  const d=DadSheet.bangun(raw);d.sumber='apps-script';
-  if(!d.se.length)throw new Error('Tidak ada SE yang bisa dihitung (cek Rekap_SE kolom A, Data_AHASS dan Penugasan/AreaSE_Bulanan).');
-  SUMBER.waktu=new Date().toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  tanda(`Memuat data… [${VERSI}]`);
+  const d=await run('ambilData',AK.token,false);
+  SUMBER.waktu=new Date(d.dihitung||Date.now()).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   terapkan(d);jalankan(d);dataSiap=true;catat('buka tab',NAMA_TAB[S.tab]||S.tab)}
  async function lanjut(){
   pasangAkun();
@@ -157,7 +148,7 @@
 
  /* ---------- mulai ---------- */
  (async()=>{
-  if(!window.DadSheet){gagal('kode perhitungan tidak termuat'+((window.__galatAwal||[]).length?': '+window.__galatAwal.join(' | '):''));return}
+  if((window.__galatAwal||[]).length){gagal('kode halaman error: '+window.__galatAwal.join(' | '));return}
   if(!(window.google&&google.script&&google.script.run)){gagal('halaman ini harus dibuka dari link Web App Apps Script (/exec)');return}
   const t=simpan.get();
   if(t){tanda('Memeriksa sesi…');try{const r=await run('cekSesi',t);AK={...r,token:t};lanjut();return}catch(x){simpan.hapus()}}
