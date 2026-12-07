@@ -55,7 +55,7 @@ section.tab{display:none}section.tab.on{display:grid;gap:14px;margin-top:14px}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
 th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
 th{font-size:12px;color:var(--muted);vertical-align:bottom}
-#tb-prio th,#tb-apr th,#tb-rank th,#tb-md th,.rreg th{color:var(--ink);font-weight:700;font-size:12.5px}
+#tb-prio th,#tb-apr th,#tb-rank th,#pm-se th,#tb-md th,.rreg th{color:var(--ink);font-weight:700;font-size:12.5px}
 :is(#tb-prio,#tb-apr) :is(th,td):nth-child(n+3):nth-child(-n+7){text-align:center}
 #tb-md :is(th,td):nth-child(n+3):nth-child(-n+9){text-align:center}
 th.l,td.l{text-align:left}
@@ -210,8 +210,8 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
    <div class="two"><div class="panel"><h3 id="pm-rad-h"></h3><div class="legend" id="leg-pm"></div><div class="chart" id="c-pm"></div></div>
     <div class="panel"><h3 id="pm-radi-h"></h3><div class="legend" id="leg-pmi"></div><div class="chart" id="c-pmi"></div></div></div>
    <div class="panel" style="margin-top:14px"><h3 id="pm-kat-h"></h3><p class="sub" id="pm-kat-sub"></p><div id="pm-kat"></div></div>
+   <div class="panel" style="margin-top:14px"><h3 id="pm-se-h">Ranking SE di MD ini</h3><p class="sub" style="font-size:13px" id="pm-se-sub">Klik nama SE untuk membuka Profil SE.</p><div class="box tall" id="pm-se"></div></div>
    <div class="panel" style="margin-top:14px"><h3>Rincian item</h3><p class="sub" style="font-size:13px">Skor MD = rata-rata skor SE di MD tersebut. Kolom terakhir menunjukkan SE dengan skor terendah pada item itu.</p><div class="box" id="pm-item"></div></div>
-   <div class="panel" style="margin-top:14px"><h3 id="pm-se-h">SE di MD ini</h3><p class="sub" style="font-size:13px">Klik nama SE untuk membuka Profil SE.</p><div class="box" id="pm-se"></div></div>
    <div class="panel" style="margin-top:14px"><h3>Rekomendasi pendampingan &amp; apresiasi</h3><p class="sub" style="font-size:13px">Disusun otomatis dari skor item MD (kuartal terpilih), perubahan dari kuartal sebelumnya, dan gap terhadap rata-rata nasional.</p><div class="rek" id="pm-rek"></div></div>
   </div>
  </section>
@@ -624,8 +624,12 @@ function vProfilMd(){
  $('pm-item').innerHTML=`<table><thead><tr><th class="l">Item</th><th>Kategori</th><th>Bobot</th><th>Skor ${qp()}</th><th>Skor ${QN}</th><th>Rata-rata Nasional</th><th>Gap vs Nasional</th><th class="l">SE terendah ${QN}</th></tr></thead><tbody>`+ord.map(i=>{const t=ITEMS[i];
   if(!itemAda(i))return `<tr><td class="l">${namaItem(i)}</td><td>${katN(i)}</td><td>${t[2]}</td><td colspan="4" class="na-q">Belum ada data</td><td class="w na">—</td></tr>`;
   const v=o.it[i],g=v==null||NAS.i3[i]==null?null:v-NAS.i3[i];return `<tr><td class="l">${namaItem(i)}</td><td>${katN(i)}</td><td>${t[2]}</td><td>${nf(i2[i])}</td><td class="${kItem(v)}"><b>${nf(v)}</b></td><td>${nf(NAS.i3[i])}</td><td>${delta(g)}</td><td class="l">${terendah(i)}</td></tr>`}).join('')+'</tbody></table>';
- $('pm-se-h').textContent=`SE di ${o.n} (${o.l.length})`;
- $('pm-se').innerHTML=`<table><thead><tr><th class="l">SE</th><th>Skor ${qp()}</th><th>Skor ${QN}</th><th>Perubahan</th><th>Peringkat nasional</th><th>Kuadran</th></tr></thead><tbody>`+[...o.l].sort((u,v)=>(v.s3??-1)-(u.s3??-1)).map(r=>`<tr class="klik" data-es="${r.a}"><td class="l"><button type="button" class="pick" data-es="${r.a}">${esc(r.se)}</button></td><td>${nf(r.s2)}</td><td class="${kItem(r.s3)}"><b>${nf(r.s3)}</b></td><td>${delta(r.y)}</td><td>${r.rn} / ${r.dn}</td><td>${r.q?`<span class="chipq ${WQ[r.q]==='s1'?'s1bg':WQ[r.q]+'bg'}">${r.q}</span>`:'<span class="na">—</span>'}</td></tr>`).join('')+'</tbody></table>';
+ $('pm-se-h').textContent=`Ranking SE di ${o.n} (${o.l.length} SE)`;
+ {const kd=KAT.map((k,i)=>({k,i})).filter(x=>AV[x.i]),rows=[...o.l].sort((u,v)=>u.rm-v.rm||v.s3-u.s3);
+  const allR=L.filter(r=>r.s3!=null),bl=v=>Math.round(v*10),rReg=r=>{const l=allR.filter(x=>x.reg===r.reg);return r.s3==null?'—':`${1+l.filter(x=>bl(x.s3)>bl(r.s3)).length}/${l.length}`};
+  $('pm-se-sub').textContent=`Urut berdasarkan peringkat di MD ${QN}. Kolom Rank Nasional dan Rank Region sama dengan tabel Ranking SE Nasional / per Region. Klik nama SE untuk membuka Profil SE.`;
+  $('pm-se').innerHTML=`<table><thead><tr><th>Rank di MD</th><th class="l">SE</th><th>Rank Nasional</th><th>Rank Region</th><th>AHASS</th><th>Skor ${QN}</th><th>Skor ${qp()}</th><th>Growth</th>${kd.map(x=>`<th>${x.k.n}</th>`).join('')}<th>Kuadran</th></tr></thead><tbody>`+
+   rows.map(r=>`<tr class="klik" data-es="${r.a}"><td><b>${r.rm}</b>/${r.dm}</td><td class="l"><button type="button" class="pick" data-es="${r.a}">${esc(r.se)}</button></td><td>${r.rn}/${r.dn}</td><td>${rReg(r)}</td><td>${nA(r.n)}</td><td class="${kelas(r.s3)}"><b>${f1(r.s3)}</b></td><td>${f1(r.s2)}</td><td>${delta(r.y)}</td>${kd.map(x=>`<td class="${kItem(r.c3[x.i])}">${f1(r.c3[x.i])}</td>`).join('')}<td>${r.q?`<span class="chipq ${WQ[r.q]==='s1'?'s1bg':WQ[r.q]+'bg'}">${r.q}</span>`:'—'}</td></tr>`).join('')+'</tbody></table>';}
  {const ada=ITEMS.map((t,i)=>i).filter(i=>itemAda(i)&&o.it[i]!=null);const ok=[],ng=[];
   ada.forEach(i=>{const v=o.it[i],p=i2[i],g=NAS.i3[i]!=null?v-NAS.i3[i]:null,d=p!=null?v-p:null,why=[];
    if(v>=89.95)why.push(`skor ${nf(v)}`);if(d!=null&&d>=10)why.push(`naik ${sg(d)} dari ${qp()}`);if(g!=null&&g>=10)why.push(`${sg(g)} di atas rata-rata nasional`);
