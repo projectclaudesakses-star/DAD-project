@@ -226,7 +226,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
  <section class="tab" id="t-checker">
   <div class="panel" id="ck-panel"><h2 id="ck-h">Checker data per AHASS</h2>
    <p class="sub" id="ck-sub"></p>
-   <div class="ck-bar"><label>Indikator<select id="ck-k"></select></label><label>Cari AHASS / SE<input id="ck-cari" type="search" placeholder="No/nama AHASS atau nama SE"></label><label class="ck-cb"><input type="checkbox" id="ck-kosong"> Hanya baris dengan sel kosong</label><button type="button" id="ck-csv" class="ck-btn">Unduh CSV</button></div>
+   <div class="ck-bar"><label>Indikator<select id="ck-k"></select></label><label>Main Dealer<select id="ck-md"></select></label><label>SE<select id="ck-se"></select></label><label>AHASS<input id="ck-cari" type="search" placeholder="Cari No / nama AHASS"></label><label class="ck-cb"><input type="checkbox" id="ck-kosong"> Hanya baris dengan sel kosong</label><button type="button" id="ck-csv" class="ck-btn">Unduh CSV</button></div>
    <p class="sub" id="ck-info" style="font-size:13px;margin:6px 0"></p>
    <div class="box tall" id="ck-tb"></div>
    <div class="ck-hal" id="ck-hal"></div>
@@ -263,7 +263,7 @@ const ITEMS=[
  ['Mech Trained','Training',3,2,'%Untrained dan TTL 2&3 ≥ 50% dari total mekanik','Per AHASS: 50% skor mekanik belum training + 50% skor porsi TTL 2+3'],
  ['GMB','GMB',6,2,'%AHASS dengan rating Google My Business ≥ 4,4','Skor = % AHASS yang memenuhi × 100'],
  ['Bedah AHASS','Bedah',6,2,'%AHASS yang melakukan aktivitas pengecatan atau pembersihan tampak depan; sumber Motion','Skor = rata-rata 3 bulan dari % AHASS yang melakukan bedah × 100']];
-const S={kuota:(()=>{try{return JSON.parse(localStorage.getItem('dad-kuota')||'{}')}catch(x){return {}}})(),reg:'',md:'',th:70,q:'',tab:'ringkasan',esSe:null,cari:'',ck:{k:'preview',cari:'',kosong:false,hal:0}};
+const S={kuota:(()=>{try{return JSON.parse(localStorage.getItem('dad-kuota')||'{}')}catch(x){return {}}})(),reg:'',md:'',th:70,q:'',tab:'ringkasan',esSe:null,cari:'',ck:{k:'preview',cari:'',md:'',se:'',gmd:null,kosong:false,hal:0}};
 const nf=(v,d=0)=>v==null?'—':v.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
 const f1=v=>nf(v,1);
 const sg=v=>{if(v==null)return '—';const t=f1(Math.round(v*10)/10||0);return (Math.round(v*10)>0?'+':'')+t.replace('-','−')};
@@ -654,12 +654,15 @@ function ckBaris(){
  if(!D.ahass)return null;
  const qn=+QN[1]+(+QN.slice(-2)-26)*4,b6=(qn-1)*3+1,mm=[0,1,2].map(i=>b6+i);
  const pk=S.ck.k,pv=pk==='preview',ks=pv?[]:pk==='semua'?CK.map(x=>x[0]):pk==='kuartalan'?[]:[pk],pakaiQ=pk==='semua'||pk==='kuartalan';
- const mdN=S.md!==''?D.md[+S.md]:null,cari=S.ck.cari.trim().toLowerCase();
+ const mdN=S.ck.md,seN=S.ck.se,cari=S.ck.cari.trim().toLowerCase();
+ /* pilihan MD & SE (bergantung region dan MD terpilih) */
+ const dReg=D.ahass.filter(a=>a.q[QN]&&(S.reg===''||a.reg===+S.reg)),mds=[...new Set(dReg.map(a=>a.md))].sort((u,v)=>u.localeCompare(v));
+ const ses=[...new Set(dReg.filter(a=>!mdN||a.md===mdN).flatMap(a=>a.q[QN].se.filter(Boolean)))].sort((u,v)=>u.localeCompare(v));
  const rows=[];
- for(const a of D.ahass){const iq=a.q[QN];if(!iq)continue;
-  if(S.reg!==''&&a.reg!==+S.reg)continue;if(mdN&&a.md!==mdN)continue;
+ for(const a of dReg){const iq=a.q[QN];
+  if(mdN&&a.md!==mdN)continue;if(seN&&!iq.se.includes(seN))continue;
   const se=ckSe(iq.se);
-  if(cari&&!(a.k+' '+a.n+' '+se).toLowerCase().includes(cari))continue;
+  if(cari&&!(a.k+' '+a.n).toLowerCase().includes(cari))continue;
   let sel=[];
   if(pv)sel=(iq.p||[]).slice();
   else{for(const k of ks)for(const m of mm)sel.push(m<=D.bln?a.v[k][m-1]:undefined);if(pakaiQ)for(const v of iq.k)sel.push(v)}
@@ -667,11 +670,13 @@ function ckBaris(){
   if(S.ck.kosong&&!kosong)continue;
   rows.push({a,st:iq.st,se,sel,kosong})}
  rows.sort((u,v)=>u.a.md.localeCompare(v.a.md)||u.se.localeCompare(v.se)||String(u.a.k).localeCompare(String(v.a.k),undefined,{numeric:true}));
- return {rows,ks,mm,pakaiQ,pv}}
+ return {rows,ks,mm,pakaiQ,pv,mds,ses}}
 function ckRender(){
  const r=ckBaris();
  if(!r){$('ck-sub').textContent='Data per AHASS tidak tersedia pada data cadangan. Checker tampil saat data dimuat langsung dari Google Sheet.';['ck-info','ck-tb','ck-hal'].forEach(i=>$(i).innerHTML='');return}
- const {rows,ks,mm,pakaiQ,pv}=r,nmB=m=>NBY(m-1),lingkup=S.md!==''?esc(D.md[+S.md]):S.reg!==''?'Region '+S.reg:'semua MD';
+ const {rows,ks,mm,pakaiQ,pv,mds,ses}=r,nmB=m=>NBY(m-1),lingkup=[S.ck.md?esc(S.ck.md):S.reg!==''?'Region '+S.reg:'semua MD',S.ck.se?'SE '+esc(S.ck.se):''].filter(Boolean).join(', ');
+ $('ck-md').innerHTML=`<option value="">Semua MD (${mds.length})</option>`+mds.map(m=>`<option>${esc(m)}</option>`).join('');$('ck-md').value=S.ck.md;
+ $('ck-se').innerHTML=`<option value="">Semua SE (${ses.length})</option>`+ses.map(m=>`<option>${esc(m)}</option>`).join('');$('ck-se').value=S.ck.se;
  const nKos=rows.reduce((t,x)=>t+x.kosong,0),nBrs=rows.filter(x=>x.kosong).length;
  $('ck-info').innerHTML=`<b>${nA(rows.length)}</b> AHASS ${S.ck.cari.trim()||S.ck.kosong?'ditampilkan dari yang ':''}dinilai di ${QN} (${lingkup}). `+(pv?`Preview = hasil hitung per AHASS dari nilai bulanan (hijau baik, kuning perlu dicek, merah rendah/tidak tercapai). Sel kosong = tidak bisa dihitung: <b>${nA(nKos)}</b> sel pada <b>${nA(nBrs)}</b> AHASS.`:`Sel kuning = kosong di sheet: <b>${nA(nKos)}</b> sel pada <b>${nA(nBrs)}</b> AHASS.`);
  const hal=Math.min(S.ck.hal,Math.max(0,Math.ceil(rows.length/CK_HAL)-1));S.ck.hal=hal;
@@ -701,8 +706,11 @@ function ckCsv(){
  const a=document.createElement('a');a.href=url;a.download=nama;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function vChecker(){
  $('ck-h').textContent=`Checker data per AHASS ${QN}`;
- $('ck-sub').innerHTML=`Nilai bulanan dari sheet Data_AHASS${+QN.slice(-2)>26?'_2027':''} untuk AHASS yang ikut dinilai di ${QN}, mengikuti slicer Region dan Main Dealer. Dipakai untuk mengecek kesalahan pengisian nilai. Pilih <b>Preview nilai</b> untuk melihat hasil hitung per AHASS.`;
+ $('ck-sub').innerHTML=`Nilai bulanan dari sheet Data_AHASS${+QN.slice(-2)>26?'_2027':''} untuk AHASS yang ikut dinilai di ${QN}. Saring per Main Dealer, SE, dan AHASS (mengikuti slicer Region). Dipakai untuk mengecek kesalahan pengisian nilai. Pilih <b>Preview nilai</b> untuk melihat hasil hitung per AHASS.`;
  if(!$('ck-k').options.length)$('ck-k').innerHTML='<option value="preview">Preview nilai (hasil hitung per AHASS)</option><option value="semua">Semua indikator (nilai bulanan)</option>'+CK.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')+'<option value="kuartalan">Training &amp; GMB (kuartalan)</option>';
+ if(S.ck.gmd!==S.md){S.ck.gmd=S.md;S.ck.md=S.md!==''?D.md[+S.md]:'';S.ck.se='';S.ck.hal=0}
+ if(D.ahass){const ok=D.ahass.some(a=>a.q[QN]&&(S.reg===''||a.reg===+S.reg)&&(!S.ck.md||a.md===S.ck.md));if(!ok){S.ck.md='';S.ck.se=''}
+  if(S.ck.se&&!D.ahass.some(a=>a.q[QN]&&(!S.ck.md||a.md===S.ck.md)&&a.q[QN].se.includes(S.ck.se)))S.ck.se=''}
  $('ck-k').value=S.ck.k;ckRender()}
 function vAturan(){
  const yq=D.qth?D.qth[QN]:0,th=D.th&&D.th[yq];
@@ -757,6 +765,8 @@ function mulai(data){
  $('pm-md').addEventListener('change',e=>{S.pmMd=+e.target.value;render()});
  $('ck-k').addEventListener('change',e=>{S.ck.k=e.target.value;S.ck.hal=0;ckRender()});
  {let t;$('ck-cari').addEventListener('input',e=>{clearTimeout(t);t=setTimeout(()=>{S.ck.cari=e.target.value;S.ck.hal=0;ckRender()},200)})}
+ $('ck-md').addEventListener('change',e=>{S.ck.md=e.target.value;S.ck.se='';S.ck.hal=0;ckRender()});
+ $('ck-se').addEventListener('change',e=>{S.ck.se=e.target.value;S.ck.hal=0;ckRender()});
  $('ck-kosong').addEventListener('change',e=>{S.ck.kosong=e.target.checked;S.ck.hal=0;ckRender()});
  $('ck-csv').addEventListener('click',ckCsv);
  $('ck-hal').addEventListener('click',e=>{const b=e.target.closest('[data-ck-hal]');if(!b||b.disabled)return;S.ck.hal=+b.dataset.ckHal;ckRender();$('ck-panel').scrollIntoView({block:'start'})});
