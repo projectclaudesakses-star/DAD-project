@@ -261,6 +261,11 @@ function bangun(raw,opsiUji){
     trN?trS/trN:null,
     pct?(gmN?100*each(o=>o.gmbL)/cnt:null):(gmN?gmS/gmN:null),
     pct?100*each(o=>o.bedL)/cnt:each(o=>o.bedS)/cnt];
+   /* rincian komponen skor per item (untuk halaman Penilaian per Item) */
+   const gpD=(prev,cur,porsi,full,tbl)=>{if(porsi==null)return null;const o={p:prev,c:cur,full,po:porsi};if(prev===0&&cur===0){o.x='nol';return o}if(P15(cur)===P15(full)){o.x='penuh';return o}
+    o.g=prev===0?1:cur/prev-1;o.sg=o.g<=0?0:lookup(o.g,TB.GR);o.sp=porsi<=0?0:lookup(porsi,tbl);return o};
+   const det={1:gpD(K_,L_,clPo,F,TB.PCL),2:{dev},6:gpD(saP,saC,saC/F,F,TB.PU),7:gpD(pi2,pi3,pi3/F,F,TB.PU),8:gpD(me2,me3,me3/F,F,TB.PU),9:gpD(icP,icC,icC/F,F,TB.PU),
+    10:pct?{p:lcP,c:lcC,full:lcA,po:lcPo,pct:1}:gpD(lcP,lcC,lcPo,lcA,TB.PU),11:{n:trN,cnt},12:{n:gmN,ok:each(o=>o.gmbL),cnt,pct},13:{cnt,pct,sum:each(o=>o.bedL)}};
    /* item baru 1-3 (dihitung bila bobot tahun ini > 0) */
    const baru=[0,1,2].map(n=>{if(!(th.wb[n]>0))return null;
     let pl,ac;if(baruCara[n]){pl=F;ac=cntIf((o,j)=>o.baru[n].a[j]>=baruBatas[n])/3}else{pl=each((o,j)=>o.baru[n].p[j]);ac=each((o,j)=>o.baru[n].a[j])}
@@ -278,7 +283,7 @@ function bangun(raw,opsiUji){
    const md0=s.bp&&M[0].some(i=>A[i].md===s.bp)?s.bp:mdOf(0);
    const r4=v=>v==null?null:Math.round(v*1e4)/1e4;
    d[qLabel(q)]={md:addMd(md),h123:r4(h123),h23:r4(h23),a:r4(F),br,th:y,it,baru,cat,total,
-    pindah:md0&&md&&md0!==md?1:0,
+    pindah:md0&&md&&md0!==md?1:0,det,
     raw:{ue:[G_,H_,ueR],cl:[K_,L_,clPo],ak:[R],kpb:[kp,ka,kpR],part:[pp,pa,paR],oil:[op,oa,oiR],
      sa:[saP,saC,saC/F],pit:[pi2,pi3,pi3/F],mek:[me2,me3,me3/F],icpd:[icP,icC,icC/F],lcr:[lcP,lcC,lcA,lcPo]}};
    if(reg==null)reg=A[(M[2][0]!=null?M[2]:M[1][0]!=null?M[1]:M[0])[0]].reg;
@@ -299,6 +304,8 @@ function bangun(raw,opsiUji){
    const sm=f=>f.reduce((t,v)=>t+v,0),rasio=(a_,p_)=>p_>0?a_/p_:null,ua=sm(o.uea);
    const pv=[rasio(ua,sm(o.uep)),o.clC,o.excl!==0?'excl':(ua>0&&sm(o.nms)>0?Math.abs(1-sm(o.nms)/ua):null),rasio(sm(o.kpba),sm(o.kpbp)),rasio(sm(o.parta),sm(o.partp)),rasio(sm(o.oila),sm(o.oilp)),
     o.saC,o.pit3,o.mek3,o.icC,o.lcF?o.lcC:'nonlcr',o.tr,o.gmb,o.bedL];
+   const b6=(q-1)*3+1,icS=[0,1,2].reduce((t,i)=>t+V(x,C.icpd,b6+i),0);
+   pv.push(o.clP,o.saP,o.icP,o.lcP,o.pit2,o.mek2,o.gmbL,sm(o.uep),ua,icS,x.lcrF[y]); /* 14..24: flag kuartal lalu/bln-2, GMB memenuhi, Σ plan/aktual UE, Σ ICPD, AHASS LCR */
    qv[qLabel(q)]={st:o.st,se:o.hold,p:pv,k:['ut','t2','t3','gmb'].map(c=>{const z=row?row[C[c]+b8-1]:'';return z==null||txt(z)===''?null:(typeof z==='number'?z:txt(z))})}}
   out.ahass.push({k:x.k,n:txt(x.r[1]),md:x.md,reg:x.reg,v,q:qv})});
  /* AHASS aktif tanpa SE pada bulan terakhir data */
