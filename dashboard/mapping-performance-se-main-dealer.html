@@ -150,16 +150,16 @@ td.na-q{color:var(--muted);text-align:center}
 .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;border:1px solid var(--line);color:var(--muted);margin-left:4px}
 html{overflow-y:scroll}
 nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.bar-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}.hdr-r{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:280px}.hdr-r .sumber{padding:0 0 2px}@media(max-width:640px){.bar-row{flex-direction:column;align-items:stretch}.hdr-r{width:auto}}.hdr-links{display:flex;flex-direction:column;align-items:stretch;gap:6px}.hdr-links .infolink{text-align:left}.sumber{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);padding:6px 0;line-height:1.2}.sumber b{font-weight:800;color:var(--ink)}.sumber .ico{font-size:15px}.sumber.cad{color:#b45309}.sumber{flex-wrap:wrap}.sumber .cad-t{font-weight:700;color:#b45309;flex-basis:100%;font-size:13px}
+.bar-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}.nav-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}.nav-row nav{min-width:0}.nav-row .sumber{width:280px;box-sizing:border-box;padding:0 2px!important;font-size:13px;gap:2px 6px;line-height:1.25}.nav-row .sumber .cad-t{font-size:12px}.bar-row{align-items:stretch;margin:12px 0}.bar-row>.bar{margin:0}.bar-row>.hdr-r{justify-content:stretch}.hdr-links{flex:1;justify-content:space-between;gap:4px!important}.hdr-links .infolink{padding:3px 10px;font-size:12.5px;border-style:solid;background:color-mix(in srgb,var(--brand) 6%,transparent);display:flex;align-items:center;flex:1}.hdr-links .infolink:hover{border-color:var(--brand);color:var(--brand)}@media(max-width:1180px){.nav-row .sumber{width:auto}.bar-row>.hdr-r{width:100%}.hdr-links{flex-direction:row!important;flex-wrap:wrap;justify-content:flex-start!important;gap:6px!important}.hdr-links .infolink{flex:0 1 auto}}.hdr-r{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:280px}.hdr-r .sumber{padding:0 0 2px}@media(max-width:640px){.bar-row{flex-direction:column;align-items:stretch}.hdr-r{width:auto}}.hdr-links{display:flex;flex-direction:column;align-items:stretch;gap:6px}.hdr-links .infolink{text-align:left}.sumber{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);padding:6px 0;line-height:1.2}.sumber b{font-weight:800;color:var(--ink)}.sumber .ico{font-size:15px}.sumber.cad{color:#b45309}.sumber{flex-wrap:wrap}.sumber .cad-t{font-weight:700;color:#b45309;flex-basis:100%;font-size:13px}
 </style>
 </head>
 <body>
 <div class="wrap">
  <header>
   <div class="hdr"><h1>Mapping Performance SE Main Dealer</h1></div>
-  <nav id="nav">
+  <div class="nav-row"><nav id="nav">
    <a data-tab="ringkasan">Executive Summary</a><a data-tab="mapping">Mapping SE</a><a data-tab="ranking">Ranking SE Nasional</a><a data-tab="rankreg">Ranking per Region</a><a data-tab="profilmd">Profil MD</a><a data-tab="profil">Profil SE</a>
-  </nav>
+  </nav><span id="sumber" class="sumber">Memuat data…</span></div>
   <div class="bar-row">
   <div class="bar">
    <label for="f-reg">Region<select id="f-reg"></select></label>
@@ -168,7 +168,7 @@ nav a{cursor:pointer;-webkit-tap-highlight-color:transparent}
    <label for="f-q">Kuartal<select id="f-q"></select></label>
    <p class="filters-note" id="f-note"></p>
   </div>
-  <span class="hdr-r"><span id="sumber" class="sumber">Memuat data…</span><span class="hdr-links"><a data-tab="aturan" class="infolink" href="#">ⓘ Data, Bobot &amp; Catatan Kelengkapan Data</a><a data-tab="checker" class="infolink" href="#">☑ Checker data per AHASS</a><a data-tab="penilaian" class="infolink" href="#">📋 Penilaian per Item</a></span></span>
+  <span class="hdr-r"><span class="hdr-links"><a data-tab="aturan" class="infolink" href="#">ⓘ Data, Bobot &amp; Catatan Kelengkapan Data</a><a data-tab="checker" class="infolink" href="#">☑ Checker data per AHASS</a><a data-tab="penilaian" class="infolink" href="#">📋 Penilaian per Item</a></span></span>
   </div>
  </header>
  <div class="banner" id="galat" hidden></div>
